@@ -197,8 +197,8 @@ export default function QueenControlsPanel({
 				</div>
 				{queenCellConfidence > 0 && (
 					<div style={{ fontSize: 13, color: '#b42318', marginBottom: 8 }}>
-						<T>Queen cell found on this photo</T>{' '}
-						({Math.round(queenCellConfidence * 100)}%)
+						<T>Queen cell found on this photo</T> (
+						{Math.round(queenCellConfidence * 100)}%)
 					</div>
 				)}
 				{editableQueenAnnotations.length === 0 && (

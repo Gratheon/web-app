@@ -11,6 +11,7 @@ export const DEFAULT_ENABLED_CHARTS = {
 	weight: true,
 	temperature: true,
 	entrance: true,
+	entranceDailyLoss: true,
 	entranceSpeed: true,
 	entranceDetected: true,
 	entranceStationary: true,

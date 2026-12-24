@@ -213,7 +213,7 @@ export default function AlertRulesPanel({
 		<div className={styles.panel}>
 			<div className={styles.header}>
 				<h3>
-					<T>Alert Rules for hive weight</T>
+					<T>{`Alert Rules for ${metricLabel}`}</T>
 				</h3>
 			</div>
 

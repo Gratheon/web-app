@@ -54,9 +54,11 @@ export default function TimeView() {
 	const [filtersExpanded, setFiltersExpanded] = useState(() =>
 		loadFromLocalStorage(LS_KEYS.FILTERS_EXPANDED, defaultFiltersExpanded())
 	)
-	const [enabledCharts, setEnabledCharts] = useState(() =>
-		loadFromLocalStorage(LS_KEYS.ENABLED_CHARTS, DEFAULT_ENABLED_CHARTS)
-	)
+	const [enabledCharts, setEnabledCharts] = useState(() => ({
+		// Charts added after the user saved their selection must be visible too
+		...DEFAULT_ENABLED_CHARTS,
+		...loadFromLocalStorage(LS_KEYS.ENABLED_CHARTS, DEFAULT_ENABLED_CHARTS),
+	}))
 	const effectiveEnabledCharts = useMemo(() => {
 		if (!isPaywalled) return enabledCharts
 		return {

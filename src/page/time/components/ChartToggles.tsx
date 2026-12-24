@@ -8,6 +8,7 @@ interface ChartTogglesProps {
 		weight: boolean
 		temperature: boolean
 		entrance: boolean
+		entranceDailyLoss: boolean
 		entranceSpeed: boolean
 		entranceDetected: boolean
 		entranceStationary: boolean
@@ -139,6 +140,15 @@ export default function ChartToggles({
 							</>
 						}
 						checked={enabledCharts.entrance}
+					/>
+					<Toggle
+						name="entranceDailyLoss"
+						label={
+							<>
+								<T>Daily Bee Loss</T>
+							</>
+						}
+						checked={enabledCharts.entranceDailyLoss}
 					/>
 					<Toggle
 						name="entranceSpeed"

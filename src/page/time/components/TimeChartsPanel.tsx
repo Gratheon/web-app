@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 
 import imageURL from '@/assets/thinker.webp'
+import { calculateDailyBeeLoss } from '@/shared/charts/dailyBeeLoss'
+import MultiHiveDailyLossChart from '@/shared/charts/MultiHiveDailyLossChart'
 import MultiHiveEntranceChart from '@/shared/charts/MultiHiveEntranceChart'
 import MultiHiveEntranceDetectedChart from '@/shared/charts/MultiHiveEntranceDetectedChart'
 import MultiHiveEntranceInteractionsChart from '@/shared/charts/MultiHiveEntranceInteractionsChart'
@@ -71,6 +73,15 @@ export default function TimeChartsPanel({
 				hiveData.data.metrics.some((m: any) => (m.beesIn ?? 0) > 0)
 		)
 
+		const hasEntranceDailyLossData = Object.values(entranceDataByHive).some(
+			(hiveData: any) =>
+				calculateDailyBeeLoss(
+					hiveData?.data?.metrics,
+					new Date(timeFrom),
+					new Date(timeTo)
+				).length > 0
+		)
+
 		const hasEntranceSpeedData = Object.values(entranceDataByHive).some(
 			(hiveData: any) =>
 				Array.isArray(hiveData?.data?.metrics) &&
@@ -102,6 +113,7 @@ export default function TimeChartsPanel({
 			weight: hasWeightData,
 			temperature: hasTemperatureData,
 			entrance: hasEntranceData,
+			entranceDailyLoss: hasEntranceDailyLossData,
 			entranceSpeed: hasEntranceSpeedData,
 			entranceDetected: hasEntranceDetectedData,
 			entranceStationary: hasEntranceStationaryData,
@@ -112,6 +124,8 @@ export default function TimeChartsPanel({
 		weightDataByHive,
 		temperatureDataByHive,
 		entranceDataByHive,
+		timeFrom,
+		timeTo,
 	])
 
 	const missingSelectedCharts = useMemo(() => {
@@ -120,6 +134,7 @@ export default function TimeChartsPanel({
 			{ key: 'weight', label: t('Hive Weight Comparison') },
 			{ key: 'temperature', label: t('Hive Temperature Comparison') },
 			{ key: 'entrance', label: t('Hive Entrance Activity Comparison') },
+			{ key: 'entranceDailyLoss', label: t('Daily Bee Loss') },
 			{ key: 'entranceSpeed', label: t('Bee Speed Comparison') },
 			{ key: 'entranceDetected', label: t('Detected Bees Comparison') },
 			{ key: 'entranceStationary', label: t('Stationary Bees Comparison') },
@@ -231,6 +246,20 @@ export default function TimeChartsPanel({
 					/>
 				</div>
 			)}
+
+			{enabledCharts.entranceDailyLoss &&
+				chartDataAvailability.entranceDailyLoss && (
+					<div data-chart-type="entranceDailyLoss">
+						<MultiHiveDailyLossChart
+							entranceDataByHive={entranceDataByHive}
+							timeFrom={timeFrom}
+							timeTo={timeTo}
+							chartRefs={chartRefs}
+							syncCharts={syncCharts}
+							selectedApiaryId={selectedApiaryId}
+						/>
+					</div>
+				)}
 
 			{enabledCharts.entranceSpeed && chartDataAvailability.entranceSpeed && (
 				<div data-chart-type="entranceSpeed">

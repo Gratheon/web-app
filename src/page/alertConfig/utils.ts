@@ -11,6 +11,7 @@ export function getChartTypeFromMetricType(
 		ENTRANCE_DETECTED: 'entranceDetected',
 		ENTRANCE_STATIONARY: 'entranceStationary',
 		ENTRANCE_INTERACTIONS: 'entranceInteractions',
+		ENTRANCE_DAILY_LOSS: 'entranceDailyLoss',
 	}
 
 	return metricTypeMap[metricType] || null

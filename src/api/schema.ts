@@ -344,10 +344,11 @@ type Inspection {
   added: DateTime!
 }
 
-enum CalendarItemKind { HISTORICAL_RECORD GENERATED_REMINDER }
-enum CalendarItemSourceType { INSPECTION HIVE_LOG TREATMENT_REMINDER QUEEN_MILESTONE }
+enum CalendarItemKind { HISTORICAL_RECORD GENERATED_REMINDER USER_EVENT }
+enum CalendarItemSourceType { INSPECTION HIVE_LOG TREATMENT_REMINDER QUEEN_MILESTONE CUSTOM_EVENT }
 enum CalendarReminderStatus { SCHEDULED DONE DISMISSED SNOOZED }
 input CalendarInput { from: DateTime! to: DateTime! apiaryId: ID hiveId: ID sourceTypes: [CalendarItemSourceType!] }
+input CalendarEventInput { date: String! text: String! }
 type CalendarRange { from: DateTime! to: DateTime! capped: Boolean! }
 type CalendarSourceContext { sourceType: CalendarItemSourceType! sourceId: ID hiveId: ID apiaryId: ID familyId: ID templateKey: String }
 type CalendarItemLabel { translationKey: String! fallback: String! args: JSON }
@@ -457,6 +458,8 @@ type Mutation {
   updateFrames(frames: [FrameInput]!): [Frame]
   deactivateFrame(id: ID!): Boolean
   addInspection(inspection: InspectionInput!): Inspection
+  addCalendarEvent(event: CalendarEventInput!): CalendarItem!
+  deleteCalendarEvent(id: ID!): Boolean!
   treatHive(treatment: TreatmentOfHiveInput!): Boolean
   treatBox(treatment: TreatmentOfBoxInput!): Boolean
   register(input: RegisterInput!): LoginResult

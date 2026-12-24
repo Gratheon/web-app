@@ -129,6 +129,7 @@ erDiagram
 
 - Existing source tables remain the source of truth for historical Calendar records. Calendar v1 must not copy inspections or hive logs into a separate `calendar_events` table for display-only history.
 - `swarm-api` should add read-oriented SQL queries and indexes for bounded date ranges instead of requiring the web-app to fan out through multiple existing page-specific GraphQL queries.
+- Free-form events that users write on a calendar day are the exception: they have no source record, so `swarm-api` stores them in `calendar_events` (`user_id`, `event_date`, `text`). They belong to the user, not to a hive or apiary, and stay visible under any apiary/hive filter. Mutations: `addCalendarEvent`, `deleteCalendarEvent`.
 - Generated treatment and queen reminder templates may be represented as server-side code/config with stable `templateKey` values first. User-visible copy should remain localized in the web-app using existing translation patterns.
 - A persistent `calendar_reminder_states` table is approved and required to track user-specific lifecycle state (such as DONE, DISMISSED, or SNOOZED) for generated reminders. It stores state for generated reminders, not duplicate historical source records.
 - Calendar v1 should avoid a generic recurrence table or workflow engine unless future scope explicitly approves that expansion.
@@ -326,6 +327,7 @@ Calendar item IDs should be stable and deterministic so the web-app can diff ite
 - Historical hive log item: `hive-log:{hiveLogId}`.
 - Stateless generated treatment reminder: `treatment-reminder:{treatmentId}:{templateKey}:{dueDate}`.
 - Stateless generated queen milestone: `queen-milestone:{familyId}:{templateKey}:{dueDate}`.
+- User-written calendar event: `custom-event:{calendarEventId}`.
 - Persisted reminder state, if introduced: `calendar-reminder-state:{id}` while still exposing source and template metadata.
 
 ## Requirements

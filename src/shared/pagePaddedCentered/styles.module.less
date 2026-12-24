@@ -1,15 +1,10 @@
 @import '@/layout.module.less';
 
 .pagePaddedCentered {
-	padding: 0 30px;
-	max-width: @maxTabletWidthPx;
-	margin: 0 auto;
+	.page-layout();
 
+	h1,
 	h2 {
-		padding: 10px 0;
-	}
-
-	:global([data-sidebar-collapsed='true']) & h2 {
-		padding: 10px 30px;
+		.page-title();
 	}
 }

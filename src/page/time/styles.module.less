@@ -1,11 +1,8 @@
 @import '@/layout.module.less';
 
 .pageContainer {
-	width: 100%;
-	max-width: @maxTabletWidthPx;
-	padding: 0 30px 80px 30px;
-	margin: 0 auto;
-	box-sizing: border-box;
+	.page-layout();
+	padding-bottom: 80px;
 	overflow: hidden;
 }
 
@@ -19,15 +16,10 @@
 }
 
 .pageTitle {
-	margin: 0;
-	padding: 10px 0;
+	.page-title();
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-}
-
-:global([data-sidebar-collapsed='true']) .pageTitle {
-	padding: 10px 30px;
 }
 
 .contentWrapper {

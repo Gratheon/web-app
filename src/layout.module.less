@@ -9,3 +9,35 @@
 @mobilePadPx: 8px;
 @tabletPadPx: 15px;
 @desktopPadPx: 30px;
+
+@pageTopPadPx: 10px;
+@pageTitlePadPx: 10px;
+
+// WHY: every page with a title must place it at the same offset from the sidebar and
+// the top edge. Pages are left-aligned (not centered), otherwise the title position
+// would depend on each page's max-width.
+.page-layout(@maxWidth: @maxTabletWidthPx + 2 * @desktopPadPx) {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: @maxWidth;
+	margin: 0;
+	padding: @pageTopPadPx @desktopPadPx 0;
+
+	@media (max-width: 768px) {
+		padding-left: @tabletPadPx;
+		padding-right: @tabletPadPx;
+	}
+}
+
+.page-title() {
+	margin: 0;
+	padding: @pageTitlePadPx 0;
+	font-size: 24px;
+
+	// WHY: the floating logo covers the top-left corner when the sidebar is collapsed.
+	@media @tabletAndUp {
+		:global([data-sidebar-collapsed='true']) & {
+			padding-left: 30px;
+		}
+	}
+}

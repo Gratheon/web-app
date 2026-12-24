@@ -1,9 +1,7 @@
 @import '@/layout.module.less';
 
 .page {
-	padding: 0 30px;
-	max-width: @maxTabletWidthPx;
-	margin: 0 auto;
+	.page-layout();
 }
 
 .headerRow {
@@ -14,7 +12,7 @@
 	flex-wrap: wrap;
 
 	h2 {
-		padding: 10px 0;
+		.page-title();
 	}
 }
 
@@ -27,10 +25,6 @@
 
 .viewModeToggle {
 	flex-shrink: 0;
-}
-
-:global([data-sidebar-collapsed='true']) .headerRow h2 {
-	padding: 10px 30px;
 }
 
 .description {
@@ -378,10 +372,6 @@
 }
 
 @media @mobile {
-	.page {
-		padding: 0 14px;
-	}
-
 	.headerRow {
 		align-items: flex-start;
 

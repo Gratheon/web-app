@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -75,7 +75,9 @@ export default function ApiaryEditForm() {
 	const { confirm, ConfirmDialog } = useConfirm()
 	let navigate = useNavigate()
 	let { id, tab, hiveId } = useParams()
-	let [autoLocate, setAutoLocate] = useState(false)
+	let [locateRequest, setLocateRequest] = useState(0)
+	// True once the user picks a location here; until then stored coordinates win
+	const locationChanged = useRef(false)
 	let [name, setName] = useState('')
 	let [type, setType] = useState<ApiaryType>(apiaryTypes.STATIC)
 	let [lat, setLat] = useState(0)
@@ -191,11 +193,26 @@ export default function ApiaryEditForm() {
 
 		setName(apiary.name || '')
 		setType(normalizeApiaryType(apiary.type))
-		if (apiary.lat && !isNaN(+apiary.lat)) setLat(+apiary.lat)
-		if (apiary.lng && !isNaN(+apiary.lng)) setLng(+apiary.lng)
+		locationChanged.current = false
+		setLat(0)
+		setLng(0)
 		setPhotoUrl(apiary.photoUrl || null)
 		setPhotoFileId(apiary.photoFileId || null)
 	}, [apiary?.id])
+
+	// The apiary list caches apiaries without coordinates, so they can arrive
+	// from the network after the form is already open.
+	useEffect(() => {
+		if (!apiary || locationChanged.current) return
+		if (apiary.lat && !isNaN(+apiary.lat)) setLat(+apiary.lat)
+		if (apiary.lng && !isNaN(+apiary.lng)) setLng(+apiary.lng)
+	}, [apiary?.id, apiary?.lat, apiary?.lng])
+
+	function getLocation() {
+		return locationChanged.current
+			? { lat: `${lat}`, lng: `${lng}` }
+			: { lat: apiary?.lat, lng: apiary?.lng }
+	}
 
 	const isMobileApiary = normalizeApiaryType(type) === apiaryTypes.MOBILE
 
@@ -233,8 +250,7 @@ export default function ApiaryEditForm() {
 		try {
 			const prevLat = apiary?.lat
 			const prevLng = apiary?.lng
-			const nextLat = `${lat}`
-			const nextLng = `${lng}`
+			const { lat: nextLat, lng: nextLng } = getLocation()
 			const didMove = prevLat !== nextLat || prevLng !== nextLng
 
 			await updateApiaryNetwork({
@@ -242,8 +258,8 @@ export default function ApiaryEditForm() {
 				apiary: {
 					name,
 					type,
-					lat: nextLat,
-					lng: nextLng,
+					// Omitted coordinates are left unchanged by the backend
+					...(locationChanged.current ? { lat: nextLat, lng: nextLng } : {}),
 				},
 			})
 
@@ -312,8 +328,7 @@ export default function ApiaryEditForm() {
 				id: +id,
 				name,
 				type,
-				lat: `${lat}`,
-				lng: `${lng}`,
+				...getLocation(),
 				photoUrl: uploadData.url,
 				photoFileId: +uploadData.id,
 			})
@@ -351,8 +366,7 @@ export default function ApiaryEditForm() {
 				id: +id,
 				name,
 				type,
-				lat: `${lat}`,
-				lng: `${lng}`,
+				...getLocation(),
 				photoUrl: undefined,
 				photoFileId: undefined,
 			})
@@ -573,7 +587,7 @@ export default function ApiaryEditForm() {
 						<div style={'padding: 20px; display:flex; gap: 10px;'}>
 							<Button
 								onClick={() => {
-									setAutoLocate(!autoLocate)
+									setLocateRequest((count) => count + 1)
 								}}
 							>
 								<LocationMarker />
@@ -586,8 +600,9 @@ export default function ApiaryEditForm() {
 						<Map
 							lat={lat}
 							lng={lng}
-							autoLocate={autoLocate}
+							locateRequest={locateRequest}
 							onMarkerSet={(coords) => {
+								locationChanged.current = true
 								setLat(coords.lat)
 								setLng(coords.lng)
 							}}

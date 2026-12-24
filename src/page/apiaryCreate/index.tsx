@@ -19,7 +19,8 @@ export default function ApiaryEditForm() {
 	let [lat, setLat] = useState(0)
 	let [lng, setLng] = useState(0)
 	let [type, setType] = useState<ApiaryType>(apiaryTypes.STATIC)
-	let [autoLocate, setAutoLocate] = useState(false)
+	let [locateRequest, setLocateRequest] = useState(0)
+	let [locationSet, setLocationSet] = useState(false)
 	let tName = useTranslation('Name')
 
 	let [addApiary, { error, data }] = useMutation(gql`
@@ -104,7 +105,7 @@ export default function ApiaryEditForm() {
 					</Button>
 					<Button
 						onClick={() => {
-							setAutoLocate(!autoLocate)
+							setLocateRequest((count) => count + 1)
 						}}
 					>
 						<LocationMarker />
@@ -112,13 +113,22 @@ export default function ApiaryEditForm() {
 						<T>Locate me</T>
 					</Button>
 				</form>
+				{!locationSet && (
+					<p className={style.locationHint} role="status">
+						<T>
+							Set the apiary location: drag the marker on the map or press
+							"Locate me"
+						</T>
+					</p>
+				)}
 			</div>
 
 			<Map
 				lat={lat}
 				lng={lng}
-				autoLocate={autoLocate}
+				locateRequest={locateRequest}
 				onMarkerSet={(coords) => {
+					setLocationSet(true)
 					setLat(coords.lat)
 					setLng(coords.lng)
 				}}

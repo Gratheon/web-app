@@ -261,6 +261,8 @@ export default defineConfig({
 		globals: true, // Use Vitest global APIs
 		environment: 'jsdom', // Use jsdom environment
 		setupFiles: './test/setupTests.ts', // Setup file
+		// Process through Vite so its React imports resolve to Preact
+		server: { deps: { inline: [/react-leaflet/] } },
 		coverage: {
 			provider: 'v8', // Use v8 for coverage
 			reporter: ['json', 'lcov', 'clover', 'text'], // Match Jest reporters

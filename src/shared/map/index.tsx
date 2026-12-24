@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react'
+import React, { useEffect, useRef, useMemo } from 'react'
 import { Icon } from 'leaflet'
 import {
 	MapContainer,
@@ -21,35 +21,38 @@ type LocationMarkerProps = {
 	onMarkerSet: any
 	lat: number
 	lng: number
-	autoLocate: boolean
+	/** Increment to request the user's current location */
+	locateRequest: number
 }
 
 function LocationMarker({
 	onMarkerSet,
 	lat,
 	lng,
-	autoLocate = false,
+	locateRequest = 0,
 }: LocationMarkerProps) {
-	const [position, setPosition] = useState({
-		lat,
-		lng,
-	})
+	// Stable reference: a new object would make leaflet reset the marker mid-drag
+	const position = useMemo(() => ({ lat, lng }), [lat, lng])
 	const markerRef = useRef(null)
 	const map = useMapEvents({
 		// click() {
 		// 	map.locate()
 		// },
 		locationfound(e) {
-			setPosition(e.latlng)
 			map.flyTo(e.latlng, map.getZoom())
 
 			onMarkerSet(e.latlng, map.getZoom())
 		},
 	})
 
-	useMemo(() => {
+	// Never locate on mount (including remounts after a tab switch):
+	// the result replaces the stored apiary coordinates
+	const handledRequest = useRef(locateRequest)
+	useEffect(() => {
+		if (locateRequest === handledRequest.current) return
+		handledRequest.current = locateRequest
 		map.locate()
-	}, [autoLocate])
+	}, [locateRequest])
 
 	const eventHandlers = useMemo(
 		() => ({
@@ -57,7 +60,6 @@ function LocationMarker({
 				const marker: any = markerRef.current
 
 				if (marker !== null) {
-					setPosition(marker.getLatLng())
 					onMarkerSet(marker.getLatLng(), map.getZoom())
 				}
 			},
@@ -65,7 +67,7 @@ function LocationMarker({
 		[]
 	)
 
-	return position === null ? null : (
+	return (
 		<Marker
 			position={position}
 			draggable={true}
@@ -90,11 +92,12 @@ function LocationMarker({
 type MapProps = {
 	lat: number
 	lng: number
-	autoLocate: boolean
+	/** Increment to request the user's current location */
+	locateRequest: number
 	onMarkerSet: CallableFunction
 }
 
-const Map = ({ lat = null, lng = null, autoLocate = false, onMarkerSet }) => {
+const Map = ({ lat = null, lng = null, locateRequest = 0, onMarkerSet }) => {
 	if (lat === '' || isNaN(lat)) return
 	if (lng === '' || isNaN(lng)) return
 
@@ -116,7 +119,7 @@ const Map = ({ lat = null, lng = null, autoLocate = false, onMarkerSet }) => {
 				<ChangeView center={[lat, lng]} />
 				<TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
 				<LocationMarker
-					autoLocate={autoLocate}
+					locateRequest={locateRequest}
 					onMarkerSet={onMarkerSet}
 					lat={lat}
 					lng={lng}

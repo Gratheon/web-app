@@ -9,6 +9,7 @@ import MessageSuccess from '@/shared/messageSuccess'
 
 import styles from './styles.module.less'
 import TreatmentList from './treatmentList'
+import TreatmentTypeInput from './TreatmentTypeInput'
 import { getHive, isEditable } from '@/models/hive'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addHiveLog, hiveLogActions } from '@/models/hiveLog'
@@ -16,6 +17,7 @@ import { addHiveLog, hiveLogActions } from '@/models/hiveLog'
 export default function Treatments({ hiveId, boxId = null }) {
 	const [treating, setTreating] = useState(false)
 	const [treatmentType, setTreatmentType] = useState('')
+	const [recentTypes, setRecentTypes] = useState<string[]>([])
 	const [addedMsg, setAddedMsg] = useState('')
 
 	const hive = useLiveQuery(() => getHive(+hiveId), [hiveId])
@@ -50,6 +52,7 @@ export default function Treatments({ hiveId, boxId = null }) {
 				},
 			})
 		}
+		setRecentTypes((types) => [treatmentType, ...types])
 		setTreatmentType('')
 		await addHiveLog({
 			hiveId: +hiveId,
@@ -73,14 +76,10 @@ export default function Treatments({ hiveId, boxId = null }) {
 
 			{hive && isEditable(hive) && (
 				<div style="display:flex;">
-					<input
-						type="text"
-						style="padding:5px 20px; height: 40px; flex-grow:1"
-						onChange={(event) => {
-							setTreatmentType((event.target as HTMLInputElement)?.value)
-						}}
+					<TreatmentTypeInput
 						value={treatmentType}
-						placeholder="Apivar, Oxalic acid ..."
+						onChange={setTreatmentType}
+						recentTypes={recentTypes}
 					/>
 
 					<Button

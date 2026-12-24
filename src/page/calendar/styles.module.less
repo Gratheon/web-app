@@ -105,6 +105,8 @@
 	display: none;
 }
 .day {
+	position: relative;
+	cursor: pointer;
 	min-height: 76px;
 	border: 1px solid #ddd;
 	border-radius: 8px;
@@ -113,6 +115,36 @@
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
+}
+.day:hover {
+	border-color: #0066cc;
+}
+.addEvent {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	display: flex;
+	padding: 2px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: #555;
+	cursor: pointer;
+	opacity: 0;
+
+	svg {
+		width: 16px;
+		height: 16px;
+	}
+}
+.day:hover .addEvent,
+.addEvent:focus-visible {
+	opacity: 1;
+}
+@media (hover: none) {
+	.addEvent {
+		opacity: 1;
+	}
 }
 .weekend {
 	background: #f8f4e8;
@@ -128,7 +160,8 @@
 	background: #f0f8ff;
 }
 .recordDot,
-.reminderDot {
+.reminderDot,
+.eventDot {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -142,12 +175,39 @@
 .reminderDot {
 	background: #fff4d6;
 }
+.eventDot {
+	background: #e4f5e4;
+}
+.eventText {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.dayItems {
+	list-style: none;
+	margin: 0 0 16px;
+	padding: 0;
+
+	li {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 6px 0;
+		border-bottom: 1px solid #eee;
+	}
+}
+.modalActions {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 12px;
+}
 .timeline {
 	display: grid;
 	gap: 12px;
 }
 .recordItem,
-.reminderItem {
+.reminderItem,
+.eventItem {
 	border-left: 4px solid #6ca0dc;
 	padding: 12px;
 	background: white;
@@ -157,6 +217,10 @@
 .reminderItem {
 	border-left-color: #d99b00;
 }
+.eventItem {
+	border-left-color: #4caf50;
+}
+.eventItem h3,
 .recordItem h3,
 .reminderItem h3 {
 	margin: 4px 0;

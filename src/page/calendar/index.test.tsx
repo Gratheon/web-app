@@ -36,6 +36,10 @@ const mockUseQuery = vi.fn((_query?: any, _options?: any) => ({
 	error: null,
 }))
 
+const mockReexecute = vi.fn()
+const mockAddEvent = vi.fn()
+const mockDeleteEvent = vi.fn()
+
 vi.mock('react-router-dom', () => ({
 	NavLink: ({
 		children,
@@ -51,6 +55,13 @@ vi.mock('react-router-dom', () => ({
 		</a>
 	),
 	useNavigate: () => vi.fn(),
+}))
+
+vi.mock('urql', () => ({
+	useMutation: (query: any) => [
+		{ fetching: false },
+		query.includes('addCalendarEvent') ? mockAddEvent : mockDeleteEvent,
+	],
 }))
 
 vi.mock('@/api', () => ({
@@ -107,6 +118,7 @@ describe('CalendarPage', () => {
 			false,
 			true,
 			true,
+			true,
 		])
 
 		const calendarOptions = mockUseQuery.mock.calls.find(
@@ -116,6 +128,7 @@ describe('CalendarPage', () => {
 			'INSPECTION',
 			'TREATMENT_REMINDER',
 			'QUEEN_MILESTONE',
+			'CUSTOM_EVENT',
 		])
 	})
 
@@ -251,6 +264,92 @@ describe('CalendarPage', () => {
 		expect(days[0].classList.contains(styles.weekend)).toBe(true)
 		expect(days[1].classList.contains(styles.weekend)).toBe(true)
 		expect(days[2].classList.contains(styles.weekend)).toBe(false)
+	})
+
+	describe('custom events', () => {
+		const customEvent = {
+			id: 'custom-event:7',
+			kind: 'USER_EVENT',
+			sourceType: 'CUSTOM_EVENT',
+			date: '2026-06-10',
+			label: { fallback: 'Order frames' },
+			source: { sourceType: 'CUSTOM_EVENT', sourceId: '7' },
+		}
+
+		beforeEach(() => {
+			mockReexecute.mockReset()
+			mockAddEvent.mockReset().mockResolvedValue({ data: {} })
+			mockDeleteEvent.mockReset().mockResolvedValue({ data: {} })
+			mockUseQuery.mockReturnValue({
+				data: { calendar: { ...calendarResponse, items: [customEvent] } },
+				loading: false,
+				error: null,
+				reexecuteQuery: mockReexecute,
+			} as any)
+		})
+
+		const openDay = (day: string) => {
+			renderPreact(<CalendarPage />, container)
+			act(() => {
+				container
+					.querySelector<HTMLButtonElement>(
+						`button[aria-label="Add event: ${day}"]`
+					)!
+					.click()
+			})
+		}
+
+		const submitText = async (text: string) => {
+			const textarea = container.querySelector('textarea')!
+			await act(async () => {
+				textarea.value = text
+				textarea.dispatchEvent(new Event('input', { bubbles: true }))
+			})
+			await act(async () => {
+				container
+					.querySelector('form')!
+					.dispatchEvent(
+						new Event('submit', { bubbles: true, cancelable: true })
+					)
+			})
+		}
+
+		it('adds a trimmed event to the clicked day and reloads', async () => {
+			openDay('2026-06-12')
+			await submitText('  Check feeders ')
+
+			expect(mockAddEvent).toHaveBeenCalledWith({
+				event: { date: '2026-06-12', text: 'Check feeders' },
+			})
+			expect(mockReexecute).toHaveBeenCalledTimes(1)
+			expect(container.querySelector('textarea')).toBeNull()
+		})
+
+		it('keeps the text when saving fails and ignores blank text', async () => {
+			mockAddEvent.mockResolvedValue({ error: new Error('Save failed') })
+			openDay('2026-06-12')
+			await submitText('   ')
+			expect(mockAddEvent).not.toHaveBeenCalled()
+
+			await submitText('Check feeders')
+			expect(container.textContent).toContain('Save failed')
+			expect(container.querySelector('textarea')?.value).toBe('Check feeders')
+			expect(mockReexecute).not.toHaveBeenCalled()
+		})
+
+		it('deletes an existing event from its day', async () => {
+			openDay('2026-06-10')
+			await act(async () => {
+				container
+					.querySelector<HTMLButtonElement>(
+						'button[aria-label="Delete event"]'
+					)!
+					.click()
+			})
+
+			expect(mockDeleteEvent).toHaveBeenCalledWith({ id: '7' })
+			expect(mockReexecute).toHaveBeenCalledTimes(1)
+		})
 	})
 
 	it('does not render an empty records notice for an empty calendar', () => {

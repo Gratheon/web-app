@@ -6,23 +6,9 @@ import styles from './styles.module.less'
 import Button from '@/shared/button'
 import LeftChevron from '@/icons/leftChevron'
 import RightChevron from '@/icons/rightChevron'
-
-type CalendarItem = {
-	id: string
-	kind: 'HISTORICAL_RECORD' | 'GENERATED_REMINDER'
-	sourceType: string
-	date: string
-	label: { translationKey: string; fallback: string; args?: string }
-	details?: { fallback: string }
-	hive?: { id: string; hiveNumber?: number }
-	apiary?: { id: string; name?: string }
-	source: {
-		sourceType: string
-		sourceId?: string
-		hiveId?: string
-		apiaryId?: string
-	}
-}
+import PlusIcon from '@/icons/plusIcon'
+import DayEventsModal from './DayEventsModal'
+import type { CalendarItem } from './types'
 
 const CALENDAR_QUERY = gql`
 	query calendar($input: CalendarInput!) {
@@ -118,6 +104,30 @@ function sourceHref(item: CalendarItem) {
 	return `/apiaries/${item.source.apiaryId}/hives/${item.source.hiveId}`
 }
 
+function dotClass(item: CalendarItem) {
+	if (item.kind === 'USER_EVENT') return styles.eventDot
+	return item.kind === 'GENERATED_REMINDER'
+		? styles.reminderDot
+		: styles.recordDot
+}
+
+function timelineClass(item: CalendarItem) {
+	if (item.kind === 'USER_EVENT') return styles.eventItem
+	return item.kind === 'GENERATED_REMINDER'
+		? styles.reminderItem
+		: styles.recordItem
+}
+
+function timelineDate(item: CalendarItem) {
+	// Custom events are whole-day: a local time would show a meaningless hour or the previous day.
+	return item.kind === 'USER_EVENT'
+		? formatDateTimeByLocale(item.date, {
+				dateStyle: 'medium',
+				timeZone: 'UTC',
+			})
+		: new Date(item.date).toLocaleString()
+}
+
 export default function CalendarPage() {
 	const [baseDate, setBaseDate] = React.useState(() => new Date())
 	const [apiaryId, setApiaryId] = React.useState<string | null>(null)
@@ -126,7 +136,14 @@ export default function CalendarPage() {
 		'INSPECTION',
 		'TREATMENT_REMINDER',
 		'QUEEN_MILESTONE',
+		'CUSTOM_EVENT',
 	])
+	const [selectedDay, setSelectedDay] = React.useState<string | null>(null)
+	const addEventLabel = t('Add event')
+	// Hooks must not be called inside the item loop: the number of items changes between renders.
+	const generatedReminderLabel = t('Generated reminder')
+	const historicalRecordLabel = t('Historical record')
+	const userEventLabel = t('My event')
 	const previousMonthLabel = t('Previous Month')
 	const nextMonthLabel = t('Next Month')
 	const [activeTab, setActiveTab] = React.useState<'calendar' | 'chronology'>(
@@ -153,7 +170,7 @@ export default function CalendarPage() {
 		return inp
 	}, [baseDate, apiaryId, hiveId, sourceTypes])
 
-	const { data, loading, error } = useQuery(CALENDAR_QUERY, {
+	const { data, loading, error, reexecuteQuery } = useQuery(CALENDAR_QUERY, {
 		variables: { input },
 	})
 	const payload = data?.calendar
@@ -210,6 +227,18 @@ export default function CalendarPage() {
 		setSourceTypes((prev) =>
 			prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
 		)
+	}
+
+	const reload = () => reexecuteQuery({ requestPolicy: 'network-only' })
+
+	const handleEventAdded = () => {
+		setSelectedDay(null)
+		if (sourceTypes.includes('CUSTOM_EVENT')) {
+			reload()
+		} else {
+			// Changing the filter refetches the query and makes the new event visible.
+			toggleSourceType('CUSTOM_EVENT')
+		}
 	}
 
 	return (
@@ -302,6 +331,14 @@ export default function CalendarPage() {
 								onChange={() => toggleSourceType('QUEEN_MILESTONE')}
 							/>{' '}
 							<T>Queens</T>
+						</label>
+						<label>
+							<input
+								type="checkbox"
+								checked={sourceTypes.includes('CUSTOM_EVENT')}
+								onChange={() => toggleSourceType('CUSTOM_EVENT')}
+							/>{' '}
+							<T>My events</T>
 						</label>
 					</div>
 					<div className={styles.controls}>
@@ -399,7 +436,16 @@ export default function CalendarPage() {
 									className={`${styles.day} ${
 										isWeekend ? styles.weekend : ''
 									} ${isToday ? styles.today : ''}`}
+									onClick={() => setSelectedDay(day)}
 								>
+									<button
+										type="button"
+										className={styles.addEvent}
+										title={addEventLabel}
+										aria-label={`${addEventLabel}: ${day}`}
+									>
+										<PlusIcon />
+									</button>
 									<span className={styles.mobileWeekday}>{weekdayLabel}</span>
 									<strong>
 										{dayOfMonth}
@@ -413,11 +459,8 @@ export default function CalendarPage() {
 									{(grouped.get(day) || []).slice(0, 3).map((item) => (
 										<span
 											key={item.id}
-											className={
-												item.kind === 'GENERATED_REMINDER'
-													? styles.reminderDot
-													: styles.recordDot
-											}
+											className={dotClass(item)}
+											title={item.label.fallback}
 										>
 											{item.label.fallback}
 										</span>
@@ -462,21 +505,16 @@ export default function CalendarPage() {
 					{items.map((item) => {
 						const href = sourceHref(item)
 						return (
-							<article
-								key={item.id}
-								className={
-									item.kind === 'GENERATED_REMINDER'
-										? styles.reminderItem
-										: styles.recordItem
-								}
-							>
-								<time>{new Date(item.date).toLocaleString()}</time>
-								<h3>{item.label.fallback}</h3>
+							<article key={item.id} className={timelineClass(item)}>
+								<time>{timelineDate(item)}</time>
+								<h3 className={styles.eventText}>{item.label.fallback}</h3>
 								<p>
 									{item.details?.fallback ||
 										(item.kind === 'GENERATED_REMINDER'
-											? t('Generated reminder')
-											: t('Historical record'))}
+											? generatedReminderLabel
+											: item.kind === 'USER_EVENT'
+												? userEventLabel
+												: historicalRecordLabel)}
 								</p>
 								{href && (
 									<a href={href}>
@@ -487,6 +525,15 @@ export default function CalendarPage() {
 						)
 					})}
 				</section>
+			)}
+			{selectedDay && (
+				<DayEventsModal
+					day={selectedDay}
+					items={grouped.get(selectedDay) || []}
+					onClose={() => setSelectedDay(null)}
+					onAdded={handleEventAdded}
+					onDeleted={reload}
+				/>
 			)}
 		</main>
 	)

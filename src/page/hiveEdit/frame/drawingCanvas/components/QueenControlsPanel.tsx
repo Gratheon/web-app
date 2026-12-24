@@ -94,6 +94,11 @@ export default function QueenControlsPanel({
 	isCreatingQueen,
 	layerToggleButtonStyle,
 }: Props) {
+	const queenCellConfidence = Math.max(
+		0,
+		...(detectedQueenCups || []).map((cup) => Number(cup?.c) || 0)
+	)
+
 	return (
 		<>
 			<div
@@ -190,6 +195,12 @@ export default function QueenControlsPanel({
 						</Button>
 					</div>
 				</div>
+				{queenCellConfidence > 0 && (
+					<div style={{ fontSize: 13, color: '#b42318', marginBottom: 8 }}>
+						<T>Queen cell found on this photo</T>{' '}
+						({Math.round(queenCellConfidence * 100)}%)
+					</div>
+				)}
 				{editableQueenAnnotations.length === 0 && (
 					<div style={{ fontSize: 13, color: '#415066' }}>
 						<T>No queen markers on this frame yet.</T>

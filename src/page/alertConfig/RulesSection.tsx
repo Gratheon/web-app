@@ -3,6 +3,13 @@ import styles from './styles.module.less'
 import type { AlertRule, Apiary, HiveInfo } from './types'
 import { getChartTypeFromMetricType } from './utils'
 
+const CONDITION_SYMBOLS: Record<string, string> = {
+	ABOVE: '>',
+	BELOW: '<',
+	CHANGE_UP: '↑',
+	CHANGE_DOWN: '↓',
+}
+
 type Props = {
 	alertRules: AlertRule[]
 	hiveMap: Record<string, HiveInfo>
@@ -91,9 +98,8 @@ export function RulesSection({
 								<div className={styles.alertContent}>
 									<div className={styles.alertText}>
 										<strong>{rule.metricType}</strong>{' '}
-										{rule.conditionType === 'GREATER_THAN' && '>'}
-										{rule.conditionType === 'LESS_THAN' && '<'}
-										{rule.conditionType === 'EQUALS' && '='}{' '}
+										{CONDITION_SYMBOLS[rule.conditionType] ||
+											rule.conditionType}{' '}
 										{rule.thresholdValue}
 										{Number(rule.durationMinutes) > 0 &&
 											` ${forText} ${rule.durationMinutes} ${minText}`}

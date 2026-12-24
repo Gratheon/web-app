@@ -456,6 +456,7 @@ type Mutation {
   swapBoxPositions(id: ID!, id2: ID!): Boolean
   addFrame(boxId: ID!, type: String!, position: Int!): Frame!
   updateFrames(frames: [FrameInput]!): [Frame]
+  updateFramesType(ids: [ID!]!, type: FrameType!): [Frame!]!
   deactivateFrame(id: ID!): Boolean
   addInspection(inspection: InspectionInput!): Inspection
   addCalendarEvent(event: CalendarEventInput!): CalendarItem!

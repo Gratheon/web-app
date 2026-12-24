@@ -36,6 +36,8 @@ export default function HiveBoxes({
 	onError = (e: any) => {},
 	editable = true,
 	displayMode = 'visual',
+	selectedFrameIds = [] as number[],
+	onFrameRangeSelect = undefined as ((frameId: number) => boolean) | undefined,
 	// Add the new props
 	frameSidesData = [], // Default to empty array
 	onFrameImageClick = (imageUrl: string) => {}, // Default to no-op function
@@ -78,6 +80,10 @@ export default function HiveBoxes({
 							editable={editable}
 							selected={+boxId === box.id}
 							displayMode={displayMode}
+							selectedFrameIds={
+								isCurrentBoxSelected ? selectedFrameIds : undefined
+							}
+							onFrameRangeSelect={onFrameRangeSelect}
 							// Pass the props down to Box
 							frameSidesData={frameSidesData}
 							onFrameImageClick={onFrameImageClick}

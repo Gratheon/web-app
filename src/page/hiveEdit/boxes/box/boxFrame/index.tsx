@@ -25,6 +25,7 @@ export default function BoxFrame({
 	frameSideId,
 	frame,
 	editable = true,
+	inSelectedRange = false,
 	displayMode = 'visual',
 	// Destructure new props here
 	frameSidesData,
@@ -39,6 +40,7 @@ export default function BoxFrame({
 	frameSideId: number
 	frame: Frame
 
+	inSelectedRange?: boolean
 	editable: boolean // Use primitive boolean type
 	displayMode: string
 	// Add new props
@@ -49,7 +51,7 @@ export default function BoxFrame({
 }) {
 	if (!frame || !box) return null
 
-	const selectedFrame = frame.id === +frameId
+	const selectedFrame = frame.id === +frameId || inSelectedRange
 	let frameInternal = null
 
 	let navigate = useNavigate()
@@ -107,7 +109,7 @@ export default function BoxFrame({
 				<div
 					className={`${styles.listFrameIconWrapper} ${
 						fitVisualSlot ? styles.fitVisualSlot : ''
-					}`}
+					} ${inSelectedRange ? styles.visualFrameInRange : ''}`}
 					data-frame-clickable="true"
 					style={visualFrameGeometryStyle}
 				>
@@ -159,7 +161,7 @@ export default function BoxFrame({
 			<div
 				className={`${styles.listFrameIconWrapper} ${
 					fitVisualSlot ? styles.fitVisualSlot : ''
-				}`}
+				} ${inSelectedRange ? styles.visualFrameInRange : ''}`}
 				data-frame-clickable="true"
 				style={visualFrameGeometryStyle}
 				onClick={() => {

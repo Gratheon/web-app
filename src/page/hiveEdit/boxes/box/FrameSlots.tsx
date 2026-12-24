@@ -15,6 +15,7 @@ type FrameSlotsProps = {
 	frameSidesData: any[]
 	hiveId: number
 	onFrameImageClick?: (imageUrl: string) => void
+	onFrameRangeSelect?: (frameId: number) => boolean
 	onNativeDragEnd: () => void
 	onNativeDragOver: (event: React.DragEvent<HTMLDivElement>) => void
 	onNativeDragStart: (
@@ -25,6 +26,7 @@ type FrameSlotsProps = {
 		event: React.DragEvent<HTMLDivElement>,
 		targetIndex: number
 	) => void
+	selectedFrameIds: number[]
 	setDragHoverIndex: (index: number | null) => void
 	slotRenderStartIndex: number
 }
@@ -47,10 +49,12 @@ export function renderFrameSlots({
 	frameSidesData,
 	hiveId,
 	onFrameImageClick,
+	onFrameRangeSelect,
 	onNativeDragEnd,
 	onNativeDragOver,
 	onNativeDragStart,
 	onNativeDropAtIndex,
+	selectedFrameIds,
 	setDragHoverIndex,
 	slotRenderStartIndex,
 }: FrameSlotsProps): FrameSlotsResult {
@@ -113,6 +117,18 @@ export function renderFrameSlots({
 		framesDiv.push(
 			<div
 				key={`slot-${box.id}-${i}`}
+				onMouseDown={(event) => {
+					// Shift+click would otherwise select page text between the clicks
+					if (editable && event.shiftKey) event.preventDefault()
+				}}
+				onClickCapture={(event) => {
+					if (!editable || !event.shiftKey || !frame) return
+					// Handled in the capture phase to keep the frame's own click from navigating
+					if (onFrameRangeSelect?.(+frame.id)) {
+						event.preventDefault()
+						event.stopPropagation()
+					}
+				}}
 				onDragOver={(event) => {
 					onNativeDragOver(event)
 					if (isCompatibleDrag) {
@@ -156,6 +172,10 @@ export function renderFrameSlots({
 						apiaryId={apiaryId}
 						frame={frame}
 						editable={editable}
+						inSelectedRange={
+							selectedFrameIds.length > 1 &&
+							selectedFrameIds.includes(+frame.id)
+						}
 						displayMode={displayMode}
 						frameSidesData={frameSidesData}
 						onFrameImageClick={onFrameImageClick}

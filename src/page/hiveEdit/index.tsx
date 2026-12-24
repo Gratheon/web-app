@@ -36,6 +36,8 @@ import { getFamilyByHive } from '@/models/family.ts'
 import { Tab } from '@/shared/tab'
 import { TabBar } from '@/shared/tab'
 import InspectionList from '../inspectionList'
+import FrameTypeActions from '@/page/hiveEdit/frameTypeActions'
+import { useFrameSelection } from '@/page/hiveEdit/useFrameSelection'
 import { consumeHiveCreatedCelebrationPending } from '@/shared/welcomeFlow'
 
 export default function HiveEditForm() {
@@ -56,6 +58,9 @@ export default function HiveEditForm() {
 	)
 	let [error, onError] = useState(null)
 	const navigate = useNavigate()
+	const { boxFrames, selectedFrames, selectRangeTo, shiftFocus, clearRange } =
+		useFrameSelection(boxId, frameId)
+	const hasFrameRange = selectedFrames.length > 1
 
 	useEffect(() => {
 		const isTypingTarget = (target) => {
@@ -118,6 +123,12 @@ export default function HiveEditForm() {
 				return
 			}
 
+			if (key === 'Escape' && hasFrameRange) {
+				event.preventDefault()
+				clearRange()
+				return
+			}
+
 			if (!apiaryId || !hiveId) return
 
 			if (key === 'ArrowUp' || key === 'ArrowDown') {
@@ -153,6 +164,12 @@ export default function HiveEditForm() {
 
 			if ((key === 'ArrowLeft' || key === 'ArrowRight') && boxId) {
 				event.preventDefault()
+
+				if (event.shiftKey && frameId) {
+					shiftFocus(key === 'ArrowLeft' ? -1 : 1)
+					return
+				}
+
 				;(async () => {
 					const frames = await getFrames({ boxId: +boxId })
 					if (!frames?.length) return
@@ -198,7 +215,17 @@ export default function HiveEditForm() {
 
 		document.addEventListener('keydown', onKeyDown, true)
 		return () => document.removeEventListener('keydown', onKeyDown, true)
-	}, [apiaryId, boxId, frameId, frameSideId, hiveId, mapTab, navigate])
+	}, [
+		apiaryId,
+		boxFrames,
+		boxId,
+		frameId,
+		frameSideId,
+		hasFrameRange,
+		hiveId,
+		mapTab,
+		navigate,
+	])
 
 	// fetch url segments
 	const isInspectionListView =
@@ -425,7 +452,18 @@ export default function HiveEditForm() {
 							displayMode={displayMode}
 							setDisplayMode={setDisplayMode}
 							editable={isEditable(hive)}
+							selectedFrameIds={selectedFrames.map((frame) => +frame.id)}
+							onFrameRangeSelect={selectRangeTo}
 						/>
+						{boxIdNum && isEditable(hive) && (
+							<FrameTypeActions
+								key={boxIdNum}
+								hiveId={hiveIdNum}
+								boxId={boxIdNum}
+								boxFrames={boxFrames}
+								selectedFrames={selectedFrames}
+							/>
+						)}
 						<div className={styles.boxActionsUnderSections}>
 							<HiveButtons
 								apiaryId={apiaryId}

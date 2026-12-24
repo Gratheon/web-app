@@ -11,13 +11,14 @@ import {
 } from '@/page/apiaryEdit/hivePlacement/types'
 import styles from './styles.module.less'
 
-const MINI_MAP_SIZE = 340
+// WHY: canvas click coordinates are not rescaled, so the desktop size must match
+// the .miniMapCircle width in styles.module.less.
+const MINI_MAP_SIZE = 200
+const MINI_MAP_MOBILE_WIDTH = 340
 const MINI_MAP_MOBILE_HEIGHT = 240
 const MOBILE_BREAKPOINT_PX = 576
-const MINI_MAP_VIEWPORT_RATIO = 1.4
+const MINI_MAP_VIEWPORT_RATIO = 1.8
 const MINI_MAP_ZOOM = 1 / MINI_MAP_VIEWPORT_RATIO
-const MINI_MAP_MOBILE_VIEWPORT_RATIO = 1.8
-const MINI_MAP_MOBILE_ZOOM = 1 / MINI_MAP_MOBILE_VIEWPORT_RATIO
 
 interface Props {
 	apiaryId: string
@@ -250,14 +251,13 @@ export default function HivePlacementMiniMap({
 	const miniMapHeight = isMobileViewport
 		? MINI_MAP_MOBILE_HEIGHT
 		: MINI_MAP_SIZE
-	const miniMapZoom = isMobileViewport ? MINI_MAP_MOBILE_ZOOM : MINI_MAP_ZOOM
 
 	return (
 		<div
 			className={`${styles.miniMapCircle} ${isNight ? styles.miniMapNight : ''}`}
 		>
 			<Canvas
-				canvasWidth={MINI_MAP_SIZE}
+				canvasWidth={isMobileViewport ? MINI_MAP_MOBILE_WIDTH : MINI_MAP_SIZE}
 				canvasHeight={miniMapHeight}
 				placements={placements}
 				obstacles={(placementData?.apiaryObstacles || []) as Obstacle[]}
@@ -283,7 +283,7 @@ export default function HivePlacementMiniMap({
 				flightLineLength={24}
 				showSelectionHandles={false}
 				focusPoint={{ x: focusPlacement.x, y: focusPlacement.y }}
-				zoomScale={miniMapZoom}
+				zoomScale={MINI_MAP_ZOOM}
 				allowReadOnlyClick
 				readOnlyHitTest={isHiveHit}
 				onClick={(x, y) => {

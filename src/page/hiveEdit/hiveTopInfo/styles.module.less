@@ -40,8 +40,9 @@
 	background: linear-gradient(180deg, #8fd1ff 0%, #bde5ff 58%, #e8f6ff 100%);
 
 	@media @tabletAndUp {
-		padding-top: 64px;
-		padding-bottom: 20px;
+		margin-bottom: 0;
+		padding-top: 16px;
+		padding-bottom: 8px;
 	}
 
 	& > * {
@@ -59,6 +60,10 @@
 		background: #ffffff;
 		border-radius: 50% 50% 0 0;
 		z-index: 1;
+
+		@media @tabletAndUp {
+			bottom: -70px;
+		}
 	}
 }
 
@@ -99,8 +104,29 @@
 	}
 }
 
+.headerGrid {
+	@media @tabletAndUp {
+		display: grid;
+		width: 100%;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'meta map'
+			'buttons buttons';
+		align-items: start;
+		column-gap: 16px;
+	}
+
+	// WHY: below this width the action buttons do not fit next to the mini map.
+	@media (min-width: 1000px) {
+		grid-template-rows: auto 1fr;
+		grid-template-areas:
+			'meta map'
+			'buttons map';
+	}
+}
+
 .titleQueenWrap {
-	flex: 1 1 auto;
+	grid-area: meta;
 	min-width: 0;
 }
 
@@ -143,6 +169,7 @@
 }
 
 .desktopMiniMapWrap {
+	grid-area: map;
 	display: flex;
 	justify-content: center;
 	flex-shrink: 0;
@@ -164,13 +191,11 @@
 	padding-top: 10px;
 
 	@media @tabletAndUp {
-		padding: @tabletPadPx;
-		padding-top: 10px;
+		padding: 10px @tabletPadPx 0;
 	}
 
 	@media @desktop {
-		padding: @desktopPadPx;
-		padding-top: 10px;
+		padding: 10px @desktopPadPx 0;
 	}
 }
 
@@ -229,9 +254,11 @@
 }
 
 .button_wrap1 {
+	grid-area: buttons;
 	display: none;
 	@media @tabletAndUp {
-		display: block;
+		display: flex;
+		margin-top: 14px;
 	}
 }
 .button_wrap2 {
@@ -287,11 +314,7 @@
 	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 
 	@media @tabletAndUp {
-		width: min(240px, 32vw);
-	}
-
-	@media @desktop {
-		width: min(340px, 100%);
+		width: 200px;
 	}
 
 	@media @mobile {
@@ -316,11 +339,7 @@
 	justify-content: center;
 
 	@media @tabletAndUp {
-		width: min(240px, 32vw);
-	}
-
-	@media @desktop {
-		width: min(340px, 100%);
+		width: 200px;
 	}
 
 	@media @mobile {

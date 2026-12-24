@@ -88,7 +88,7 @@ export default function HiveReadOnlyView({
 							<QrCodeIcon size={16} />
 						</button>
 					</div>
-					<div className={styles.wrap4}>
+					<div className={styles.headerGrid}>
 						<div className={styles.titleQueenWrap}>
 							<div className={styles.metaRow}>
 								<div className={styles.metaLabel}>
@@ -144,6 +144,7 @@ export default function HiveReadOnlyView({
 							<HiveStatistics hiveId={hiveId} />
 							{hive.notes && <p className={styles.hiveNotes}>{hive.notes}</p>}
 						</div>
+						<div className={styles.button_wrap1}>{buttonsDesktop}</div>
 						{!isHiveMiniMapLocked && !isMobileApiary && (
 							<div className={styles.desktopMiniMapWrap}>
 								<HivePlacementMiniMap
@@ -161,8 +162,6 @@ export default function HiveReadOnlyView({
 						</>
 					)}
 				</div>
-
-				<div className={styles.button_wrap1}>{buttonsDesktop}</div>
 			</div>
 
 			<div className={styles.button_wrap2}>{buttons}</div>

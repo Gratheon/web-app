@@ -14,6 +14,7 @@ import DeleteIcon from '@/icons/deleteIcon.tsx'
 import FreeDrawIcon from '@/icons/freeDrawIcon.tsx'
 
 import MetricList from './metricList'
+import RemovePhotoButton from './removePhotoButton'
 
 import styles from './styles.module.less'
 import FrameSide from './frameSide.tsx'
@@ -216,6 +217,14 @@ export default function Frame({
 										</span>
 									)}
 								</Button>
+							)}
+
+							{frameSideId && (
+								<RemovePhotoButton
+									key={frameSideId}
+									frameSideId={+frameSideId}
+									iconOnly={isIpadMode}
+								/>
 							)}
 
 							<Button

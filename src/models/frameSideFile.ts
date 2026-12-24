@@ -2,6 +2,8 @@ import { db, upsertEntityWithNumericID } from './db'
 import { Frame } from './frames.ts'
 import { getFile } from './files'
 import { getFileResizes } from './fileResize'
+import { newFrameSideCells, updateFrameSideCells } from './frameSideCells'
+import { getFrameSide, upsertFrameSide } from './frameSide'
 
 export type FrameSideFile = {
 	id?: number
@@ -552,6 +554,36 @@ export async function removeNearestDetectedQueen(
 	}
 }
 
+// A frame query that was already in flight when the photo got removed still returns it.
+// Remember removed photos so that such a late response does not bring them back.
+const removedPhotos = new Set<string>()
+const getPhotoKey = (frameSideId: number, fileId: number) =>
+	`${frameSideId}:${fileId}`
+
+export async function removeFrameSidePhoto(
+	frameSideId: number,
+	fileId: number
+) {
+	removedPhotos.add(getPhotoKey(frameSideId, fileId))
+	await clearCachedPhoto(frameSideId, fileId)
+}
+
+export async function clearCachedPhoto(frameSideId: number, fileId: number) {
+	const current = await db[FRAME_SIDE_FILE_TABLE].get(frameSideId)
+	if (!current || +current.fileId !== fileId) return
+
+	await db[FRAME_SIDE_FILE_TABLE].delete(frameSideId)
+	await resetDetections(frameSideId)
+}
+
+async function resetDetections(frameSideId: number) {
+	await updateFrameSideCells(newFrameSideCells(frameSideId, undefined))
+
+	if (await getFrameSide(frameSideId)) {
+		await upsertFrameSide({ id: frameSideId, isQueenConfirmed: false })
+	}
+}
+
 export async function deleteFilesByFrameSideIDs(frameSideIds: number[]) {
 	try {
 		await db[FRAME_SIDE_FILE_TABLE]
@@ -653,6 +685,14 @@ export default {
 		entity.fileId = +originalValue?.file?.id
 		entity.frameSideId = +entity.frameSideId
 		entity.id = +entity.frameSideId
+
+		if (removedPhotos.has(getPhotoKey(entity.id, entity.fileId))) {
+			// The same late response has already restored the old cell percentages
+			if (!(await db[FRAME_SIDE_FILE_TABLE].get(entity.id))) {
+				await resetDetections(entity.id)
+			}
+			return
+		}
 
 		if (entity.id && entity.fileId) {
 			await upsertEntityWithNumericID(FRAME_SIDE_FILE_TABLE, entity)

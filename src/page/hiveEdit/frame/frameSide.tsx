@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { gql, useMutation, useQuery } from '../../../api'
 import { getFrameSide } from '../../../models/frameSide.ts'
 import {
+	clearCachedPhoto,
 	getFrameSideFile,
 	updateFrameSideFile,
 } from '../../../models/frameSideFile.ts'
@@ -87,11 +88,34 @@ export default function FrameSide({
 	const {
 		data: frameSideQueryData,
 		loading: loadingGet,
+		error: errorGet,
+		degradedService,
 		reexecuteQuery,
 	} = useQuery(FRAME_SIDE_QUERY, { variables: { frameSideId } })
 
+	// The photo could have been removed on another device. Offline and failed responses
+	// also have no file, so only a clean backend answer may clear the local cache.
+	// Runs only on a new response: right after switching sides, the data still belongs
+	// to the previous side and must not clear the photo of the new one.
+	React.useEffect(() => {
+		if (loadingGet || errorGet || degradedService) return
+		if (frameSideQueryData?.hiveFrameSideFile !== null) return
+
+		getFrameSideFile({ frameSideId: +frameSideId })
+			.then((cached) => {
+				if (cached) return clearCachedPhoto(+frameSideId, +cached.fileId)
+			})
+			.catch((error) => {
+				console.error('Failed to clear removed frame photo:', error)
+			})
+	}, [frameSideQueryData])
+
+	// The last query result can still describe a removed or replaced photo
+	const queryFile = frameSideQueryData?.hiveFrameSideFile?.file
 	const queryFileResizes =
-		frameSideQueryData?.hiveFrameSideFile?.file?.resizes || []
+		(queryFile && +queryFile.id === +frameSideFile?.fileId
+			? queryFile.resizes
+			: null) || []
 	const effectiveResizes =
 		(fileResizes && fileResizes.length > 0 ? fileResizes : queryFileResizes) ||
 		[]

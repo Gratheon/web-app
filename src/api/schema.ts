@@ -434,6 +434,7 @@ type Mutation {
   uploadFrameSide(file: Upload!): File
   uploadApiaryPhoto(file: Upload!, apiaryId: ID!): File
   addFileToFrameSide(frameSideId: ID!, fileId: ID!, hiveId: ID!): Boolean
+  removeFileFromFrameSide(frameSideId: ID!, fileId: ID!): Boolean!
   filesStrokeEditMutation(files: [FilesUpdateInput]): Boolean
   updateFrameSideQueenPresense(frameSideId: ID!, isPresent: Boolean!): Boolean!
   updateFrameSideCells(cells: FrameSideCellsInput!): Boolean!

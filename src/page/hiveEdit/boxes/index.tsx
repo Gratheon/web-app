@@ -16,6 +16,8 @@ type BoxesProps = {
 	frameSideId: any
 
 	editable?: boolean
+	selectedFrameIds?: number[]
+	onFrameRangeSelect?: (frameId: number) => boolean
 
 	onBoxClick?: any
 	onBoxRemove?: any
@@ -43,6 +45,8 @@ export default function Boxes({
 	editable = true,
 	displayMode = 'visual',
 	setDisplayMode,
+	selectedFrameIds,
+	onFrameRangeSelect,
 }: BoxesProps) {
 	let navigate = useNavigate()
 
@@ -100,6 +104,8 @@ export default function Boxes({
 			onError={onError}
 			editable={editable}
 			displayMode={displayMode}
+			selectedFrameIds={selectedFrameIds}
+			onFrameRangeSelect={onFrameRangeSelect}
 		/>
 	)
 }

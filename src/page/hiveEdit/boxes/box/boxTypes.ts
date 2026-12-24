@@ -8,6 +8,8 @@ export type BoxType = {
 	editable?: boolean
 	selected?: boolean
 	displayMode: string
+	selectedFrameIds?: number[]
+	onFrameRangeSelect?: (frameId: number) => boolean
 	frameSidesData?: any[]
 	onFrameImageClick?: (imageUrl: string) => void
 }

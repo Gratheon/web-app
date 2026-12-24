@@ -258,6 +258,15 @@ export async function updateFrame(data: Frame) {
 	}
 }
 
+export async function changeFramesType(ids: number[], type: FrameType) {
+	try {
+		await db['frame'].where('id').anyOf(ids).modify({ type })
+	} catch (e) {
+		console.error(e)
+		throw e
+	}
+}
+
 export async function removeFrame(frameId, boxId) {
 	try {
 		const frame = await getFrame(+frameId)

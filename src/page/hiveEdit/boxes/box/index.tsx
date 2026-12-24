@@ -33,6 +33,8 @@ export default function Box({
 	editable = true,
 	selected = false,
 	displayMode,
+	selectedFrameIds = [],
+	onFrameRangeSelect,
 	frameSidesData = [],
 	onFrameImageClick = (_imageUrl: string) => {},
 }: BoxType): any {
@@ -109,10 +111,12 @@ export default function Box({
 			frameSidesData,
 			hiveId,
 			onFrameImageClick,
+			onFrameRangeSelect,
 			onNativeDragEnd,
 			onNativeDragOver,
 			onNativeDragStart,
 			onNativeDropAtIndex,
+			selectedFrameIds,
 			setDragHoverIndex,
 			slotRenderStartIndex,
 		})

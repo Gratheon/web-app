@@ -5,14 +5,14 @@
 		// WHY: Account form controls are already full-width on mobile; removing the
 		// outer horizontal padding gives inputs the full viewport-safe content width.
 		&.accountPage {
-			padding: 0;
+			padding: @pageTopPadPx 0 0;
 		}
 
 		// WHY: container padding is zeroed above, so the heading needs its own
 		// horizontal inset to avoid sitting flush against the screen edge.
-		h2 {
-			padding-left: 16px;
-			padding-right: 16px;
+		&.accountPage h2 {
+			padding-left: @tabletPadPx;
+			padding-right: @tabletPadPx;
 		}
 	}
 }

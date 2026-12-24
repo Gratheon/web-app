@@ -1,15 +1,9 @@
 @import '@/layout.module.less';
 
 .page {
-	padding: 0 30px;
-	max-width: @maxTabletWidthPx;
-	margin: 0 auto;
+	.page-layout();
 
 	h2 {
-		padding: 10px 0;
+		.page-title();
 	}
-}
-
-:global([data-sidebar-collapsed='true']) .page h2 {
-	padding: 10px 30px;
 }

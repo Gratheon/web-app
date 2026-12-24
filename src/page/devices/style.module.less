@@ -1,9 +1,7 @@
 @import '@/layout.module.less';
 
 .page {
-	padding: 0 30px;
-	max-width: @maxTabletWidthPx;
-	margin: 0 auto;
+	.page-layout();
 }
 
 .description {
@@ -18,12 +16,8 @@
 	gap: 12px;
 
 	h2 {
-		padding: 10px 0;
+		.page-title();
 	}
-}
-
-:global([data-sidebar-collapsed='true']) .topBar h2 {
-	padding: 10px 30px;
 }
 
 .topBarAction {

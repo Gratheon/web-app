@@ -1,9 +1,7 @@
 @import '@/layout.module.less';
 
 .page {
-	padding: 0 30px;
-	max-width: @maxTabletWidthPx;
-	margin: 0 auto;
+	.page-layout();
 }
 
 .panelToggleRow {
@@ -29,7 +27,7 @@
 }
 
 .sectionTitle {
-	margin: 0 0 12px;
+	.page-title();
 	font-weight: 600;
 	color: #333;
 }

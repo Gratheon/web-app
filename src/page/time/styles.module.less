@@ -111,26 +111,40 @@
 }
 
 .groupedNoDataPlaceholder {
-	text-align: center;
+	text-align: left;
 	color: #666;
 	padding: 8px 0 16px;
 	display: flex;
-	flex-direction: column;
 	align-items: center;
+	gap: 24px;
 
 	img {
 		width: 240px;
 		height: 240px;
+		flex-shrink: 0;
 		object-fit: contain;
-		margin-bottom: 8px;
 	}
+
+	@media (max-width: 600px) {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+
+		img {
+			width: 160px;
+			height: 160px;
+		}
+	}
+}
+
+.groupedNoDataText {
+	min-width: 0;
 }
 
 .groupedNoDataTitle {
 	margin: 0 0 8px;
 	display: flex;
 	align-items: center;
-	justify-content: center;
 }
 
 .groupedNoDataSubtitle {

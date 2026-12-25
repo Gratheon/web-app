@@ -99,36 +99,43 @@
 	}
 }
 
+.weeks,
 .months {
 	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr));
-	gap: 4px;
+	grid-template-columns: repeat(52, minmax(0, 1fr));
 	margin: 0;
 	padding: 0;
 	list-style: none;
 	font-size: 12px;
 	line-height: 16px;
-	text-align: center;
 }
 
-.monthTrack {
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-end;
-	height: 64px;
+.weeks {
 	border-bottom: 1px solid @color-gray-border;
+
+	li {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		height: 64px;
+		text-align: center;
+	}
 }
 
-.monthBar {
+.weekBar {
+	margin: 0 1px;
 	background: @color-green;
-	border-radius: 3px 3px 0 0;
+	border-radius: 2px 2px 0 0;
 }
 
-.monthName {
-	display: block;
-	overflow: hidden;
+.months {
+	margin-top: -4px;
 	color: #555;
 	white-space: nowrap;
+
+	@media (max-width: 480px) {
+		font-size: 10px;
+	}
 }
 
 .hiveLinks {

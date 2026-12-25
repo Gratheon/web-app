@@ -21,23 +21,33 @@ export function groupByDay(items: HistoryItem[]): InspectionDay[] {
 		.map(([day, dayItems]) => ({ day, items: dayItems }))
 }
 
-export type InspectionMonth = { month: string; count: number }
+/** `start` is the Monday of the week, `end` is its Sunday. */
+export type InspectionWeek = { start: Date; end: Date; count: number }
 
 /**
- * Inspection days per calendar month, oldest first, ending with the current one.
- * Twelve months, because the thirteenth one is only partly covered by the API.
+ * Inspection days per week, oldest first, ending with the current week.
+ * 52 weeks always fit into the year served by the API.
  */
-export function countByMonth(
+export function countByWeek(
 	days: InspectionDay[],
 	today = new Date()
-): InspectionMonth[] {
-	return Array.from({ length: 12 }, (_, index) => {
-		const month = toDateInputValue(
-			new Date(today.getFullYear(), today.getMonth() - 11 + index, 1)
-		).slice(0, 7)
+): InspectionWeek[] {
+	const sinceMonday = (today.getDay() + 6) % 7
+	const dayOf = (offset: number) =>
+		new Date(
+			today.getFullYear(),
+			today.getMonth(),
+			today.getDate() - sinceMonday + offset
+		)
+
+	return Array.from({ length: 52 }, (_, index) => {
+		const start = dayOf((index - 51) * 7)
+		const end = dayOf((index - 51) * 7 + 6)
+		const [from, to] = [toDateInputValue(start), toDateInputValue(end)]
 		return {
-			month,
-			count: days.filter(({ day }) => day.startsWith(month)).length,
+			start,
+			end,
+			count: days.filter(({ day }) => day >= from && day <= to).length,
 		}
 	})
 }

@@ -11,6 +11,7 @@ export const hiveLogActions = {
 	STRUCTURE_MOVE: 'STRUCTURE_MOVE',
 	STRUCTURE_CHANGE: 'STRUCTURE_CHANGE',
 	TREATMENT: 'TREATMENT',
+	HARVEST: 'HARVEST',
 	INSPECTION: 'INSPECTION',
 	LOCATION_MOVE: 'LOCATION_MOVE',
 	NOTE: 'NOTE',
@@ -410,6 +411,8 @@ export function formatHiveLogAction(action: HiveLogAction): string {
 			return 'Structure changed'
 		case hiveLogActions.TREATMENT:
 			return 'Treatment'
+		case hiveLogActions.HARVEST:
+			return 'Honey harvest'
 		case hiveLogActions.INSPECTION:
 			return 'Inspection'
 		case hiveLogActions.LOCATION_MOVE:

@@ -5,6 +5,7 @@ import ErrorMsg from '@/shared/messageError'
 import Loader from '@/shared/loader'
 import T, { useTranslation } from '@/shared/translate'
 import styles from './style.module.less'
+import HarvestSummary from './HarvestSummary'
 import WarehouseInventoryList from './WarehouseInventoryList'
 import type {
 	BoxSystem,
@@ -260,6 +261,8 @@ export default function WarehousePage() {
 				<T>Track available hive modules with simple count operations.</T>
 			</p>
 			<ErrorMsg error={error || mutationError || settingsMutationError} />
+
+			<HarvestSummary />
 
 			<div className={styles.topSetting}>
 				<label className={styles.switchRow}>

@@ -49,6 +49,7 @@ const DevicesCreatePage = React.lazy(() => import('./devicesCreate'))
 const DeviceViewPage = React.lazy(() => import('./deviceView'))
 const DeviceEditPage = React.lazy(() => import('./deviceEdit'))
 const WarehousePage = React.lazy(() => import('./warehouse'))
+const WarehouseHarvestsPage = React.lazy(() => import('./warehouse/harvests'))
 const WarehouseItemViewPage = React.lazy(() => import('./warehouse/itemView'))
 const WarehouseQueensPage = React.lazy(() => import('./warehouse/queens'))
 const WarehouseQueenDetectorPage = React.lazy(
@@ -268,6 +269,16 @@ export default function Page() {
 						<LoggedInPage>
 							<HobbyistTierGate>
 								<WarehousePage />
+							</HobbyistTierGate>
+						</LoggedInPage>
+					}
+				/>
+				<Route
+					path="/warehouse/harvests"
+					element={
+						<LoggedInPage>
+							<HobbyistTierGate>
+								<WarehouseHarvestsPage />
 							</HobbyistTierGate>
 						</LoggedInPage>
 					}

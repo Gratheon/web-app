@@ -262,6 +262,17 @@ const MobileMenu = ({
 						<T>Warehouse</T>
 					</NavLink>
 					<NavLink
+						to="/warehouse/harvests"
+						className={moreMenuLinkClassName(isWarehouseLocked)}
+						{...getLockedNavigationProps(isWarehouseLocked, () => {
+							setMoreVisible(false)
+						})}
+					>
+						<span className={styles.mobileSubMenuItem}>
+							<T>Honey harvests</T>
+						</span>
+					</NavLink>
+					<NavLink
 						to="/warehouse/box-systems"
 						className={moreMenuLinkClassName(isWarehouseLocked)}
 						{...getLockedNavigationProps(isWarehouseLocked, () => {

@@ -11,6 +11,7 @@ import DownIcon from '@/icons/downIcon'
 import LeftChevron from '@/icons/leftChevron'
 import RightChevron from '@/icons/rightChevron'
 import QueenIcon from '@/icons/queenIcon'
+import HoneyIcon from '@/icons/honeyIcon'
 import FramesIcon from '@/icons/framesIcon'
 import FoundationIcon from '@/icons/foundationIcon'
 import EmptyFrameIcon from '@/icons/emptyFrameIcon'
@@ -80,6 +81,7 @@ export default function HiveLogs({
 	const numericHiveId = +hiveId
 	const tSectionRemoved = t('Section removed')
 	const tFrameAdded = t('Frame added')
+	const tHoneyHarvested = t('Honey harvested')
 	const tSectionMovedDown = t('Section moved down')
 	const tSectionAdded = t('Section added')
 	const tNewQueenIntroduced = t('New queen introduced')
@@ -94,6 +96,7 @@ export default function HiveLogs({
 			new Map<string, string>([
 				['Section removed', tSectionRemoved],
 				['Frame added', tFrameAdded],
+				['Honey harvested', tHoneyHarvested],
 				['Section moved down', tSectionMovedDown],
 				['Section added', tSectionAdded],
 				['New queen introduced', tNewQueenIntroduced],
@@ -107,6 +110,7 @@ export default function HiveLogs({
 		[
 			tSectionRemoved,
 			tFrameAdded,
+			tHoneyHarvested,
 			tSectionMovedDown,
 			tSectionAdded,
 			tNewQueenIntroduced,
@@ -402,6 +406,12 @@ export default function HiveLogs({
 			return {
 				className: styles.dotTreatment,
 				icon: <LabVialIcon size={13} />,
+			}
+		}
+		if (entry.action === 'HARVEST') {
+			return {
+				className: styles.dotHarvest,
+				icon: <HoneyIcon size={13} />,
 			}
 		}
 		if (

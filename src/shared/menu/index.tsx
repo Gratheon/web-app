@@ -467,6 +467,15 @@ const Menu = ({
 									<li>
 										<NavLink
 											className={subMenuLinkClassName(isWarehouseLocked)}
+											to="/warehouse/harvests"
+											{...getLockedNavigationProps(isWarehouseLocked)}
+										>
+											<T>Honey harvests</T>
+										</NavLink>
+									</li>
+									<li>
+										<NavLink
+											className={subMenuLinkClassName(isWarehouseLocked)}
 											to="/warehouse/box-systems"
 											{...getLockedNavigationProps(isWarehouseLocked)}
 										>

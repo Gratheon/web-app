@@ -37,6 +37,7 @@ import { Tab } from '@/shared/tab'
 import { TabBar } from '@/shared/tab'
 import InspectionList from '../inspectionList'
 import FrameTypeActions from '@/page/hiveEdit/frameTypeActions'
+import Harvest from '@/page/hiveEdit/harvest'
 import { useFrameSelection } from '@/page/hiveEdit/useFrameSelection'
 import { consumeHiveCreatedCelebrationPending } from '@/shared/welcomeFlow'
 
@@ -460,6 +461,17 @@ export default function HiveEditForm() {
 								key={boxIdNum}
 								hiveId={hiveIdNum}
 								boxId={boxIdNum}
+								boxFrames={boxFrames}
+								selectedFrames={selectedFrames}
+							/>
+						)}
+						{box && isEditable(hive) && (
+							<Harvest
+								key={`harvest-${box.id}`}
+								apiaryId={apiaryId}
+								hiveId={hiveId}
+								hiveType={hive?.hiveType}
+								box={box}
 								boxFrames={boxFrames}
 								selectedFrames={selectedFrames}
 							/>

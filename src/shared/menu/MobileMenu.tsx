@@ -25,6 +25,7 @@ const MobileMenu = ({
 	isAIAdvisorLocked,
 	isAlertsLocked,
 	isApiariesSection,
+	isApiaryMapLocked,
 	isDevicesLocked,
 	isFreeTier,
 	isInsightsLocked,
@@ -160,6 +161,15 @@ const MobileMenu = ({
 			</nav>
 			{isMoreVisible && (
 				<div className={styles.mobileMoreMenu}>
+					<NavLink
+						to="/apiaries/map"
+						className={moreMenuLinkClassName(isApiaryMapLocked)}
+						{...getLockedNavigationProps(isApiaryMapLocked, () => {
+							setMoreVisible(false)
+						})}
+					>
+						<T>Apiary map</T>
+					</NavLink>
 					<NavLink
 						to="/inspections"
 						onClick={() => {

@@ -81,6 +81,7 @@ const Menu = ({
 	const isFreeTier = normalizeBillingTier(billingPlan) === 'free'
 	const isQueensLocked = !isBillingTierAtLeast(billingPlan, 'hobbyist')
 	const isWarehouseLocked = !isBillingTierAtLeast(billingPlan, 'hobbyist')
+	const isApiaryMapLocked = !isBillingTierAtLeast(billingPlan, 'professional')
 	const isInsightsLocked = !isBillingTierAtLeast(billingPlan, 'professional')
 	const isDevicesLocked = !isBillingTierAtLeast(billingPlan, 'professional')
 	const isAlertsLocked = !isBillingTierAtLeast(billingPlan, 'professional')
@@ -291,6 +292,19 @@ const Menu = ({
 									</span>
 								</span>
 							</NavLink>
+							{isApiariesSection && (
+								<ul className={styles.subMenu}>
+									<li>
+										<NavLink
+											className={subMenuLinkClassName(isApiaryMapLocked)}
+											to="/apiaries/map"
+											{...getLockedNavigationProps(isApiaryMapLocked)}
+										>
+											<T>Apiary map</T>
+										</NavLink>
+									</li>
+								</ul>
+							)}
 						</li>
 						<li>
 							<NavLink className={navClassName} to="/inspections">
@@ -655,6 +669,7 @@ const Menu = ({
 
 			<MobileMenu
 				aiAdvisorPath={aiAdvisorPath}
+				isApiaryMapLocked={isApiaryMapLocked}
 				isAIAdvisorLocked={isAIAdvisorLocked}
 				isAlertsLocked={isAlertsLocked}
 				isApiariesSection={isApiariesSection}

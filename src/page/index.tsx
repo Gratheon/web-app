@@ -17,6 +17,7 @@ const ApiaryCreate = React.lazy(() => import('./apiaryCreate'))
 const ApiaryEditForm = React.lazy(() => import('./apiaryEdit'))
 const ApiaryView = React.lazy(() => import('./apiaryView'))
 const ApiaryList = React.lazy(() => import('./apiaryList'))
+const ApiaryMapPage = React.lazy(() => import('./apiaryMap'))
 const HiveCreateForm = React.lazy(() => import('./hiveCreate'))
 const HiveEditView = React.lazy(() => import('./hiveEdit'))
 const CanvasEditView = React.lazy(
@@ -345,6 +346,16 @@ export default function Page() {
 					element={
 						<LoggedInPage>
 							<ApiaryCreate />
+						</LoggedInPage>
+					}
+				/>
+				<Route
+					path="/apiaries/map"
+					element={
+						<LoggedInPage>
+							<ProfessionalTierGate>
+								<ApiaryMapPage />
+							</ProfessionalTierGate>
 						</LoggedInPage>
 					}
 				/>

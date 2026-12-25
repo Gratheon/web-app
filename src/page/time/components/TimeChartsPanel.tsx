@@ -150,58 +150,6 @@ export default function TimeChartsPanel({
 
 	return (
 		<main className={styles.chartsContainer}>
-			{missingSelectedCharts.length > 0 && (
-				<div className={styles.groupedNoDataPlaceholder}>
-					<img src={imageURL} alt="Thinker placeholder" draggable={false} />
-					<div className={styles.groupedNoDataText}>
-						<p className={styles.groupedNoDataTitle}>
-							<strong>
-								<T>No data available for selected charts.</T>
-							</strong>
-							<InfoIcon>
-								<p style={{ margin: '0 0 8px 0' }}>
-									<strong>
-										<T>How to get data here:</T>
-									</strong>
-								</p>
-								<ol style={{ margin: '0 0 12px 16px', paddingLeft: 0 }}>
-									<li>
-										<T>
-											For population charts: add inspections and fill in bee
-											count
-										</T>
-									</li>
-									<li>
-										<T>
-											For telemetry charts: connect sensors/cameras and send
-											metrics via API
-										</T>
-									</li>
-									<li>
-										<T>Documentation:</T>{' '}
-										<a
-											href="https://gratheon.com/docs/API/REST"
-											target="_blank"
-											rel="noopener noreferrer"
-										>
-											gratheon.com/docs/API/REST
-										</a>
-									</li>
-								</ol>
-							</InfoIcon>
-						</p>
-						<p className={styles.groupedNoDataSubtitle}>
-							<T>Currently missing data for:</T>
-						</p>
-						<ul className={styles.groupedNoDataList}>
-							{missingSelectedCharts.map((chartName) => (
-								<li key={chartName}>{chartName}</li>
-							))}
-						</ul>
-					</div>
-				</div>
-			)}
-
 			{enabledCharts.population && chartDataAvailability.population && (
 				<div data-chart-type="population">
 					<PopulationChart
@@ -318,6 +266,58 @@ export default function TimeChartsPanel({
 						pollution: enabledCharts.pollution,
 					}}
 				/>
+			)}
+
+			{missingSelectedCharts.length > 0 && (
+				<div className={styles.groupedNoDataPlaceholder}>
+					<img src={imageURL} alt="Thinker placeholder" draggable={false} />
+					<div className={styles.groupedNoDataText}>
+						<p className={styles.groupedNoDataTitle}>
+							<strong>
+								<T>No data available for selected charts.</T>
+							</strong>
+							<InfoIcon>
+								<p style={{ margin: '0 0 8px 0' }}>
+									<strong>
+										<T>How to get data here:</T>
+									</strong>
+								</p>
+								<ol style={{ margin: '0 0 12px 16px', paddingLeft: 0 }}>
+									<li>
+										<T>
+											For population charts: add inspections and fill in bee
+											count
+										</T>
+									</li>
+									<li>
+										<T>
+											For telemetry charts: connect sensors/cameras and send
+											metrics via API
+										</T>
+									</li>
+									<li>
+										<T>Documentation:</T>{' '}
+										<a
+											href="https://gratheon.com/docs/API/REST"
+											target="_blank"
+											rel="noopener noreferrer"
+										>
+											gratheon.com/docs/API/REST
+										</a>
+									</li>
+								</ol>
+							</InfoIcon>
+						</p>
+						<p className={styles.groupedNoDataSubtitle}>
+							<T>Currently missing data for:</T>
+						</p>
+						<ul className={styles.groupedNoDataList}>
+							{missingSelectedCharts.map((chartName) => (
+								<li key={chartName}>{chartName}</li>
+							))}
+						</ul>
+					</div>
+				</div>
 			)}
 		</main>
 	)

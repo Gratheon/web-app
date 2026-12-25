@@ -11,9 +11,10 @@ import {
 } from '@/page/apiaryEdit/hivePlacement/types'
 import styles from './styles.module.less'
 
-// WHY: canvas click coordinates are not rescaled, so the desktop size must match
-// the .miniMapCircle width in styles.module.less.
-const MINI_MAP_SIZE = 200
+// WHY: canvas click coordinates are not rescaled, so the desktop width must match
+// the .miniMapFrame width in styles.module.less.
+const MINI_MAP_WIDTH = 280
+const MINI_MAP_HEIGHT = 200
 const MINI_MAP_MOBILE_WIDTH = 340
 const MINI_MAP_MOBILE_HEIGHT = 240
 const MOBILE_BREAKPOINT_PX = 576
@@ -250,14 +251,14 @@ export default function HivePlacementMiniMap({
 
 	const miniMapHeight = isMobileViewport
 		? MINI_MAP_MOBILE_HEIGHT
-		: MINI_MAP_SIZE
+		: MINI_MAP_HEIGHT
 
 	return (
 		<div
-			className={`${styles.miniMapCircle} ${isNight ? styles.miniMapNight : ''}`}
+			className={`${styles.miniMapFrame} ${isNight ? styles.miniMapNight : ''}`}
 		>
 			<Canvas
-				canvasWidth={isMobileViewport ? MINI_MAP_MOBILE_WIDTH : MINI_MAP_SIZE}
+				canvasWidth={isMobileViewport ? MINI_MAP_MOBILE_WIDTH : MINI_MAP_WIDTH}
 				canvasHeight={miniMapHeight}
 				placements={placements}
 				obstacles={(placementData?.apiaryObstacles || []) as Obstacle[]}

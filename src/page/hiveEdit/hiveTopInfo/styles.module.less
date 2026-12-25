@@ -181,6 +181,10 @@
 	}
 
 	@media @desktop {
+		// WHY: the map is pulled up over the sky block, which is positioned and
+		// would otherwise paint over the top of the map.
+		position: relative;
+		z-index: 3;
 		margin-top: -80px;
 	}
 }
@@ -305,24 +309,20 @@
 	}
 }
 
-.miniMapCircle {
+.miniMapFrame {
 	width: min(340px, 100%);
 	overflow: hidden;
 	border: 2px solid #d7dfd9;
-	border-radius: 50%;
+	border-radius: 16px;
 	background: #ffffff;
 	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 
 	@media @tabletAndUp {
-		width: 200px;
-	}
-
-	@media @mobile {
-		border-radius: 16px;
+		width: 280px;
 	}
 }
 
-.miniMapCircle canvas {
+.miniMapFrame canvas {
 	border: 0 !important;
 }
 
@@ -332,14 +332,14 @@
 
 .miniMapLoader {
 	width: min(340px, 100%);
-	aspect-ratio: 1 / 1;
+	aspect-ratio: 7 / 5;
 	height: auto;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 
 	@media @tabletAndUp {
-		width: 200px;
+		width: 280px;
 	}
 
 	@media @mobile {

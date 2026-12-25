@@ -1,4 +1,5 @@
 @import '../../../layout.module.less';
+@import '../../../colors.module.less';
 
 .box {
 	//padding-top: 10px;
@@ -21,6 +22,65 @@
 
 .removeOnlyGroup {
 	align-items: center;
+}
+
+.addButtons {
+	// WHY: a shrink-to-fit grid makes every button as wide as the longest label
+	display: grid;
+	gap: 3px;
+	width: fit-content;
+	max-width: 100%;
+}
+
+.addButton {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 26px;
+	margin: 0;
+	padding: 3px 10px 3px 8px;
+	box-sizing: border-box;
+	border: 1px solid @color-gray-border;
+	border-radius: 4px;
+	background: @color-gray-bg;
+	color: @color-btn-white-text;
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.2;
+	text-align: left;
+	cursor: pointer;
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
+
+	svg {
+		flex-shrink: 0;
+	}
+
+	// WHY: box and super icons hardcode white inline strokes for dark buttons
+	svg [style] {
+		stroke: currentColor !important;
+	}
+
+	&:not(:disabled):hover,
+	&:focus-visible {
+		border-color: @color-green;
+		background: #ffffff;
+		color: @color-green;
+	}
+
+	&:focus-visible {
+		outline: 2px solid @color-green;
+		outline-offset: 1px;
+	}
+
+	&:disabled {
+		cursor: progress;
+		opacity: 0.55;
+	}
 }
 
 .actionButton {
@@ -113,6 +173,18 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 		align-items: stretch;
+	}
+
+	.addButtons {
+		grid-column: ~'1 / -1';
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: 6px;
+		width: 100%;
+	}
+
+	.addButton {
+		// WHY: keep a comfortable touch target
+		min-height: 36px;
 	}
 
 	.actionButton,

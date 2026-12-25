@@ -16,6 +16,11 @@ import T, { useTranslation as t } from '@/shared/translate'
 import AddBoxIcon from '@/icons/addBox'
 import AddSuperIcon from '@/icons/addSuper'
 import GateIcon from '@/icons/gate'
+import InnerCoverIcon from '@/icons/innerCoverIcon'
+import WarehouseBottomIcon from '@/icons/warehouseBottomIcon'
+import WarehouseFeederIcon from '@/icons/warehouseFeederIcon'
+import WarehouseQueenExcluderIcon from '@/icons/warehouseQueenExcluderIcon'
+import WarehouseRoofIcon from '@/icons/warehouseRoofIcon'
 import ErrorMessage from '@/shared/messageError'
 
 import { useEffect, useState } from 'react'
@@ -346,51 +351,55 @@ export default function HiveButtons({
 			{(showAddSectionButtons || showRemoveButton) && (
 				<div className={buttonGroupClassName}>
 					{showAddSectionButtons && (
-						<>
-							<Button
-								className={styles.actionButton}
-								loading={adding}
-								color="white"
+						<div className={styles.addButtons}>
+							<button
+								type="button"
+								className={styles.addButton}
+								disabled={adding}
 								title="Add roof"
 								onClick={() => onBoxAdd(boxTypes.ROOF)}
 							>
+								<WarehouseRoofIcon />
 								<span>
 									<T ctx="this is a button to add top cover module of a hive, a roof that protects from weather">
 										Add roof
 									</T>
 								</span>
-							</Button>
-							<Button
-								className={styles.actionButton}
-								loading={adding}
-								color="white"
+							</button>
+							<button
+								type="button"
+								className={styles.addButton}
+								disabled={adding}
 								title="Add feeder"
 								onClick={() =>
 									onBoxAdd(boxTypes.HORIZONTAL_FEEDER, 'underRoof')
 								}
 							>
+								<WarehouseFeederIcon />
 								<span>
 									<T ctx="this is a button to add tiny part of beehive, a horizontal box where sugar syrup can be poured to feed bees">
 										Add feeder
 									</T>
 								</span>
-							</Button>
-							<Button
-								className={styles.actionButton}
-								loading={adding}
-								color="white"
+							</button>
+							<button
+								type="button"
+								className={styles.addButton}
+								disabled={adding}
 								title="Add ventilation"
 								onClick={() => onBoxAdd(boxTypes.VENTILATION)}
 							>
+								<InnerCoverIcon />
 								<span>
 									<T ctx="this is a button to add tiny part of beehive, specifically holes on top for ventilation">
 										Add inner lid
 									</T>
 								</span>
-							</Button>
-							<Button
-								className={styles.actionButton}
-								loading={adding}
+							</button>
+							<button
+								type="button"
+								className={styles.addButton}
+								disabled={adding}
 								title="Add super on top"
 								onClick={() => onBoxAdd(boxTypes.SUPER)}
 							>
@@ -400,25 +409,26 @@ export default function HiveButtons({
 										Add super
 									</T>
 								</span>
-							</Button>
-							<Button
-								className={styles.actionButton}
-								loading={adding}
-								color="white"
+							</button>
+							<button
+								type="button"
+								className={styles.addButton}
+								disabled={adding}
 								title="Add queen excluder"
 								onClick={() => onBoxAdd(boxTypes.QUEEN_EXCLUDER)}
 							>
+								<WarehouseQueenExcluderIcon />
 								<span>
 									<T ctx="this is a button to add tiny part of beehive, a horizontal layer that prevents queen bee from moving through this">
 										Add queen excluder
 									</T>
 								</span>
-							</Button>
-							<Button
-								className={styles.actionButton}
+							</button>
+							<button
+								type="button"
+								className={styles.addButton}
 								title="Add box on top"
-								loading={adding}
-								color="black"
+								disabled={adding}
 								onClick={() => onBoxAdd(boxTypes.DEEP)}
 							>
 								<AddBoxIcon />
@@ -427,10 +437,11 @@ export default function HiveButtons({
 										Add deep
 									</T>
 								</span>
-							</Button>
-							<Button
-								className={styles.actionButton}
-								loading={adding}
+							</button>
+							<button
+								type="button"
+								className={styles.addButton}
+								disabled={adding}
 								title="Add entrance"
 								onClick={() => onBoxAdd(boxTypes.GATE, 'bottom')}
 							>
@@ -440,21 +451,22 @@ export default function HiveButtons({
 										Add entrance
 									</T>
 								</span>
-							</Button>
-							<Button
-								className={styles.actionButton}
-								loading={adding}
-								color="white"
+							</button>
+							<button
+								type="button"
+								className={styles.addButton}
+								disabled={adding}
 								title="Add bottom board"
 								onClick={() => onBoxAdd(boxTypes.BOTTOM, 'bottom')}
 							>
+								<WarehouseBottomIcon />
 								<span>
 									<T ctx="this is a button to add bottom board of beehive with slideable white panel for varroa mite counting">
 										Add bottom
 									</T>
 								</span>
-							</Button>
-						</>
+							</button>
+						</div>
 					)}
 					{showRemoveButton && (
 						<Button

@@ -235,7 +235,7 @@ export default function NewInspectionPage() {
 			</header>
 			<ErrorMsg error={error || errorNetwork} />
 
-			<section className={styles.card}>
+			<section className={styles.step}>
 				<h2>
 					1. <T>Choose inspected hives</T>
 				</h2>
@@ -270,7 +270,7 @@ export default function NewInspectionPage() {
 			</section>
 
 			<section
-				className={styles.card}
+				className={styles.step}
 				onDragOver={(event) => event.preventDefault()}
 				onDrop={(event) => {
 					event.preventDefault()

@@ -52,6 +52,13 @@
 	border-radius: 8px;
 }
 
+.step {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
 .hint {
 	margin: 0;
 	color: #555;
@@ -125,9 +132,13 @@
 	flex-wrap: wrap;
 	gap: 8px 16px;
 	margin: 0;
-	padding: 8px 12px;
+	padding: 12px 16px;
 	border: 1px solid @color-gray-border;
 	border-radius: 6px;
+
+	legend {
+		padding: 4px 8px;
+	}
 
 	label {
 		display: flex;

@@ -643,11 +643,7 @@ export default function ApiaryEditForm() {
 				)}
 				{mapTab == 3 && moisture_map}
 				{mapTab == 4 && (
-					<PollinationTab
-						lat={lat}
-						lng={lng}
-						isSupported={isEstonia(lat, lng)}
-					/>
+					<PollinationTab lat={lat} lng={lng} />
 				)}
 
 				{mapTab == 0 && apiary && <Weather lat={lat} lng={lng} />}

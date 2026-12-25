@@ -16,11 +16,12 @@ import T, { useTranslation } from '@/shared/translate'
 import { isBlooming, type MonthDay } from './crops'
 import {
 	loadFields,
-	RADIUS_METERS,
 	summarizeCrops,
+	type FieldMap,
 	type FieldProperties,
-	type Fields,
 } from './fields'
+import { RADIUS_METERS } from './geometry'
+import { findRegions } from './regions'
 import { getInitialWeek, LAST_WEEK, weekToDate, weekToMonthDay } from './season'
 import styles from './style.module.less'
 
@@ -66,56 +67,59 @@ function bindFieldTooltip(feature: { properties: unknown }, layer: Layer) {
 type PollinationTabProps = {
 	lat: number
 	lng: number
-	/** Field data is only available for Estonia */
-	isSupported: boolean
 }
 
-export default function PollinationTab({
-	lat,
-	lng,
-	isSupported,
-}: PollinationTabProps) {
-	const [fields, setFields] = useState<Fields | null>(null)
+export default function PollinationTab({ lat, lng }: PollinationTabProps) {
+	const [fieldMap, setFieldMap] = useState<FieldMap | null>(null)
 	const [error, setError] = useState<Error | null>(null)
 	const [week, setWeek] = useState(() => getInitialWeek(new Date()))
 	const weekLabel = useTranslation('Week')
+	const regions = useMemo(() => findRegions(lat, lng), [lat, lng])
 
 	useEffect(() => {
-		setFields(null)
+		setFieldMap(null)
 		setError(null)
-		if (!isSupported) return
+		if (regions.length === 0) return
 
 		const controller = new AbortController()
-		loadFields(lat, lng, controller.signal)
+		loadFields(regions, lat, lng, controller.signal)
 			.then((loaded) => {
-				if (!controller.signal.aborted) setFields(loaded)
+				if (!controller.signal.aborted) setFieldMap(loaded)
 			})
 			.catch((loadError) => {
 				if (!controller.signal.aborted) setError(loadError)
 			})
 		return () => controller.abort()
-	}, [lat, lng, isSupported])
+	}, [lat, lng, regions])
 
 	const day = weekToMonthDay(week)
 	const summary = useMemo(
-		() => (fields ? summarizeCrops(fields, day) : []),
-		[fields, day]
+		() => (fieldMap ? summarizeCrops(fieldMap.fields, day) : []),
+		[fieldMap, day]
 	)
 
-	if (!isSupported) {
+	if (regions.length === 0) {
 		return (
 			<div className={styles.message}>
 				<T>
-					Flowering map is only available for apiaries located in Estonia for
-					now
+					Flowering map is available for apiaries in Estonia, Latvia, Denmark,
+					the Netherlands and France for now
 				</T>
 			</div>
 		)
 	}
 	if (error) return <ErrorMsg error={error} />
-	if (!fields) return <Loader />
+	if (!fieldMap) return <Loader />
 
-	const year = fields.features[0]?.properties.year
+	const { fields, year, attributions } = fieldMap
+	if (fields.features.length === 0) {
+		return (
+			<div className={styles.message}>
+				<T>There is no field data for this location</T>
+			</div>
+		)
+	}
+
 	const bloomingHectares = summary
 		.filter(({ blooming }) => blooming)
 		.reduce((total, { hectares }) => total + hectares, 0)
@@ -147,7 +151,9 @@ export default function PollinationTab({
 			>
 				<TileLayer
 					url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-					attribution="&copy; OpenStreetMap contributors, fields: PRIA (CC BY-SA 3.0)"
+					attribution={`&copy; OpenStreetMap contributors, fields: ${attributions.join(
+						', '
+					)}`}
 				/>
 				<Circle
 					center={[lat, lng]}
@@ -214,11 +220,11 @@ export default function PollinationTab({
 			<p className={styles.note}>
 				{year && (
 					<>
-						<T>Fields declared to PRIA in</T> {year}.{' '}
+						<T>Fields declared in</T> {year}.{' '}
 					</>
 				)}
 				<T>
-					Bloom periods are typical for Estonia and shift with weather and
+					Bloom periods are typical for the country and shift with weather and
 					sowing time. Hay fields may be mown before they bloom.
 				</T>
 			</p>

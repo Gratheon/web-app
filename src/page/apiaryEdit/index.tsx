@@ -642,9 +642,7 @@ export default function ApiaryEditForm() {
 					</div>
 				)}
 				{mapTab == 3 && moisture_map}
-				{mapTab == 4 && (
-					<PollinationTab lat={lat} lng={lng} />
-				)}
+				{mapTab == 4 && <PollinationTab lat={lat} lng={lng} />}
 
 				{mapTab == 0 && apiary && <Weather lat={lat} lng={lng} />}
 			</div>

@@ -161,15 +161,14 @@ const NETHERLANDS_MAX_PAGES = 20
 
 async function loadNetherlands(bounds: Bounds, signal?: AbortSignal) {
 	const fields: DeclaredField[] = []
-	let url:
-		| string
-		| undefined = `https://api.pdok.nl/rvo/gewaspercelen/ogc/v1/collections/brpgewas/items?${new URLSearchParams(
-		{
-			f: 'json',
-			limit: '1000',
-			bbox: `${bounds.west},${bounds.south},${bounds.east},${bounds.north}`,
-		}
-	)}`
+	let url: string | undefined =
+		`https://api.pdok.nl/rvo/gewaspercelen/ogc/v1/collections/brpgewas/items?${new URLSearchParams(
+			{
+				f: 'json',
+				limit: '1000',
+				bbox: `${bounds.west},${bounds.south},${bounds.east},${bounds.north}`,
+			}
+		)}`
 
 	for (let page = 0; url && page < NETHERLANDS_MAX_PAGES; page++) {
 		const {

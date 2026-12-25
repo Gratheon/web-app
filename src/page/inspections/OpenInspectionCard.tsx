@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 import { useConfirm } from '@/hooks/useConfirm'
 import { completeHiveInspection } from '@/page/hiveEdit/hiveTopInfo/completeHiveInspection'
@@ -9,6 +9,7 @@ import ErrorMsg from '@/shared/messageError'
 import MessageSuccess from '@/shared/messageSuccess'
 import T from '@/shared/translate'
 
+import HiveLink from './HiveLink'
 import {
 	getOpenInspection,
 	removeHiveFromOpenInspection,
@@ -29,8 +30,10 @@ function getProgress(hive: any): Progress {
 }
 
 export default function OpenInspectionCard({
+	hivesById,
 	onCompleted,
 }: {
+	hivesById?: Map<string, any>
 	onCompleted: () => void
 }) {
 	const navigate = useNavigate()
@@ -136,16 +139,19 @@ export default function OpenInspectionCard({
 			<ul className={styles.hiveLinks}>
 				{hives.map(({ apiaryId, hiveId, hiveNumber }) => (
 					<li key={hiveId}>
-						<Link to={`/apiaries/${apiaryId}/hives/${hiveId}`}>
-							<T>Hive</T> {hiveNumber || hiveId}
-						</Link>
-						{progress[hiveId] && (
-							<span className={styles.hint}>
-								{' '}
-								<T>analysed</T> {progress[hiveId].analysed} /{' '}
-								{progress[hiveId].photos}
-							</span>
-						)}
+						<HiveLink
+							to={`/apiaries/${apiaryId}/hives/${hiveId}`}
+							hiveId={hiveId}
+							hiveNumber={hiveNumber}
+							hive={hivesById?.get(String(hiveId))}
+						>
+							{progress[hiveId] && (
+								<span className={styles.hint}>
+									<T>analysed</T> {progress[hiveId].analysed} /{' '}
+									{progress[hiveId].photos}
+								</span>
+							)}
+						</HiveLink>
 					</li>
 				))}
 			</ul>

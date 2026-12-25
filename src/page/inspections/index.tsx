@@ -1,8 +1,7 @@
 import { useMemo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 import { useQuery } from '@/api'
-import InspectionIcon from '@/icons/inspection'
 import PlusIcon from '@/icons/plusIcon'
 import Button from '@/shared/button'
 import { formatDateTimeByLocale } from '@/shared/dateLocale'
@@ -10,6 +9,7 @@ import Loader from '@/shared/loader'
 import ErrorMsg from '@/shared/messageError'
 import T from '@/shared/translate'
 
+import HiveLink from './HiveLink'
 import { groupByDay } from './history'
 import OpenInspectionCard from './OpenInspectionCard'
 import { APIARIES_QUERY, INSPECTION_HISTORY_QUERY } from './queries'
@@ -35,14 +35,14 @@ export default function InspectionsPage() {
 	)
 
 	const days = useMemo(() => groupByDay(data?.calendar?.items || []), [data])
-	const hiveNumbers = useMemo(() => {
-		const numbers = new Map<string, number>()
+	const hivesById = useMemo(() => {
+		const hives = new Map<string, any>()
 		for (const apiary of apiariesData?.apiaries || []) {
 			for (const hive of apiary.hives || []) {
-				numbers.set(String(hive.id), hive.hiveNumber)
+				hives.set(String(hive.id), hive)
 			}
 		}
-		return numbers
+		return hives
 	}, [apiariesData])
 
 	const failure = error || errorNetwork || apiariesError
@@ -64,6 +64,7 @@ export default function InspectionsPage() {
 			<ErrorMsg error={failure} />
 
 			<OpenInspectionCard
+				hivesById={hivesById}
 				onCompleted={() => reexecuteQuery({ requestPolicy: 'network-only' })}
 			/>
 
@@ -88,12 +89,11 @@ export default function InspectionsPage() {
 					<ul className={styles.hiveLinks}>
 						{items.map(({ id, source }) => (
 							<li key={id}>
-								<Link
+								<HiveLink
+									hiveId={source.hiveId!}
+									hive={hivesById.get(String(source.hiveId))}
 									to={`/apiaries/${source.apiaryId}/hives/${source.hiveId}/inspections/${source.sourceId}`}
-								>
-									<InspectionIcon size={14} /> <T>Hive</T>{' '}
-									{hiveNumbers.get(String(source.hiveId)) || source.hiveId}
-								</Link>
+								/>
 							</li>
 						))}
 					</ul>

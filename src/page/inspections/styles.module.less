@@ -76,13 +76,48 @@
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
 
-	li {
-		padding: 8px 12px;
-		background: @color-gray-bg;
-		border: 1px solid @color-gray-border;
-		border-radius: 6px;
+.hiveLink {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	width: 124px;
+	height: 100%;
+	padding: 12px 8px;
+	color: @color-links-blue;
+	font-size: 14px;
+	line-height: 1.25;
+	text-align: center;
+	text-decoration: none;
+	background: @color-gray-bg;
+	border: 1px solid @color-gray-border;
+	border-radius: 6px;
+
+	&:hover {
+		background: @color-hover-bg;
+		border-color: @color-links-blue;
 	}
+}
+
+/* Hives of different height stand on the same ground line */
+.hiveIcon {
+	display: flex;
+	flex: 1;
+	align-items: flex-end;
+	justify-content: center;
+	min-height: 48px;
+}
+
+.hiveName {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+
+.hiveNumber {
+	color: #555;
 }
 
 .apiary {

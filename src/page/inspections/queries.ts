@@ -8,7 +8,25 @@ export const APIARIES_QUERY = gql`
 			hives {
 				id
 				hiveNumber
+				hiveType
 				status
+				family {
+					id
+					name
+				}
+				families {
+					id
+					name
+					added
+				}
+				boxes {
+					id
+					position
+					type
+					color
+					holeCount
+					roofStyle
+				}
 			}
 		}
 	}

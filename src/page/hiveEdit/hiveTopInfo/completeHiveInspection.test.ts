@@ -43,6 +43,7 @@ vi.mock('@/models/hiveLog', () => ({
 }))
 
 import { completeHiveInspection } from './completeHiveInspection'
+import { toDateInputValue } from './inspectionDates'
 
 describe('completeHiveInspection', () => {
 	beforeEach(() => {
@@ -84,19 +85,23 @@ describe('completeHiveInspection', () => {
 		expect(JSON.parse(inspection.data).isAnalysisPending).toBe(true)
 	})
 
-	it('sends a past date and explains when the server does not support it', async () => {
-		mocks.mutation.mockResolvedValue({
-			error: new Error(
-				'Field "added" is not defined by type "InspectionInput".'
-			),
-		})
+	it('sends a past date that stays on the same day when it is shown', async () => {
+		await expect(completeHiveInspection(7, '2026-06-09')).resolves.toBe('99')
+
+		const { added } = mocks.mutation.mock.calls[0][1].inspection
+		expect(added).toBe('2026-06-09T12:00:00.000Z')
+		// swarm-api returns UTC dates in this format, without a time zone
+		const returned = added.slice(0, 19).replace('T', ' ')
+		expect(toDateInputValue(new Date(returned))).toBe('2026-06-09')
+	})
+
+	it('keeps local photos when the inspection is not saved', async () => {
+		mocks.mutation.mockResolvedValue({ error: new Error('rejected') })
 
 		await expect(completeHiveInspection(7, '2026-06-09')).rejects.toThrow(
-			'past date'
+			'rejected'
 		)
-		expect(mocks.mutation.mock.calls[0][1].inspection.added).toBe(
-			new Date(2026, 5, 9).toISOString()
-		)
+		expect(mocks.deleteFiles).not.toHaveBeenCalled()
 	})
 
 	it('keeps local photos when archiving them fails', async () => {

@@ -15,7 +15,7 @@ import { getHive, updateHive } from '@/models/hive'
 import { addHiveLog, hiveLogActions } from '@/models/hiveLog'
 import { InspectionSnapshot } from '@/models/inspections'
 
-import { toDateInputValue, toStartOfDayIso } from './inspectionDates'
+import { toDateInputValue, toInspectionTimestamp } from './inspectionDates'
 
 const ADD_INSPECTION_MUTATION = `mutation addInspection($inspection: InspectionInput!) {
 	addInspection(inspection: $inspection) {
@@ -26,15 +26,6 @@ const ADD_INSPECTION_MUTATION = `mutation addInspection($inspection: InspectionI
 const CLONE_FRAMES_MUTATION = `mutation cloneFramesForInspection($frameSideIDs: [ID], $inspectionId: ID!) {
 	cloneFramesForInspection(frameSideIDs: $frameSideIDs, inspectionId: $inspectionId)
 }`
-
-function toInspectionError(error: Error) {
-	if (/"added" is not defined/.test(error.message)) {
-		return new Error(
-			'The server cannot save inspections with a past date yet. Choose the current date.'
-		)
-	}
-	return error
-}
 
 /**
  * Archives the current hive state (from the local cache) as an inspection,
@@ -67,17 +58,16 @@ export async function completeHiveInspection(
 		hiveId,
 		data: JSON.stringify(snapshot),
 	}
-	// The server uses the current time by default, and versions of swarm-api
-	// without InspectionInput.added reject the whole mutation if it is sent.
+	// The server uses the current time by default, which is more precise for today
 	if (dateValue !== toDateInputValue(new Date())) {
-		inspection.added = toStartOfDayIso(dateValue)
+		inspection.added = toInspectionTimestamp(dateValue)
 	}
 
 	const created = await apiClient
 		.mutation(ADD_INSPECTION_MUTATION, { inspection })
 		.toPromise()
 	if (created.error) {
-		throw toInspectionError(created.error)
+		throw created.error
 	}
 	const inspectionId = created.data?.addInspection?.id
 	if (!inspectionId) {

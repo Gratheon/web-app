@@ -11,8 +11,12 @@ export function toDateInputValue(date: Date) {
 	return `${date.getFullYear()}-${month}-${day}`
 }
 
-export function toStartOfDayIso(dateValue: string) {
-	const parsed = new Date(`${dateValue}T00:00:00`)
+/**
+ * The API returns UTC dates without a time zone and the pages read them as local
+ * time, so midnight could move to another day. Noon UTC keeps the chosen day.
+ */
+export function toInspectionTimestamp(dateValue: string) {
+	const parsed = new Date(`${dateValue}T12:00:00Z`)
 	return Number.isNaN(parsed.getTime())
 		? new Date().toISOString()
 		: parsed.toISOString()

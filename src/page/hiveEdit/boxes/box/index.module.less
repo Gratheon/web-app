@@ -9,8 +9,8 @@
 	display: flex;
 	opacity: 0.8;
 	flex-grow: 0;
-	width: 100%;
-	max-width: 100%;
+	// WHY: the 3px borders must stay inside the section, aligned with roof and bottom
+	width: calc(100% - 6px);
 	position: relative; // Needed for absolute positioning of indicatorLayer
 }
 

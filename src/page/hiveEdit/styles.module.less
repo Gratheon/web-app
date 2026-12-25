@@ -52,8 +52,10 @@
 
 	.boxesWrap {
 		padding-right: 5px;
-		width: 420px;
-		min-width: 420px;
+		// WHY: 10 list frames (380px) + equal side paddings (28px) + box border (6px)
+		// + action-button column (38px). Narrower clips the last frame.
+		width: 452px;
+		min-width: 452px;
 		flex-shrink: 0;
 	}
 
@@ -64,10 +66,10 @@
 	}
 
 	.frameWrapCompact {
-		width: 260px;
-		min-width: 260px;
-		flex-grow: 0;
-		flex-shrink: 0;
+		// WHY: fits the longest translated button on one line, but gives the space
+		// back to the logs column on narrow desktops.
+		flex: 0 1 310px;
+		min-width: 200px;
 	}
 
 	.horizontalStructureLayout .frameWrap {
@@ -93,11 +95,11 @@
 		margin-left: 4px;
 		width: auto;
 		min-width: 280px;
-		flex-grow: 1;
-		flex-shrink: 1;
+		flex: 1 1 0;
 	}
 
 	.horizontalStructureLayout .logsWrap {
+		flex-basis: auto;
 		margin-top: 12px;
 		margin-left: 0;
 		width: 100%;

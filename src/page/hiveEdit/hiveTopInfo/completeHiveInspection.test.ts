@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
 	mutation: vi.fn(),
 	deleteCells: vi.fn(),
 	deleteFiles: vi.fn(),
+	hasPending: vi.fn(),
 	updateHive: vi.fn(),
 	addHiveLog: vi.fn(),
 }))
@@ -30,6 +31,7 @@ vi.mock('@/models/frameSideCells', () => ({
 }))
 vi.mock('@/models/frameSideFile', () => ({
 	deleteFilesByFrameSideIDs: mocks.deleteFiles,
+	hasPendingCellsDetection: mocks.hasPending,
 }))
 vi.mock('@/models/hive', () => ({
 	getHive: async () => ({ id: 7, inspectionCount: 2 }),
@@ -70,6 +72,16 @@ describe('completeHiveInspection', () => {
 			id: 7,
 			inspectionCount: 3,
 		})
+	})
+
+	it('marks the snapshot when photos are still being analysed', async () => {
+		mocks.hasPending.mockResolvedValue(true)
+
+		await completeHiveInspection(7, '2026-06-10')
+
+		expect(mocks.hasPending).toHaveBeenCalledWith([11, 12])
+		const { inspection } = mocks.mutation.mock.calls[0][1]
+		expect(JSON.parse(inspection.data).isAnalysisPending).toBe(true)
 	})
 
 	it('sends a past date and explains when the server does not support it', async () => {

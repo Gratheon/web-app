@@ -584,6 +584,17 @@ async function resetDetections(frameSideId: number) {
 	}
 }
 
+export async function hasPendingCellsDetection(
+	frameSideIds: number[]
+): Promise<boolean> {
+	const pendingCount = await db[FRAME_SIDE_FILE_TABLE]
+		.where('frameSideId')
+		.anyOf(frameSideIds)
+		.filter((file: FrameSideFile) => !file.isCellsDetectionComplete)
+		.count()
+	return pendingCount > 0
+}
+
 export async function deleteFilesByFrameSideIDs(frameSideIds: number[]) {
 	try {
 		await db[FRAME_SIDE_FILE_TABLE]

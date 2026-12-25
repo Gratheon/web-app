@@ -1,6 +1,7 @@
-// Photos are analysed asynchronously, and the results are saved only while the
-// photos belong to the current hive state. So a group inspection stays open
-// after the upload, and is completed for all its hives later as a second step.
+// A group inspection stays open after the upload, so that more photos can be
+// added, and is completed for all its hives later as a second step. Photo
+// analysis does not have to finish first: image-splitter saves late results to
+// the completed inspection.
 
 const STORAGE_KEY = 'inspections.open'
 

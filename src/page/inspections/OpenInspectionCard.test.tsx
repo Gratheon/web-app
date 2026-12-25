@@ -34,11 +34,6 @@ describe('OpenInspectionCard', () => {
 		act(async () => {
 			renderPreact(<OpenInspectionCard onCompleted={onCompleted} />, container)
 		})
-	// Not wrapped in act(): it would postpone the renders this waits for
-	const waitForAnalysis = () =>
-		vi.waitFor(() =>
-			expect(container.textContent?.match(/analysed 1/g)).toHaveLength(2)
-		)
 	const clickComplete = () =>
 		act(async () => {
 			const button = [...container.querySelectorAll('button')].find((item) =>
@@ -65,7 +60,6 @@ describe('OpenInspectionCard', () => {
 
 	it('completes all hives with one shared date', async () => {
 		await show()
-		await waitForAnalysis()
 		await clickComplete()
 		await vi.waitFor(() => expect(onCompleted).toHaveBeenCalled())
 
@@ -84,7 +78,6 @@ describe('OpenInspectionCard', () => {
 			.mockResolvedValueOnce('1')
 			.mockRejectedValueOnce(new Error('server is down'))
 		await show()
-		await waitForAnalysis()
 		await clickComplete()
 		await vi.waitFor(() => expect(onCompleted).toHaveBeenCalled())
 
@@ -94,15 +87,16 @@ describe('OpenInspectionCard', () => {
 		)
 	})
 
-	it('asks before losing unfinished photo analysis', async () => {
+	it('completes without waiting for photo analysis', async () => {
 		mocks.fetchHiveState.mockResolvedValue({
 			files: [{ isCellsDetectionComplete: false }],
 		})
 		await show()
 		await clickComplete()
+		await vi.waitFor(() => expect(onCompleted).toHaveBeenCalled())
 
-		expect(mocks.complete).not.toHaveBeenCalled()
-		expect(document.body.textContent).toContain('Complete anyway')
+		expect(mocks.complete).toHaveBeenCalledTimes(2)
+		expect(getOpenInspection()).toBeNull()
 	})
 
 	it('forgets a hive that has no current photos anymore', async () => {

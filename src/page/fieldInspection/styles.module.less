@@ -1,0 +1,322 @@
+@import '@/layout.module.less';
+@import '@/colors.module.less';
+
+/* Used outdoors with gloves: big targets, big text, high contrast */
+@tap: 60px;
+
+.page {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 640px;
+	min-height: 100%;
+	margin: 0 auto;
+	font-size: 16px;
+
+	p {
+		margin: 0;
+	}
+
+	button {
+		cursor: pointer;
+		touch-action: manipulation;
+
+		&:disabled {
+			opacity: 0.4;
+			cursor: default;
+		}
+	}
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+	border-bottom: 1px solid @color-gray-border;
+}
+
+.sync {
+	flex: 1;
+	color: #555;
+	font-size: 14px;
+	text-align: right;
+}
+
+.iconButton,
+.headerButton {
+	min-width: 48px;
+	min-height: 48px;
+	padding: 0 12px;
+	color: inherit;
+	font-size: 16px;
+	background: @color-gray-bg;
+	border: 1px solid @color-gray-border;
+	border-radius: 8px;
+}
+
+.headerButton {
+	margin-left: auto;
+	font-weight: 600;
+}
+
+.problem {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 12px;
+	background: #fff1d6;
+}
+
+.body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 16px;
+	padding: 12px;
+}
+
+.target {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 12px;
+	margin: 0;
+	font-size: 30px;
+	line-height: 1.2;
+
+	small {
+		color: #555;
+		font-size: 16px;
+		font-weight: 400;
+	}
+}
+
+.side {
+	color: @color-green;
+}
+
+.count {
+	font-size: 18px;
+}
+
+.map {
+	display: flex;
+	gap: 4px;
+	overflow-x: auto;
+}
+
+.mapFrame {
+	flex: 1 0 28px;
+	padding: 4px 2px;
+	color: inherit;
+	font-size: 14px;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 6px;
+
+	&[aria-current] {
+		font-weight: 700;
+		border-color: @color-green;
+	}
+}
+
+.mapSides {
+	display: flex;
+	justify-content: center;
+	gap: 2px;
+	margin-bottom: 2px;
+
+	i {
+		position: relative;
+		box-sizing: border-box;
+		width: 10px;
+		height: 36px;
+		background: @color-gray-bg;
+		border: 1px solid #8a8a8a;
+		border-radius: 2px;
+	}
+}
+
+.mapSides .mapDone {
+	background: @color-green;
+	border-color: @color-green;
+}
+
+.mapSides .mapSkipped {
+	background: #c5c5c5;
+}
+
+.mapSides .mapCurrent {
+	outline: 3px solid #ffb800;
+}
+
+.mapSides .mapNote::after {
+	position: absolute;
+	right: 1px;
+	bottom: 2px;
+	left: 1px;
+	height: 6px;
+	background: #ffb800;
+	border-radius: 3px;
+	content: '';
+}
+
+.photo {
+	display: grid;
+	gap: 8px;
+
+	img {
+		width: 100%;
+		max-height: 34vh;
+		object-fit: contain;
+		background: @color-gray-bg;
+		border-radius: 8px;
+	}
+}
+
+.bigButton,
+.voiceButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: @tap;
+	padding: 8px 16px;
+	color: inherit;
+	font-size: 18px;
+	font-weight: 600;
+	background: @color-gray-bg;
+	border: 2px solid @color-gray-border;
+	border-radius: 12px;
+
+	small {
+		display: block;
+		font-size: 13px;
+		font-weight: 400;
+	}
+}
+
+.bigButton.primary,
+.bigButton.camera {
+	color: white;
+	background: @color-green;
+	border-color: @color-green;
+}
+
+.bigButton.camera {
+	min-height: 120px;
+	font-size: 24px;
+}
+
+.bigButton.retake {
+	min-height: 48px;
+	font-size: 16px;
+}
+
+.voiceButton.recording {
+	color: white;
+	background: @color-error-bg;
+	border-color: @color-error-bg;
+}
+
+.note {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.tag {
+	min-height: 48px;
+	padding: 0 16px;
+	color: inherit;
+	font-size: 16px;
+	background: @color-gray-bg;
+	border: 2px solid @color-gray-border;
+	border-radius: 24px;
+
+	&[aria-pressed='true'] {
+		color: white;
+		background: @color-green;
+		border-color: @color-green;
+	}
+}
+
+.text {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 10px;
+	/* iOS zooms the page into fields with a smaller font */
+	font-size: 16px;
+	resize: vertical;
+}
+
+.voiceNote {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 8px;
+}
+
+.player {
+	display: flex;
+	gap: 8px;
+
+	audio {
+		flex: 1;
+		min-width: 0;
+		height: 48px;
+	}
+}
+
+.card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid @color-gray-border;
+	border-radius: 12px;
+
+	h2 {
+		margin: 0;
+		font-size: 18px;
+	}
+}
+
+.hint {
+	color: #555;
+	font-size: 14px;
+}
+
+.error {
+	color: @color-error-bg;
+}
+
+.linkButton {
+	align-self: center;
+	min-height: 48px;
+	color: @color-error-bg;
+	font-size: 16px;
+	background: none;
+	border: 0;
+	text-decoration: underline;
+}
+
+.footer {
+	position: sticky;
+	bottom: 0;
+	display: grid;
+	grid-template-columns: 1fr 2fr;
+	gap: 12px;
+	padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+	background: white;
+	border-top: 1px solid @color-gray-border;
+}

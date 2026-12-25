@@ -1,0 +1,50 @@
+@import '@/colors.module.less';
+
+.fieldNotes {
+	display: grid;
+	gap: 16px;
+	max-width: 640px;
+	padding: 20px;
+
+	h2 {
+		font-size: 18px;
+	}
+
+	h3 {
+		font-size: 16px;
+	}
+
+	article {
+		display: grid;
+		gap: 8px;
+	}
+
+	p {
+		margin: 0;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	audio {
+		width: 100%;
+		max-width: 360px;
+		margin-top: 8px;
+	}
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		padding: 4px 10px;
+		font-size: 14px;
+		background: @color-gray-bg;
+		border: 1px solid @color-gray-border;
+		border-radius: 14px;
+	}
+}

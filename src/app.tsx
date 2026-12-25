@@ -1,6 +1,7 @@
 import Helmet from 'react-helmet'
 import { BrowserRouter } from 'react-router-dom'
 import { Provider } from 'urql'
+import { lazy, Suspense } from 'react'
 import { useEffect } from 'preact/hooks'
 
 import { apiClient } from './api'
@@ -13,6 +14,10 @@ import { UploadProvider } from './contexts/UploadContext'
 import { getPreferredLanguage } from './config/languages'
 import OfflineWarning from './shared/offlineWarning'
 import { precacheUiAssets } from './assets/precacheUiAssets'
+
+const FieldInspectionSync = lazy(
+	() => import('./page/fieldInspection/FieldInspectionSync')
+)
 
 initErrorReporting()
 
@@ -124,6 +129,9 @@ export default function App() {
 					<BrowserRouter>
 						<OfflineWarning />
 						<Page />
+						<Suspense fallback={null}>
+							<FieldInspectionSync />
+						</Suspense>
 					</BrowserRouter>
 				</UploadProvider>
 			</Provider>

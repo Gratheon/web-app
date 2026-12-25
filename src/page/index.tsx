@@ -37,6 +37,7 @@ const InspectionsPage = React.lazy(() => import('./inspections'))
 const NewInspectionPage = React.lazy(
 	() => import('./inspections/newInspection')
 )
+const FieldInspectionPage = React.lazy(() => import('./fieldInspection'))
 const InspectionShare = React.lazy(() => import('./inspectionShare'))
 const AlertConfig = React.lazy(() => import('./alertConfig'))
 const TimeView = React.lazy(() => import('./time'))
@@ -68,7 +69,7 @@ const WarehouseBoxSystemEditPage = React.lazy(
 	() => import('./warehouse/boxSystemEdit')
 )
 
-function LoggedInPage({ children }) {
+function LoggedInPage({ children, fullScreen = false }) {
 	const navigate = useNavigate()
 
 	if (!isLoggedIn()) {
@@ -81,7 +82,7 @@ function LoggedInPage({ children }) {
 		return null
 	}
 
-	return <PageWithMenu>{children}</PageWithMenu>
+	return fullScreen ? children : <PageWithMenu>{children}</PageWithMenu>
 }
 
 function PageWithMenu({ children }) {
@@ -425,6 +426,14 @@ export default function Page() {
 					element={
 						<LoggedInPage>
 							<HiveEditView />
+						</LoggedInPage>
+					}
+				/>
+				<Route
+					path="/apiaries/:apiaryId/hives/:hiveId/inspect"
+					element={
+						<LoggedInPage fullScreen>
+							<FieldInspectionPage />
 						</LoggedInPage>
 					}
 				/>

@@ -1,6 +1,7 @@
 import { Family } from './family.ts'
 import { Box } from './boxes.ts'
 import { db } from './db'
+import type { FieldNotes } from './fieldInspection.ts'
 import { HiveInspectionCellStats } from './frameSideCells.ts'
 import { Frame } from './frames.ts'
 import { Hive } from './hive.ts'
@@ -21,6 +22,8 @@ export type InspectionSnapshot = {
 	cellStats: HiveInspectionCellStats
 	// Photos were still being analysed, so cellStats are incomplete
 	isAnalysisPending?: boolean
+	// Recorded at the hive in the inspection mode
+	fieldNotes?: FieldNotes
 }
 
 const TABLE_NAME = 'inspection'

@@ -120,19 +120,26 @@ export default {
 	},
 
 	hive: async (_, { db }, { variableValues: { id } }) => {
-		const hive = await db.hive.where({ id }).first()
+		// GraphQL passes IDs as strings, the cache stores them as numbers
+		const hiveId = Number(id)
+		const hive = await db.hive.where({ id: hiveId }).first()
 
 		if (!hive) {
 			return
 		}
 
 		try {
-			hive.family = await db.family.where({ hiveId: id }).first()
+			hive.family = await db.family.where({ hiveId }).first()
 			//todo add file inside
-			hive.boxes = await db.box.where({ hiveId: id }).toArray()
+			hive.boxes = await db.box.where({ hiveId }).toArray()
 
 			for await (const box of hive.boxes) {
-				box.frames = await getFrames({ boxId: +box.id })
+				const frames = (await getFrames({ boxId: +box.id })) || []
+				box.frames = frames.map((frame) => ({
+					...frame,
+					leftSide: frame.leftId ? { id: frame.leftId } : null,
+					rightSide: frame.rightId ? { id: frame.rightId } : null,
+				}))
 			}
 		} catch (e) {
 			console.error(e)

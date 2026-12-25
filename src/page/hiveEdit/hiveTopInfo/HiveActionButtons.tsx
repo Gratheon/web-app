@@ -1,3 +1,6 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+
+import { getFieldInspection } from '@/models/fieldInspection'
 import T from '@/shared/translate'
 import InspectionIcon from '@/icons/inspection'
 import Button from '@/shared/button'
@@ -6,6 +9,8 @@ import { PopupButton, PopupButtonGroup } from '@/shared/popupButton'
 import VisualFormSubmit from '@/shared/visualForm/submit'
 import { isCollapsed, isEditable, isMerged } from '@/models/hive'
 import DeactivateButton from '@/page/hiveEdit/deleteButton'
+
+import styles from './styles.module.less'
 
 const SplitIcon = () => (
 	<svg
@@ -60,6 +65,8 @@ type HiveActionButtonsProps = {
 
 export default function HiveActionButtons({
 	hive,
+	apiaryId,
+	hiveId,
 	editable,
 	creatingInspection,
 	variant = 'mobile',
@@ -69,8 +76,28 @@ export default function HiveActionButtons({
 	onJoinClick,
 	onCollapseClick,
 }: HiveActionButtonsProps) {
+	const fieldInspection = useLiveQuery(
+		() => getFieldInspection(+hiveId),
+		[hiveId]
+	)
+	const isInspecting = fieldInspection && fieldInspection.status !== 'done'
+
 	return (
-		<div>
+		<div className={styles.actionButtons}>
+			{!editable && isEditable(hive) && (
+				<Button
+					color="green"
+					href={`/apiaries/${apiaryId}/hives/${hiveId}/inspect`}
+				>
+					{isInspecting ? (
+						<T>Continue inspection</T>
+					) : (
+						<T ctx="button that opens a step by step guide used while standing at the beehive">
+							Start inspection
+						</T>
+					)}
+				</Button>
+			)}
 			<VisualFormSubmit>
 				{isEditable(hive) && (
 					<PopupButtonGroup>
@@ -78,7 +105,6 @@ export default function HiveActionButtons({
 							<Button
 								loading={creatingInspection}
 								onClick={onCreateInspectionClick}
-								color="green"
 							>
 								<InspectionIcon />
 								<T ctx="This is a button that adds new beehive inspection as a snapshot of current beehive state">

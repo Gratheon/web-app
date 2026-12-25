@@ -1,7 +1,16 @@
 import { gql, useMutation, useUploadMutation } from '@/api'
 import metrics from '@/metrics'
+import { FileResize } from '@/models/fileResize'
 import { getPhotoTimestamps, updateFile } from '@/models/files'
 import { updateFrameSideFile } from '@/models/frameSideFile'
+
+type UploadedPhoto = { id: number; url: string; resizes: any[] }
+
+type UploadOptions = {
+	/** Result of an earlier attempt, only attaches the photo to the frame side */
+	uploaded?: UploadedPhoto
+	onUploaded?: (photo: UploadedPhoto) => Promise<void>
+}
 
 export function useFramePhotoUpload() {
 	const [uploadFile] = useUploadMutation(gql`
@@ -33,12 +42,21 @@ export function useFramePhotoUpload() {
 	return async function uploadFramePhoto(
 		file: File,
 		frameSideId: number,
-		hiveId: number
+		hiveId: number,
+		options: UploadOptions = {}
 	) {
-		const uploaded = await uploadFile({ file })
-		const uploadData = uploaded?.data?.uploadFrameSide
-		if (uploaded?.error || !uploadData) {
-			throw uploaded?.error || new Error('Upload failed')
+		let uploadData = options.uploaded
+		if (!uploadData) {
+			const uploaded = await uploadFile({ file })
+			uploadData = uploaded?.data?.uploadFrameSide
+			if (uploaded?.error || !uploadData) {
+				throw uploaded?.error || new Error('Upload failed')
+			}
+			await options.onUploaded?.({
+				id: +uploadData.id,
+				url: uploadData.url,
+				resizes: uploadData.resizes || [],
+			})
 		}
 
 		const linked = await linkFile({
@@ -54,7 +72,7 @@ export function useFramePhotoUpload() {
 			await updateFile({
 				id: +uploadData.id,
 				url: uploadData.url,
-				resizes: uploadData.resizes || [],
+				resizes: (uploadData.resizes || []) as [FileResize],
 				...getPhotoTimestamps(file),
 			})
 			await updateFrameSideFile({

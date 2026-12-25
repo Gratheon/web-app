@@ -14,6 +14,7 @@ import HiveLink from './HiveLink'
 import { groupByDay } from './history'
 import OpenInspectionCard from './OpenInspectionCard'
 import { APIARIES_QUERY, INSPECTION_HISTORY_QUERY } from './queries'
+import UnfinishedInspections from './UnfinishedInspections'
 import styles from './styles.module.less'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -65,6 +66,8 @@ export default function InspectionsPage() {
 			<ErrorMsg error={failure} />
 
 			<FrequencyChart days={days} />
+
+			<UnfinishedInspections hivesById={hivesById} />
 
 			<OpenInspectionCard
 				hivesById={hivesById}

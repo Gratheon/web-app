@@ -1,5 +1,6 @@
 import { useState } from 'react' // Added useState
 import { useQuery } from '../../../api'
+import FieldNotesView from './FieldNotesView'
 import INSPECTION_QUERY from './singleInspectionQuery.graphql.ts'
 import Loading from '../../../shared/loader'
 import ErrorMsg from '../../../shared/messageError'
@@ -97,6 +98,10 @@ export default function InspectionView({
 				frameSidesData={typedFrameSidesInspections}
 				onFrameImageClick={handleFrameImageClick}
 			/>
+
+			{inspectionData?.fieldNotes && (
+				<FieldNotesView fieldNotes={inspectionData.fieldNotes} />
+			)}
 
 			{/* Section to display the selected full-size image */}
 			{selectedImageUrl && (

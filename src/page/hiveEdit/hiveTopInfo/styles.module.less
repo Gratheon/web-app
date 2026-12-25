@@ -281,6 +281,20 @@
 	justify-content: center;
 }
 
+.actionButtons {
+	display: flex;
+	gap: 8px;
+
+	@media @mobile {
+		flex-direction: column;
+		align-items: stretch;
+
+		> button {
+			justify-content: center;
+		}
+	}
+}
+
 .collapsedLabel {
 	margin-bottom: 10px;
 	color: #b22222;

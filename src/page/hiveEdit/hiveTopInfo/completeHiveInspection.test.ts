@@ -117,4 +117,20 @@ describe('completeHiveInspection', () => {
 		expect(mocks.deleteFiles).not.toHaveBeenCalled()
 		expect(mocks.deleteCells).not.toHaveBeenCalled()
 	})
+
+	it('saves field notes and continues an interrupted attempt without a duplicate', async () => {
+		const fieldNotes = { id: 'f1' } as any
+		const onCreated = vi.fn()
+		await completeHiveInspection(7, '2026-06-10', { fieldNotes, onCreated })
+		const { inspection } = mocks.mutation.mock.calls[0][1]
+		expect(JSON.parse(inspection.data).fieldNotes).toEqual(fieldNotes)
+		expect(onCreated).toHaveBeenCalledWith('99')
+
+		mocks.mutation.mockClear()
+		await expect(
+			completeHiveInspection(7, '2026-06-10', { inspectionId: '99' })
+		).resolves.toBe('99')
+		expect(mocks.mutation).toHaveBeenCalledTimes(1)
+		expect(mocks.mutation.mock.calls[0][1].inspectionId).toBe('99')
+	})
 })

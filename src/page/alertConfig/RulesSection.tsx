@@ -97,12 +97,20 @@ export function RulesSection({
 							<div key={rule.id} className={styles.alertItem}>
 								<div className={styles.alertContent}>
 									<div className={styles.alertText}>
-										<strong>{rule.metricType}</strong>{' '}
-										{CONDITION_SYMBOLS[rule.conditionType] ||
-											rule.conditionType}{' '}
-										{rule.thresholdValue}
-										{Number(rule.durationMinutes) > 0 &&
-											` ${forText} ${rule.durationMinutes} ${minText}`}
+										{rule.metricType === 'ANOMALY' ? (
+											<strong>
+												<T>Unexplained weight loss</T>
+											</strong>
+										) : (
+											<>
+												<strong>{rule.metricType}</strong>{' '}
+												{CONDITION_SYMBOLS[rule.conditionType] ||
+													rule.conditionType}{' '}
+												{rule.thresholdValue}
+												{Number(rule.durationMinutes) > 0 &&
+													` ${forText} ${rule.durationMinutes} ${minText}`}
+											</>
+										)}
 									</div>
 									<div className={styles.alertMeta}>
 										{rule.hiveId ? (

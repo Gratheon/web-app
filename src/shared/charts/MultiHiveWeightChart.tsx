@@ -1,4 +1,8 @@
-import { LineSeries, PriceLine } from 'lightweight-charts-react-components'
+import {
+	LineSeries,
+	Markers,
+	PriceLine,
+} from 'lightweight-charts-react-components'
 import { useMemo } from 'react'
 
 import T, { useTranslation as t, usePlural } from '@/shared/translate'
@@ -7,6 +11,9 @@ import { formatMetricData } from './formatters'
 import { gql, useQuery } from '@/api'
 import InfoIcon from '@/shared/infoIcon'
 import { formatDateTimeByLocale } from '@/shared/dateLocale'
+import { buildAnomalyMarkers } from './anomalies'
+import { useAnomalies } from './useAnomalies'
+import WeightAnomalies from './WeightAnomalies'
 
 const ALERT_RULES_QUERY = gql`
 	query alertRules($metricType: String!) {
@@ -35,6 +42,10 @@ interface MultiHiveWeightChartProps {
 	chartRefs: React.MutableRefObject<any[]>
 	syncCharts: (sourceChart: any) => void
 	selectedApiaryId?: string | null
+	anomaliesFrom: string
+	anomaliesTo: string
+	/** False on plans without telemetry, where the chart shows demo data */
+	showAnomalies: boolean
 }
 
 export default function MultiHiveWeightChart({
@@ -42,11 +53,25 @@ export default function MultiHiveWeightChart({
 	chartRefs,
 	syncCharts,
 	selectedApiaryId,
+	anomaliesFrom,
+	anomaliesTo,
+	showAnomalies,
 }: MultiHiveWeightChartProps) {
 	const kgLabel = t('kg', 'Shortest label for the unit of weight in kilograms')
 	const { data: alertRulesData } = useQuery(ALERT_RULES_QUERY, {
 		variables: { metricType: 'WEIGHT' },
 	})
+
+	const {
+		anomalies,
+		isLoaded: anomaliesLoaded,
+		refetch: refetchAnomalies,
+	} = useAnomalies(
+		Object.keys(weightDataByHive),
+		anomaliesFrom,
+		anomaliesTo,
+		showAnomalies
+	)
 
 	const {
 		seriesData,
@@ -183,63 +208,84 @@ export default function MultiHiveWeightChart({
 	const hiveLabel = usePlural(hiveCount, 'hive')
 
 	return (
-		<ChartContainer
-			emoji="⚖️"
-			title={t('Hive Weight Comparison')}
-			value={`${hiveCount} ${hiveLabel}`}
-			info={t('Compare weight across multiple hives')}
-			chartRefs={chartRefs}
-			syncCharts={syncCharts}
-			showTable={true}
-			tableData={tableData}
-			chartOptions={{ height: 300 }}
-			metricType="WEIGHT"
-			metricLabel="hive weight"
-			hives={hives}
-			timeFrom={timeFrom}
-			timeTo={timeTo}
-			minValue={minValue}
-			maxValue={maxValue}
-			selectedApiaryId={selectedApiaryId}
-		>
-			{Object.entries(seriesData).map(([hiveId, { data, hiveName }], index) => {
-				const color = colors[index % colors.length]
-				const isFirstSeries = index === 0
-				const alertRules = alertRulesData?.alertRules || []
-				const relevantRules = alertRules.filter(
-					(rule: any) =>
-						rule.enabled &&
-						(!rule.hiveId || hiveId === rule.hiveId) &&
-						(rule.conditionType === 'ABOVE' || rule.conditionType === 'BELOW')
-				)
+		<>
+			<ChartContainer
+				emoji="⚖️"
+				title={t('Hive Weight Comparison')}
+				value={`${hiveCount} ${hiveLabel}`}
+				info={t('Compare weight across multiple hives')}
+				chartRefs={chartRefs}
+				syncCharts={syncCharts}
+				showTable={true}
+				tableData={tableData}
+				chartOptions={{ height: 300 }}
+				metricType="WEIGHT"
+				metricLabel="hive weight"
+				hives={hives}
+				timeFrom={timeFrom}
+				timeTo={timeTo}
+				minValue={minValue}
+				maxValue={maxValue}
+				selectedApiaryId={selectedApiaryId}
+			>
+				{Object.entries(seriesData).map(
+					([hiveId, { data, hiveName }], index) => {
+						const color = colors[index % colors.length]
+						const isFirstSeries = index === 0
+						const alertRules = alertRulesData?.alertRules || []
+						const relevantRules = alertRules.filter(
+							(rule: any) =>
+								rule.enabled &&
+								(!rule.hiveId || hiveId === rule.hiveId) &&
+								(rule.conditionType === 'ABOVE' ||
+									rule.conditionType === 'BELOW')
+						)
 
-				return (
-					<LineSeries
-						key={hiveId}
-						data={data}
-						options={{
-							color,
-							lineWidth: 2,
-							title: hiveName,
-						}}
-					>
-						{isFirstSeries &&
-							relevantRules.map((rule: any) => (
-								<PriceLine
-									key={`threshold-${rule.id}`}
-									price={rule.thresholdValue}
-									options={{
-										color: 'rgba(255, 82, 82, 0.8)',
-										lineWidth: 2,
-										lineStyle: 2,
-										axisLabelVisible: true,
-										title: `${rule.conditionType} ${rule.thresholdValue}${kgLabel}`,
-									}}
+						return (
+							<LineSeries
+								key={hiveId}
+								data={data}
+								options={{
+									color,
+									lineWidth: 2,
+									title: hiveName,
+								}}
+							>
+								<Markers
+									markers={buildAnomalyMarkers(
+										anomalies.filter((item) => item.hiveId === hiveId),
+										data
+									)}
 								/>
-							))}
-					</LineSeries>
-				)
-			})}
-		</ChartContainer>
+								{isFirstSeries &&
+									relevantRules.map((rule: any) => (
+										<PriceLine
+											key={`threshold-${rule.id}`}
+											price={rule.thresholdValue}
+											options={{
+												color: 'rgba(255, 82, 82, 0.8)',
+												lineWidth: 2,
+												lineStyle: 2,
+												axisLabelVisible: true,
+												title: `${rule.conditionType} ${rule.thresholdValue}${kgLabel}`,
+											}}
+										/>
+									))}
+							</LineSeries>
+						)
+					}
+				)}
+			</ChartContainer>
+			{anomaliesLoaded && (
+				<WeightAnomalies
+					anomalies={anomalies}
+					hiveNames={Object.fromEntries(
+						hives.map(({ id, name }) => [id, name])
+					)}
+					selectedApiaryId={selectedApiaryId}
+					onChange={refetchAnomalies}
+				/>
+			)}
+		</>
 	)
 }

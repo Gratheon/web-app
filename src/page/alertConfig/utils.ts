@@ -5,6 +5,7 @@ export function getChartTypeFromMetricType(
 
 	const metricTypeMap: Record<string, string> = {
 		WEIGHT: 'weight',
+		ANOMALY: 'weight',
 		TEMPERATURE: 'temperature',
 		ENTRANCE_ACTIVITY: 'entrance',
 		ENTRANCE_SPEED: 'entranceSpeed',

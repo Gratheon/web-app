@@ -30,6 +30,7 @@ type TimeChartsPanelProps = {
 	timeRangeDays: number
 	timeFrom: string
 	timeTo: string
+	isPaywalled: boolean
 }
 
 export default function TimeChartsPanel({
@@ -44,6 +45,7 @@ export default function TimeChartsPanel({
 	timeRangeDays,
 	timeFrom,
 	timeTo,
+	isPaywalled,
 }: TimeChartsPanelProps) {
 	const { chartRefs, syncCharts } = useChartSync()
 
@@ -170,6 +172,9 @@ export default function TimeChartsPanel({
 						chartRefs={chartRefs}
 						syncCharts={syncCharts}
 						selectedApiaryId={selectedApiaryId}
+						anomaliesFrom={timeFrom}
+						anomaliesTo={timeTo}
+						showAnomalies={!isPaywalled}
 					/>
 				</div>
 			)}

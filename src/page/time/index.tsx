@@ -491,6 +491,7 @@ export default function TimeView() {
 					timeRangeDays={timeRangeDays}
 					timeFrom={timeFrom}
 					timeTo={timeTo}
+					isPaywalled={isPaywalled}
 				/>
 			</div>
 		</div>

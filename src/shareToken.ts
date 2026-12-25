@@ -1,4 +1,5 @@
-const SHARE_PATH = /^\/apiaries\/[^/]+\/hives\/[^/]+\/inspections\/[^/]+\/share\/([^/]+)\/?$/
+const SHARE_PATH =
+	/^\/apiaries\/[^/]+\/hives\/[^/]+\/inspections\/[^/]+\/share\/([^/]+)\/?$/
 
 /**
  * Share token of the currently opened share page.

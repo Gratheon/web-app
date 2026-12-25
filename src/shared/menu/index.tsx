@@ -411,6 +411,19 @@ const Menu = ({
 									</span>
 								</span>
 							</NavLink>
+							{isInsightsSection && (
+								<ul className={styles.subMenu}>
+									<li>
+										<NavLink
+											className={subMenuLinkClassName(isInsightsLocked)}
+											to="/insights/compare"
+											{...getLockedNavigationProps(isInsightsLocked)}
+										>
+											<T>Colony comparison</T>
+										</NavLink>
+									</li>
+								</ul>
+							)}
 						</li>
 						<li>
 							<NavLink

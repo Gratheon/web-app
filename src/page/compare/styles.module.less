@@ -1,0 +1,295 @@
+@import '@/layout.module.less';
+@import '@/colors.module.less';
+
+.page {
+	.page-layout();
+	display: grid;
+	/* minmax(0) lets the wide table scroll inside instead of the page */
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+	padding-bottom: 80px;
+
+	h1 {
+		.page-title();
+		display: flex;
+		align-items: center;
+	}
+
+	small {
+		display: block;
+		color: #555;
+		font-size: 12px;
+		font-weight: normal;
+	}
+}
+
+.header,
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+}
+
+.toolbar {
+	margin-bottom: 8px;
+
+	select {
+		max-width: 220px;
+		padding: 6px 12px;
+		font-size: 14px;
+		background: white;
+		border: 1px solid @color-gray-border;
+		border-radius: 4px;
+	}
+}
+
+.hint {
+	margin: 8px 0 0;
+	color: #555;
+	font-size: 14px;
+}
+
+.picker {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+}
+
+.apiary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	min-width: 0;
+	max-height: 230px;
+	margin: 0;
+	padding: 4px 0 0;
+	overflow-y: auto;
+	border: none;
+
+	legend {
+		padding: 0;
+		font-weight: bold;
+	}
+
+	button {
+		margin-left: 8px;
+		padding: 4px;
+		color: @color-links-blue;
+		font: inherit;
+		font-size: 14px;
+		font-weight: normal;
+		text-decoration: underline;
+		background: none;
+		border: none;
+		cursor: pointer;
+
+		&:disabled {
+			color: #999;
+			cursor: default;
+		}
+	}
+}
+
+.hive {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	min-height: 52px;
+	padding: 6px 12px 6px 8px;
+	font-size: 14px;
+	background: white;
+	border: 1px solid @color-gray-border;
+	border-radius: 6px;
+	cursor: pointer;
+
+	&:hover {
+		border-color: @color-links-blue;
+	}
+
+	&:focus-within {
+		outline: 2px solid #7aa7d9;
+	}
+
+	input {
+		margin: 0;
+	}
+
+	input:disabled ~ * {
+		opacity: 0.5;
+	}
+}
+
+.selected {
+	background: #e3f2fd;
+	border-color: #2196f3;
+}
+
+.picture {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+}
+
+.hiveName {
+	max-width: 120px;
+	overflow-wrap: anywhere;
+}
+
+.comparison {
+	min-width: 0;
+}
+
+.scroll {
+	width: fit-content;
+	max-width: 100%;
+	overflow-x: auto;
+	border: 1px solid @color-gray-border;
+	border-radius: 8px;
+
+	table {
+		border-collapse: collapse;
+		font-size: 15px;
+	}
+
+	th,
+	td {
+		box-sizing: border-box;
+		padding: 8px 12px;
+	}
+
+	tbody tr + tr > * {
+		border-top: 1px solid #e4e4e4;
+	}
+
+	td,
+	thead th {
+		position: relative;
+		width: 132px;
+		min-width: 116px;
+		text-align: left;
+	}
+
+	td {
+		padding-bottom: 14px;
+		line-height: 18px;
+		vertical-align: top;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+
+	thead th {
+		vertical-align: bottom;
+
+		.picture {
+			justify-content: flex-start;
+			min-height: 40px;
+			margin-bottom: 4px;
+		}
+	}
+
+	/* Metric names stay visible while hives scroll sideways */
+	tbody th[scope='row'],
+	thead td:first-child {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		width: 180px;
+		min-width: 110px;
+		font-weight: normal;
+		text-align: left;
+		vertical-align: top;
+		background: @color-gray-bg;
+
+		@media (max-width: 576px) {
+			width: 110px;
+			padding: 8px;
+			font-size: 13px;
+		}
+	}
+
+	a {
+		color: @color-links-blue;
+	}
+
+	tbody button {
+		padding: 0;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		background: none;
+		border: none;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+}
+
+.group th {
+	padding: 6px 12px;
+	font-size: 13px;
+	text-align: left;
+	background: #ececec;
+
+	span {
+		position: sticky;
+		left: 12px;
+	}
+}
+
+.scroll .reference {
+	background: #f3f3f3;
+}
+
+.scroll .remove {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	color: #555;
+	font-size: 18px;
+	line-height: 1;
+	background: none;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+
+	&:hover {
+		background: #ececec;
+	}
+}
+
+.scroll .good {
+	background: #dff2d8;
+}
+
+.scroll .attention {
+	background: #ffe3dc;
+}
+
+.page .better {
+	color: #226b06;
+}
+
+.page .worse {
+	color: #b02409;
+}
+
+.bar {
+	position: absolute;
+	bottom: 5px;
+	left: 12px;
+	height: 4px;
+	background: #5b8fc7;
+	border-radius: 2px;
+}
+
+.negative {
+	background: #d9694f;
+}

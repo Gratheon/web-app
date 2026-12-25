@@ -17,14 +17,6 @@ export const HIVES_QUERY = gql`
 				collapse_cause
 				family {
 					id
-					name
-					race
-					added
-					treatments {
-						id
-						hiveId
-						added
-					}
 				}
 			}
 		}

@@ -263,6 +263,15 @@ const MobileMenu = ({
 						</span>
 					</NavLink>
 					<NavLink
+						to="/insights/compare"
+						className={moreMenuLinkClassName(isInsightsLocked)}
+						{...getLockedNavigationProps(isInsightsLocked, () => {
+							setMoreVisible(false)
+						})}
+					>
+						<T>Colony comparison</T>
+					</NavLink>
+					<NavLink
 						to="/devices"
 						className={moreMenuLinkClassName(isDevicesLocked)}
 						{...getLockedNavigationProps(isDevicesLocked, () => {

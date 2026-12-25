@@ -5,6 +5,7 @@ import {
 	changePerWeek,
 	COMPARISON_METRICS,
 	findOutliers,
+	rateDifference,
 	sortRows,
 	summarize,
 	toCSV,
@@ -183,6 +184,19 @@ describe('findOutliers', () => {
 		expect(
 			findOutliers(toRows('weight', [30, 30, 30, 90]), metric('weight'))
 		).toEqual({})
+	})
+})
+
+describe('rateDifference', () => {
+	it.each([
+		['weight', 5, 'better'],
+		['weight', -5, 'worse'],
+		['weight', 1, null],
+		['mitesPer100', 2, 'worse'],
+		['temperature', 9, null],
+		['treatments', 3, null],
+	] as const)('rates %s %d as %s', (key, difference, rating) => {
+		expect(rateDifference(metric(key), difference)).toBe(rating)
 	})
 })
 

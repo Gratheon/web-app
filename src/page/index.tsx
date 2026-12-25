@@ -39,6 +39,7 @@ const NewInspectionPage = React.lazy(
 const InspectionShare = React.lazy(() => import('./inspectionShare'))
 const AlertConfig = React.lazy(() => import('./alertConfig'))
 const TimeView = React.lazy(() => import('./time'))
+const ComparePage = React.lazy(() => import('./compare'))
 const CalendarPage = React.lazy(() => import('./calendar'))
 const AIAdvisorPage = React.lazy(() => import('./aiAdvisor'))
 const DesignSystemPage = React.lazy(() => import('./designSystem'))
@@ -206,6 +207,16 @@ export default function Page() {
 						<LoggedInPage>
 							<ProfessionalTierGate blockWheel>
 								<TimeView />
+							</ProfessionalTierGate>
+						</LoggedInPage>
+					}
+				/>
+				<Route
+					path="/insights/compare"
+					element={
+						<LoggedInPage>
+							<ProfessionalTierGate>
+								<ComparePage />
 							</ProfessionalTierGate>
 						</LoggedInPage>
 					}

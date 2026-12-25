@@ -3,18 +3,42 @@ import { calculateDailyBeeLoss } from '@/shared/charts/dailyBeeLoss'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export const COMPARISON_METRICS = [
-	{ key: 'beeCount', digits: 0, better: 'high', minGap: 3000 },
-	{ key: 'beeCountPerWeek', digits: 0, better: 'high', minGap: 1000 },
-	{ key: 'weight', digits: 1, better: 'high', minGap: 3 },
-	{ key: 'weightPerWeek', digits: 1, better: 'high', minGap: 1 },
-	{ key: 'temperature', digits: 1, better: null, minGap: 2 },
-	{ key: 'foragersPerDay', digits: 0, better: 'high', minGap: 500 },
-	{ key: 'lostPercent', digits: 1, better: 'low', minGap: 5 },
-	{ key: 'mitesPer100', digits: 1, better: 'low', minGap: 1 },
+	{
+		key: 'beeCount',
+		group: 'strength',
+		digits: 0,
+		better: 'high',
+		minGap: 3000,
+	},
+	{
+		key: 'beeCountPerWeek',
+		group: 'strength',
+		digits: 0,
+		better: 'high',
+		minGap: 1000,
+	},
+	{
+		key: 'foragersPerDay',
+		group: 'strength',
+		digits: 0,
+		better: 'high',
+		minGap: 500,
+	},
+	{ key: 'weight', group: 'weight', digits: 1, better: 'high', minGap: 3 },
+	{
+		key: 'weightPerWeek',
+		group: 'weight',
+		digits: 1,
+		better: 'high',
+		minGap: 1,
+	},
+	{ key: 'mitesPer100', group: 'health', digits: 1, better: 'low', minGap: 1 },
+	{ key: 'lostPercent', group: 'health', digits: 1, better: 'low', minGap: 5 },
+	{ key: 'temperature', group: 'health', digits: 1, better: null, minGap: 2 },
 	// How often a beekeeper works with a hive is not a property of the colony,
 	// so these are never outliers
-	{ key: 'inspections', digits: 0, better: null, minGap: null },
-	{ key: 'treatments', digits: 0, better: null, minGap: null },
+	{ key: 'inspections', group: 'care', digits: 0, better: null, minGap: null },
+	{ key: 'treatments', group: 'care', digits: 0, better: null, minGap: null },
 ] as const
 
 export type ComparisonMetric = (typeof COMPARISON_METRICS)[number]
@@ -200,6 +224,15 @@ function median(values: number[]) {
 	return sorted.length % 2
 		? sorted[middle]
 		: (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+/** Whether a difference from the reference is good, or null when it is negligible. */
+export function rateDifference(
+	{ better, minGap }: ComparisonMetric,
+	difference: number
+): 'better' | 'worse' | null {
+	if (!better || Math.abs(difference) < minGap!) return null
+	return (better === 'high') === difference > 0 ? 'better' : 'worse'
 }
 
 export type Outlier = 'good' | 'attention'

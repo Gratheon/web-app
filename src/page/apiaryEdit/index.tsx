@@ -24,6 +24,7 @@ import BillingUpgradeNotice from '@/shared/billingUpgradeNotice'
 import { isBillingTierLessThan } from '@/shared/billingTier'
 
 import HivePlacement from './hivePlacement'
+import PollinationTab from './pollinationTab'
 import { updateFile } from '@/models/files'
 import { getUser } from '@/models/user'
 import DragAndDrop from '../hiveEdit/frame/uploadFile/dragDrop'
@@ -62,6 +63,7 @@ const TAB_MAPPING = {
 	position: 0,
 	satellite: 1,
 	moisture: 3,
+	flowering: 4,
 }
 
 const REVERSE_TAB_MAPPING = {
@@ -69,6 +71,7 @@ const REVERSE_TAB_MAPPING = {
 	0: 'position',
 	1: 'satellite',
 	3: 'moisture',
+	4: 'flowering',
 }
 
 export default function ApiaryEditForm() {
@@ -580,6 +583,9 @@ export default function ApiaryEditForm() {
 				<Tab isSelected={mapTab == 3} onClick={() => changeTab(3)}>
 					<T>Moisture</T>
 				</Tab>
+				<Tab isSelected={mapTab == 4} onClick={() => changeTab(4)}>
+					<T>Flowering</T>
+				</Tab>
 			</TabBar>
 			<div>
 				{mapTab == 0 && (
@@ -636,6 +642,13 @@ export default function ApiaryEditForm() {
 					</div>
 				)}
 				{mapTab == 3 && moisture_map}
+				{mapTab == 4 && (
+					<PollinationTab
+						lat={lat}
+						lng={lng}
+						isSupported={isEstonia(lat, lng)}
+					/>
+				)}
 
 				{mapTab == 0 && apiary && <Weather lat={lat} lng={lng} />}
 			</div>

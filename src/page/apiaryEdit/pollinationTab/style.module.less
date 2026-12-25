@@ -1,4 +1,66 @@
-.table {
-	border: 1px solid gray;
+.container {
+	padding: 20px;
+}
+
+.season {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+
+	strong {
+		min-width: 110px;
+	}
+
+	input {
+		flex: 1;
+		min-width: 180px;
+	}
+}
+
+.map {
 	width: 100%;
+	height: 620px;
+	max-height: 80vh;
+}
+
+.table {
+	width: 100%;
+	margin-top: 12px;
+	border-collapse: collapse;
+
+	th,
+	td {
+		padding: 6px 8px;
+		text-align: left;
+	}
+
+	tbody tr {
+		opacity: 0.6;
+	}
+
+	tbody tr.blooming {
+		font-weight: 600;
+		opacity: 1;
+	}
+}
+
+.swatch {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	margin-right: 8px;
+	border-radius: 3px;
+}
+
+.message {
+	padding: 20px;
+	text-align: center;
+}
+
+.note {
+	margin-top: 12px;
+	font-size: 13px;
+	opacity: 0.75;
 }

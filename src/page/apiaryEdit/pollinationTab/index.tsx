@@ -1,155 +1,227 @@
-import { useState } from 'react'
-import Button from '../../../shared/button'
-import T from '../../../shared/translate'
-import isDev from '../../../isDev.ts'
+import { useEffect, useMemo, useState } from 'react'
+import type { Layer, PathOptions } from 'leaflet'
+import {
+	Circle,
+	CircleMarker,
+	GeoJSON,
+	MapContainer,
+	TileLayer,
+} from 'react-leaflet'
+import 'leaflet/dist/leaflet.css'
 
-async function analyzeCrops({ lat, lng }) {
-	// Define the URL of your backend API
-	const apiUrl = isDev()
-		? 'http://0.0.0.0:9500'
-		: 'https://satellite.gratheon.com'
+import Loader from '@/shared/loader'
+import ErrorMsg from '@/shared/messageError'
+import T, { useTranslation } from '@/shared/translate'
 
-	// Make a POST request using the fetch API
-	return await fetch(apiUrl, {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-			// You can add other headers if needed
-		},
-		body: JSON.stringify({ lat, lng }),
+import { isBlooming, type MonthDay } from './crops'
+import {
+	loadFields,
+	RADIUS_METERS,
+	summarizeCrops,
+	type FieldProperties,
+	type Fields,
+} from './fields'
+import { getInitialWeek, LAST_WEEK, weekToDate, weekToMonthDay } from './season'
+import styles from './style.module.less'
+
+function formatDay(date: Date) {
+	return date.toLocaleDateString(undefined, {
+		day: 'numeric',
+		month: 'long',
+		timeZone: 'UTC',
 	})
 }
 
-export default function PollinationTab({ lat, lng }) {
-	const [analyzing, setAnalyzing] = useState(false)
-	const [loaded, setLoaded] = useState(false)
-	const [apr, setApr] = useState('')
-	const [may, setMay] = useState('')
-	const [jun, setJun] = useState('')
-	const [class_names_en, setClsNames] = useState([])
-	const [icons, setIcons] = useState([])
+function formatMonthDay(day: MonthDay) {
+	return formatDay(new Date(`2025-${day}T00:00:00Z`))
+}
+
+function getFieldStyle(field: FieldProperties, day: MonthDay): PathOptions {
+	if (!field.crop) {
+		return { color: '#757575', weight: 1, opacity: 0.4, fillOpacity: 0.05 }
+	}
+	const blooming = isBlooming(field.crop, day)
+	return {
+		color: field.crop.color,
+		weight: blooming ? 2 : 1,
+		opacity: blooming ? 1 : 0.6,
+		fillOpacity: blooming ? 0.75 : 0.12,
+	}
+}
+
+function bindFieldTooltip(feature: { properties: unknown }, layer: Layer) {
+	const field = feature.properties as FieldProperties
+	// A text node, because the crop name comes from an external service
+	const content = document.createElement('span')
+	content.textContent = [
+		field.crop?.name,
+		field.declaredName,
+		`${field.hectares.toFixed(1)} ha`,
+	]
+		.filter(Boolean)
+		.join(' · ')
+	layer.bindTooltip(content, { sticky: true })
+}
+
+type PollinationTabProps = {
+	lat: number
+	lng: number
+	/** Field data is only available for Estonia */
+	isSupported: boolean
+}
+
+export default function PollinationTab({
+	lat,
+	lng,
+	isSupported,
+}: PollinationTabProps) {
+	const [fields, setFields] = useState<Fields | null>(null)
+	const [error, setError] = useState<Error | null>(null)
+	const [week, setWeek] = useState(() => getInitialWeek(new Date()))
+	const weekLabel = useTranslation('Week')
+
+	useEffect(() => {
+		setFields(null)
+		setError(null)
+		if (!isSupported) return
+
+		const controller = new AbortController()
+		loadFields(lat, lng, controller.signal)
+			.then((loaded) => {
+				if (!controller.signal.aborted) setFields(loaded)
+			})
+			.catch((loadError) => {
+				if (!controller.signal.aborted) setError(loadError)
+			})
+		return () => controller.abort()
+	}, [lat, lng, isSupported])
+
+	const day = weekToMonthDay(week)
+	const summary = useMemo(
+		() => (fields ? summarizeCrops(fields, day) : []),
+		[fields, day]
+	)
+
+	if (!isSupported) {
+		return (
+			<div className={styles.message}>
+				<T>
+					Flowering map is only available for apiaries located in Estonia for
+					now
+				</T>
+			</div>
+		)
+	}
+	if (error) return <ErrorMsg error={error} />
+	if (!fields) return <Loader />
+
+	const year = fields.features[0]?.properties.year
+	const bloomingHectares = summary
+		.filter(({ blooming }) => blooming)
+		.reduce((total, { hectares }) => total + hectares, 0)
 
 	return (
-		<div style="padding:20px;text-align:center;min-height: 300px;">
-			{/* {!loaded && false && <p>
-			We can classify satellite imagery to classify fields and forest areas by type.
-			By knowing environment, you can predict nectar flow, honey composition and optimize for pollen diversity for bee health.
-			Position your hives for max efficiency of pollination.
-		</p>} */}
-
-			{/* {loaded && false && <div style="color:red; padding:5px; border:1px solid red;border-radius:3px;margin: 5px 0;">
-			Warning! Industrial plant detected<br />
-			Warning! Pollen diversity is too low for healthy bee colony
-		</div>} */}
-
-			{/* {loaded && <div>
-
-			<div style="max-height:250px;overflow: auto;">
-				<table className={style.table}>
-					<tr>
-						<th></th>
-						<th>Plant</th>
-						<th>Percentage</th>
-						<th>Nectar production (kg/ha)</th>
-						<th colSpan={7}>Blooming time</th>
-					</tr>
-					<tr>
-						<th></th>
-						<th></th>
-						<th></th>
-						<th></th>
-
-						<th>Apr</th>
-						<th>Mar</th>
-						<th>Jun</th>
-						<th>Jul</th>
-						<th>Aug</th>
-						<th>Sep</th>
-						<th>Oct</th>
-					</tr>
-
-					{class_names_en.map((k, i) => {
-						return (<tr>
-							<td>
-								{icons[i]}
-							</td>
-							<td>{k}</td>
-							<td>{Math.floor(Math.random() * 10)}%</td>
-							<td>{Math.floor(Math.random() * 100)}</td>
-
-
-							<th></th>
-							<th>🟩</th>
-							<th>🟩</th>
-							<th></th>
-							<th></th>
-							<th></th>
-							<th></th>
-						</tr>)
-					})}
-				</table>
+		<div className={styles.container}>
+			<div className={styles.season}>
+				<strong>{formatDay(weekToDate(week))}</strong>
+				<input
+					type="range"
+					min={0}
+					max={LAST_WEEK}
+					value={week}
+					aria-label={weekLabel}
+					aria-valuetext={formatDay(weekToDate(week))}
+					onInput={(e) => setWeek(+(e.target as HTMLInputElement).value)}
+				/>
+				<span>
+					<T>In bloom</T>: {bloomingHectares.toFixed(0)} ha
+				</span>
 			</div>
 
+			<MapContainer
+				key={`${lat},${lng}`}
+				className={styles.map}
+				center={[lat, lng]}
+				zoom={13}
+				preferCanvas
+			>
+				<TileLayer
+					url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+					attribution="&copy; OpenStreetMap contributors, fields: PRIA (CC BY-SA 3.0)"
+				/>
+				<Circle
+					center={[lat, lng]}
+					radius={RADIUS_METERS}
+					interactive={false}
+					pathOptions={{ color: 'green', weight: 2, fill: false }}
+				/>
+				<GeoJSON
+					data={fields}
+					style={(feature) => getFieldStyle(feature.properties, day)}
+					onEachFeature={bindFieldTooltip}
+				/>
+				<CircleMarker
+					center={[lat, lng]}
+					radius={6}
+					interactive={false}
+					pathOptions={{ color: 'white', fillColor: 'black', fillOpacity: 1 }}
+				/>
+			</MapContainer>
 
-			<div style="font-size: 20px; background: green; color:white; font-weight: bold; padding: 10px; text-align:center;">
-					Expected nectar: 80kg
+			{summary.length === 0 ? (
+				<div className={styles.message}>
+					<T>No nectar crops are declared within 3 km</T>
 				</div>
-		</div>
-		} */}
-
-			{apr && (
-				<div style="display: flex;">
-					<table>
+			) : (
+				<table className={styles.table}>
+					<thead>
 						<tr>
-							<th>April</th>
-							{/* <th>Pollination map</th> */}
-							<th>May</th>
-							<th>June</th>
+							<th>
+								<T>Crop</T>
+							</th>
+							<th>
+								<T>Area, ha</T>
+							</th>
+							<th>
+								<T>Honey, kg/ha</T>
+							</th>
+							<th>
+								<T>Bloom period</T>
+							</th>
 						</tr>
-						<tr>
-							<td>
-								<img src={apr} alt="Base64 Image" />
-							</td>
-							{/* <td>
-							<div style="background:url('https://gratheon.com/example.png') center;width:512px;height:512px;"></div>
-						</td> */}
-							<td>
-								<img src={may} alt="Base64 Image" />
-							</td>
-							<td>
-								<img src={jun} alt="Base64 Image" />
-							</td>
-						</tr>
-					</table>
-				</div>
+					</thead>
+					<tbody>
+						{summary.map(({ crop, hectares, blooming }) => (
+							<tr key={crop.id} className={blooming ? styles.blooming : ''}>
+								<td>
+									<span
+										className={styles.swatch}
+										style={{ background: crop.color }}
+									/>
+									<T>{crop.name}</T>
+								</td>
+								<td>{hectares.toFixed(1)}</td>
+								<td>{crop.honey ?? '—'}</td>
+								<td>
+									{formatMonthDay(crop.from)} – {formatMonthDay(crop.to)}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
 			)}
 
-			<Button
-				onClick={async () => {
-					setAnalyzing(true)
-					setLoaded(false)
-					const response = await analyzeCrops({ lat, lng })
-
-					if (!response.ok) {
-						throw new Error('Network response was not ok')
-					}
-					let parsedJSON = await response.json()
-
-					setApr('data:image/png;base64,' + parsedJSON?.apr)
-					setMay('data:image/png;base64,' + parsedJSON?.may)
-					setJun('data:image/png;base64,' + parsedJSON?.jun)
-
-					setClsNames(parsedJSON?.class_names_en)
-					setIcons(parsedJSON?.icons)
-
-					setAnalyzing(false)
-					setLoaded(true)
-				}}
-				loading={analyzing}
-				color="green"
-			>
-				<T>Load historical field map</T>
-			</Button>
+			<p className={styles.note}>
+				{year && (
+					<>
+						<T>Fields declared to PRIA in</T> {year}.{' '}
+					</>
+				)}
+				<T>
+					Bloom periods are typical for Estonia and shift with weather and
+					sowing time. Hay fields may be mown before they bloom.
+				</T>
+			</p>
 		</div>
 	)
 }

@@ -439,6 +439,8 @@ type Mutation {
   filesStrokeEditMutation(files: [FilesUpdateInput]): Boolean
   updateFrameSideQueenPresense(frameSideId: ID!, isPresent: Boolean!): Boolean!
   updateFrameSideCells(cells: FrameSideCellsInput!): Boolean!
+  analyzeFrameConditions(frameSideId: ID!): [FrameCondition!]
+  dismissFrameCondition(frameSideId: ID!, type: String!, dismissed: Boolean!): [FrameCondition!]
 
   # On inspection creation, we want to clone frames from current state (NULL references) and set inspectionId
   # Then create new set of frames with NULL frames
@@ -481,6 +483,13 @@ type Mutation {
 }
 
 
+type FrameCondition {
+  type: String!
+  probability: Float!
+  detected: Boolean!
+  dismissed: Boolean!
+}
+
 # The query type, represents all of the entry points into our object graph
 type Query {
   videoStreams(boxIds: [ID], active: Boolean): [VideoStream]
@@ -493,6 +502,7 @@ type Query {
   aiAdvisorUsage: AIAdvisorUsage
   hiveFrameSideFile(frameSideId: ID!): FrameSideFile
   hiveFrameSideCells(frameSideId: ID!): FrameSideCells
+  frameConditions(frameSideId: ID!): [FrameCondition!]
 
   #  Gets single inspection states of frame sides (frameSideIds are optional, for extra filtering)
   frameSidesInspections(

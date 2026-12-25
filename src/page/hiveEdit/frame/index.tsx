@@ -15,6 +15,7 @@ import FreeDrawIcon from '@/icons/freeDrawIcon.tsx'
 
 import MetricList from './metricList'
 import RemovePhotoButton from './removePhotoButton'
+import FrameConditions from './frameConditions'
 
 import styles from './styles.module.less'
 import FrameSide from './frameSide.tsx'
@@ -243,6 +244,10 @@ export default function Frame({
 						</div>
 					</div>
 				</div>
+
+				{frameSideId && (
+					<FrameConditions key={frameSideId} frameSideId={+frameSideId} />
+				)}
 
 				<FrameSide
 					hiveId={hiveId}

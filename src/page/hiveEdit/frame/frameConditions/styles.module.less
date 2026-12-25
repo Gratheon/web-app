@@ -1,0 +1,77 @@
+@import '@/layout.module.less';
+
+.conditions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 8px 0;
+	font-size: 13px;
+
+	@media @mobileAndTablet {
+		padding: 8px 12px;
+	}
+}
+
+.finding {
+	flex: 1 1 260px;
+	max-width: 380px;
+	box-sizing: border-box;
+	align-self: stretch;
+	padding: 8px 12px;
+	border-left: 4px solid #ffd900;
+	border-radius: 3px;
+	background: #fffbe0;
+	color: #222;
+
+	@media @mobile {
+		max-width: none;
+	}
+}
+
+.neutral {
+	border-left-color: #8a8a8a;
+	background: #f3f3f3;
+}
+
+.findingHeader {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 2px;
+}
+
+.level {
+	padding: 0 6px;
+	border: 1px solid currentColor;
+	border-radius: 8px;
+	font-size: 11px;
+	line-height: 16px;
+}
+
+.link {
+	padding: 6px 0;
+	border: none;
+	background: none;
+	color: #033f7f;
+	font: inherit;
+	font-size: 12px;
+	text-decoration: underline;
+	cursor: pointer;
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+}
+
+.hint,
+.note {
+	flex: 1 1 260px;
+	color: #555;
+	font-size: 12px;
+}
+
+.note {
+	flex-basis: 100%;
+}

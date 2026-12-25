@@ -6,6 +6,13 @@
 	.page-layout(none);
 	padding-bottom: 80px;
 }
+// WHY: auto-derived dark tints of these pale colors nearly match the day cell.
+:global(:root[data-theme='dark']) .calendarPage {
+	--calendar-weekend: #332b1a;
+	--calendar-record: #1f4a7a;
+	--calendar-reminder: #6b4e00;
+	--calendar-event: #245c2c;
+}
 .header {
 	display: flex;
 	flex-direction: column;
@@ -147,7 +154,7 @@
 	}
 }
 .weekend {
-	background: #f8f4e8;
+	background: var(--calendar-weekend, #f8f4e8);
 }
 .monthLabel {
 	color: #555;
@@ -170,13 +177,13 @@
 	font-size: 12px;
 }
 .recordDot {
-	background: #eef5ff;
+	background: var(--calendar-record, #eef5ff);
 }
 .reminderDot {
-	background: #fff4d6;
+	background: var(--calendar-reminder, #fff4d6);
 }
 .eventDot {
-	background: #e4f5e4;
+	background: var(--calendar-event, #e4f5e4);
 }
 .eventText {
 	white-space: pre-wrap;

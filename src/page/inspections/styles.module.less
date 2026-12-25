@@ -84,6 +84,53 @@
 	gap: 8px;
 }
 
+.frequency {
+	display: grid;
+	gap: 8px;
+	max-width: 560px;
+	margin: 0;
+
+	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 4px 16px;
+		font-size: 14px;
+	}
+}
+
+.months {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 12px;
+	line-height: 16px;
+	text-align: center;
+}
+
+.monthTrack {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	height: 64px;
+	border-bottom: 1px solid @color-gray-border;
+}
+
+.monthBar {
+	background: @color-green;
+	border-radius: 3px 3px 0 0;
+}
+
+.monthName {
+	display: block;
+	overflow: hidden;
+	color: #555;
+	white-space: nowrap;
+}
+
 .hiveLinks {
 	display: flex;
 	flex-wrap: wrap;

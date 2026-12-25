@@ -9,6 +9,7 @@ import Loader from '@/shared/loader'
 import ErrorMsg from '@/shared/messageError'
 import T from '@/shared/translate'
 
+import FrequencyChart from './FrequencyChart'
 import HiveLink from './HiveLink'
 import { groupByDay } from './history'
 import OpenInspectionCard from './OpenInspectionCard'
@@ -62,6 +63,8 @@ export default function InspectionsPage() {
 			</header>
 
 			<ErrorMsg error={failure} />
+
+			<FrequencyChart days={days} />
 
 			<OpenInspectionCard
 				hivesById={hivesById}

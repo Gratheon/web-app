@@ -64,10 +64,8 @@ export default function InspectionShareButton({
 						queryName: 'hive', // Allow fetching the specific hive
 						requiredArgs: { id: hiveId },
 					},
-					// Note: We don't need to explicitly allow sub-fields like hive.boxes or hive.family.
-					// The scope check in graphql-router currently only validates the top-level queryName and its direct arguments.
-					// Downstream services (like swarm-api) implicitly handle fetching allowed sub-fields based on the allowed top-level query.
-					// We also don't need 'apiary' scope anymore as it's not directly queried by InspectionShare.
+					// graphql-router checks every root query and its arguments against this list, and denies mutations.
+					// It also permits frameSidesInspections and entranceMovementToday for the same inspection and hive.
 				],
 			},
 			// based on the mutation definition expecting JSON.

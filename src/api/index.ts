@@ -35,14 +35,14 @@ function getRequestHeaders(): Record<string, string> {
 	const regularToken = getToken()
 	let headers: Record<string, string> = { ...apolloClientHeaders }
 
+	// WHY: graphql-router prefers the regular token, so a logged-in guest would open
+	// a share link with their own account and not find the shared hive.
 	if (shareToken) {
 		headers = {
 			...headers,
 			'X-Share-Token': shareToken,
 		}
-	}
-
-	if (regularToken) {
+	} else if (regularToken) {
 		headers = {
 			...headers,
 			token: regularToken,

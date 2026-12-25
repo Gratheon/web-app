@@ -66,27 +66,7 @@ export function saveToken(token) {
 	}
 }
 
-export function getShareToken(): string | null {
-	// Allow null return
-	const token = localStorage.getItem('shareToken')
-	console.debug(
-		`[Auth Debug] getShareToken: Reading localStorage 'shareToken'. Value: ${token ? '***' : 'null'}`
-	)
-	return token
-}
-
-export function saveShareToken(token: string) {
-	if (!token) {
-		console.warn(
-			'[Auth Debug] saveShareToken called with null/undefined token. Aborting save.'
-		)
-		return
-	}
-	localStorage.setItem('shareToken', token)
-	console.debug(
-		"[Auth Debug] saveShareToken: Saved token to localStorage 'shareToken'."
-	)
-}
+export { getShareToken } from './shareToken'
 
 export async function logout() {
 	const isTauriAtLogout = isDesktopApp() // Check the value at the start of logout
@@ -122,7 +102,6 @@ export async function logout() {
 		}
 	}
 
-	// Clear share token and potentially other items (keep this if intended)
 	localStorage.clear() // Be cautious if other localStorage items are needed
 	console.debug('[Auth Debug] logout: Called localStorage.clear().')
 

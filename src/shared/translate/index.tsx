@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useMemo, useCallback } from 'preact/hooks'
 import type { TranslationData } from '@/models/translationService'
 import { getPluralForm } from './pluralRules'
 import isDev from '@/isDev'
+import { getShareToken } from '@/shareToken'
 import {
 	getPreferredLanguage,
 	getQueryParamLanguage,
@@ -39,8 +40,7 @@ function shouldDeferTranslationWork(): boolean {
 	const hasCookieToken =
 		typeof document !== 'undefined' && /(?:^|;\s*)token=/.test(document.cookie)
 	const hasStoredToken = Boolean(
-		window.localStorage.getItem('authToken') ||
-		window.localStorage.getItem('shareToken')
+		window.localStorage.getItem('authToken') || getShareToken()
 	)
 
 	return hasCookieToken || hasStoredToken

@@ -1,9 +1,7 @@
-import React, { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery, gql } from 'urql'
 
 import InspectionView from '../inspectionList/inspectionView'
-import { saveShareToken } from '@/user'
 import Loader from '@/shared/loader'
 import MessageError from '@/shared/messageError'
 import MessageNotFound from '@/shared/messageNotFound'
@@ -23,12 +21,11 @@ const ValidateInspectionShareQuery = gql`
 		}
 		hive(id: $hiveId) {
 			id
-			name
+			hiveNumber
 			beeCount
 			boxes {
 				id # Keep ID
 				roofStyle
-				# name # Remove invalid field
 				frames {
 					# Replace framesCount with frames (requesting minimal subfield)
 					id
@@ -36,6 +33,7 @@ const ValidateInspectionShareQuery = gql`
 			}
 			family {
 				id
+				name
 				race
 				added
 			}
@@ -44,37 +42,12 @@ const ValidateInspectionShareQuery = gql`
 `
 
 export default function InspectionShare() {
-	const { apiaryId, hiveId, inspectionId, shareToken } = useParams()
+	const { apiaryId, hiveId, inspectionId } = useParams()
 	console.log('InspectionShare: Mounted. Params:', {
 		apiaryId,
 		hiveId,
 		inspectionId,
-		shareToken,
 	})
-
-	useEffect(() => {
-		if (shareToken) {
-			console.log(
-				'InspectionShare: useEffect - Saving shareToken from URL:',
-				shareToken
-			)
-			try {
-				saveShareToken(shareToken)
-				console.log(
-					'InspectionShare: useEffect - shareToken saved successfully.'
-				)
-			} catch (e) {
-				console.error(
-					'InspectionShare: useEffect - Error saving shareToken:',
-					e
-				)
-			}
-		} else {
-			console.log(
-				'InspectionShare: useEffect - No shareToken in params to save.'
-			)
-		}
-	}, [shareToken])
 
 	console.log(
 		`InspectionShare: Preparing validation query. inspectionId: ${inspectionId}, pause: ${!inspectionId}`

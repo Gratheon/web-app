@@ -26,7 +26,9 @@ vi.mock('./HivePhotoSlots', () => ({
 	default: ({ onPlace }: any) => (
 		<button
 			id="place"
-			onClick={() => onPlace([{ frameSideId: 11, side: 'left', hasPhoto: false }], 11)}
+			onClick={() =>
+				onPlace([{ frameSideId: 11, side: 'left', hasPhoto: false }], 11)
+			}
 		/>
 	),
 }))

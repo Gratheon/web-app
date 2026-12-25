@@ -50,9 +50,11 @@ describe('OpenInspectionCard', () => {
 		container = document.createElement('div')
 		document.body.appendChild(container)
 	})
-	afterEach(() => {
-		renderPreact(null, container)
+	afterEach(async () => {
+		await act(async () => renderPreact(null, container))
 		container.remove()
+		// Preact flushes effects on the next frame, which must not outlive jsdom
+		await new Promise((resolve) => requestAnimationFrame(resolve))
 	})
 
 	it('completes all hives with one shared date', async () => {

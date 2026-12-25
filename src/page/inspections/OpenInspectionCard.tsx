@@ -127,11 +127,7 @@ export default function OpenInspectionCard({
 				>
 					<T>Add more photos</T>
 				</Button>
-				<Button
-					color="green"
-					loading={completing}
-					onClick={complete}
-				>
+				<Button color="green" loading={completing} onClick={complete}>
 					<T>Complete Inspection</T>
 				</Button>
 			</div>

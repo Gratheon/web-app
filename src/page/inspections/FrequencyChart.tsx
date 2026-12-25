@@ -51,8 +51,7 @@ export default function FrequencyChart({ days }: { days: InspectionDay[] }) {
 					// A month is labelled at its first Monday
 					if (start.getDate() > 7) return null
 					// Keeps the label of a month that has just begun inside the chart
-					const column =
-						Math.min(index, weeks.length - MONTH_LABEL_WEEKS) + 1
+					const column = Math.min(index, weeks.length - MONTH_LABEL_WEEKS) + 1
 					return (
 						<span
 							key={start.getTime()}

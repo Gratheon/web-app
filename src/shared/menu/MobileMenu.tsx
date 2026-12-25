@@ -161,6 +161,14 @@ const MobileMenu = ({
 			{isMoreVisible && (
 				<div className={styles.mobileMoreMenu}>
 					<NavLink
+						to="/inspections"
+						onClick={() => {
+							setMoreVisible(false)
+						}}
+					>
+						<T>Inspections</T>
+					</NavLink>
+					<NavLink
 						to="/calendar"
 						onClick={() => {
 							setMoreVisible(false)

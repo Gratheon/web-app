@@ -73,6 +73,9 @@ describe('Menu', () => {
 
 		expect(container.innerHTML).toContain('Hives')
 		expect(container.innerHTML).toContain('Account')
+		expect(container.querySelector('a[href="/inspections"]')).toHaveTextContent(
+			'Inspections'
+		)
 		expect(container.querySelector('nav')).toBeInTheDocument()
 	})
 })

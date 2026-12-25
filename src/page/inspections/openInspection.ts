@@ -1,0 +1,58 @@
+// Photos are analysed asynchronously, and the results are saved only while the
+// photos belong to the current hive state. So a group inspection stays open
+// after the upload, and is completed for all its hives later as a second step.
+
+const STORAGE_KEY = 'inspections.open'
+
+export type OpenInspectionHive = {
+	apiaryId: number
+	hiveId: number
+	hiveNumber?: number
+}
+
+export type OpenInspection = {
+	date: string
+	hives: OpenInspectionHive[]
+}
+
+export function getOpenInspection(): OpenInspection | null {
+	try {
+		const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
+		return value?.date && value.hives?.length ? value : null
+	} catch {
+		return null
+	}
+}
+
+function save(inspection: OpenInspection) {
+	if (inspection.hives.length === 0) {
+		localStorage.removeItem(STORAGE_KEY)
+	} else {
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(inspection))
+	}
+}
+
+export function addHiveToOpenInspection(
+	hive: OpenInspectionHive,
+	photoDate: string
+) {
+	const current = getOpenInspection()
+	const hives = current?.hives || []
+
+	save({
+		// yyyy-mm-dd strings compare chronologically
+		date: current && current.date < photoDate ? current.date : photoDate,
+		hives: hives.some((item) => item.hiveId === hive.hiveId)
+			? hives
+			: [...hives, hive],
+	})
+}
+
+export function removeHiveFromOpenInspection(hiveId: number) {
+	const current = getOpenInspection()
+	if (!current) return
+	save({
+		...current,
+		hives: current.hives.filter((hive) => hive.hiveId !== hiveId),
+	})
+}

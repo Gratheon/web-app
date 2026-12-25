@@ -12,6 +12,7 @@ import * as userModel from '@/models/user'
 import CreditCard from '@/icons/creditCard'
 import KeyIcon from '@/icons/key'
 import CalendarIcon from '@/icons/calendar'
+import InspectionIcon from '@/icons/inspection'
 import wideLogoURL from '@/assets/logo_v7w.svg'
 import {
 	isBillingTierAtLeast,
@@ -287,6 +288,20 @@ const Menu = ({
 										{showShortcutHints && (
 											<span className={styles.keyHint}>1</span>
 										)}
+									</span>
+								</span>
+							</NavLink>
+						</li>
+						<li>
+							<NavLink className={navClassName} to="/inspections">
+								<span className={styles.menuItemContent}>
+									<span className={styles.menuItemIcon}>
+										<InspectionIcon size={18} />
+									</span>
+									<span className={styles.menuItemLabel}>
+										<span className={styles.menuItemText}>
+											<T>Inspections</T>
+										</span>
 									</span>
 								</span>
 							</NavLink>

@@ -4,40 +4,31 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate } from 'react-router-dom'
 
 import T from '@/shared/translate'
-import { useMutation, useQuery } from '@/api'
+import { useQuery } from '@/api'
 import Loader from '@/shared/loader'
-import { InspectionSnapshot } from '@/models/inspections'
+import ErrorMsg from '@/shared/messageError'
 import MessageSuccess from '@/shared/messageSuccess'
 
-import { updateHive, getHive, isCollapsed, isEditable } from '@/models/hive'
+import { getHive, isCollapsed, isEditable } from '@/models/hive'
 import { getUser } from '@/models/user'
 import { getBoxes } from '@/models/boxes'
-import { getFamilyByHive, getAllFamiliesByHive } from '@/models/family'
-import {
-	getHiveInspectionStats,
-	deleteCellsByFrameSideIDs,
-} from '@/models/frameSideCells'
+import { getAllFamiliesByHive } from '@/models/family'
 import { getFramesByHive } from '@/models/frames'
 import { collectFrameSideIDsFromFrames } from '@/models/frameSide'
-import { deleteFilesByFrameSideIDs } from '@/models/frameSideFile'
 
 import HiveTopEditForm from '@/page/hiveEdit/hiveTopInfo/hiveTopEditForm'
 import CollapseHiveModal from '@/page/hiveEdit/CollapseHiveModal'
 import SplitHiveModal from '@/page/hiveEdit/SplitHiveModal'
 import JoinColonyModal from '@/page/hiveEdit/JoinColonyModal'
 import { isBillingTierLessThan } from '@/shared/billingTier'
-import { addHiveLog, hiveLogActions } from '@/models/hiveLog'
 import { apiaryTypes, normalizeApiaryType } from '@/models/apiary'
 
 import {
 	BOX_SYSTEM_COLORS,
 	BOX_SYSTEMS_FOR_HIVE_LABEL_QUERY,
 } from './constants'
-import {
-	getSuggestedInspectionDate,
-	toDateInputValue,
-	toStartOfDayIso,
-} from './inspectionDates'
+import { getSuggestedInspectionDate, toDateInputValue } from './inspectionDates'
+import { completeHiveInspection } from './completeHiveInspection'
 import {
 	downloadHiveQrSticker,
 	generateHiveQrStickerDataUrl,
@@ -152,17 +143,6 @@ export default function HiveEditDetails({
 		}
 	}, [apiaryId, hive, hiveId, navigate])
 
-	let [mutateInspection, { error: errorInspection }] =
-		useMutation(`	mutation addInspection($inspection: InspectionInput!) {
-		addInspection(inspection: $inspection) {
-			id
-		}
-	}`)
-	let [cloneFramesForInspection, { error: errorInspection2 }] =
-		useMutation(`mutation cloneFramesForInspection($frameSideIDs: [ID], $inspectionId: ID!) {
-		cloneFramesForInspection(frameSideIDs: $frameSideIDs, inspectionId: $inspectionId)
-	}`)
-
 	function goToHiveView(event) {
 		event.stopPropagation()
 		navigate(`/apiaries/${apiaryId}/hives/${hiveId}`, {
@@ -184,51 +164,7 @@ export default function HiveEditDetails({
 				setInspectionModalVisible(false)
 
 				try {
-					let hive = await getHive(+hiveId)
-					let boxes = await getBoxes({ hiveId: +hiveId })
-					let family = await getFamilyByHive(+hiveId)
-					let frames = await getFramesByHive(+hiveId)
-					let frameSideIDs = collectFrameSideIDsFromFrames(frames)
-					let cellStats = await getHiveInspectionStats(frames)
-
-					let inspectionSnapshot: InspectionSnapshot = {
-						hive,
-						family,
-						boxes,
-						frames,
-						cellStats,
-					}
-					const inspectionAdded = toStartOfDayIso(dateValue)
-
-					let createdInspection = await mutateInspection({
-						inspection: {
-							hiveId: +hiveId,
-							data: JSON.stringify(inspectionSnapshot),
-							added: inspectionAdded,
-						},
-					})
-					const inspectionId = createdInspection?.data?.addInspection?.id
-					if (!inspectionId) {
-						throw new Error('Inspection was not created.')
-					}
-
-					await cloneFramesForInspection({
-						inspectionId,
-						frameSideIDs,
-					})
-					await addHiveLog({
-						hiveId: +hiveId,
-						action: hiveLogActions.INSPECTION,
-						title: 'Inspection created',
-						details: `Inspection #${inspectionId} captured for ${dateValue}.`,
-						dedupeKey: `inspection:${inspectionId}`,
-					})
-
-					deleteCellsByFrameSideIDs(frameSideIDs)
-					deleteFilesByFrameSideIDs(frameSideIDs)
-
-					hive.inspectionCount = (hive.inspectionCount || 0) + 1
-					updateHive(hive)
+					await completeHiveInspection(+hiveId, dateValue)
 
 					setOkMsg(
 						<MessageSuccess
@@ -243,6 +179,7 @@ export default function HiveEditDetails({
 					)
 				} catch (error) {
 					console.error('Failed to complete inspection', error)
+					setOkMsg(<ErrorMsg error={error} />)
 				} finally {
 					setCreatingInspection(false)
 				}

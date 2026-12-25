@@ -5,7 +5,10 @@ export function toDateInputValue(date: Date) {
 		return toDateInputValue(new Date())
 	}
 
-	return date.toISOString().slice(0, 10)
+	// Local calendar day: around midnight the UTC day differs from the one the user sees
+	const month = String(date.getMonth() + 1).padStart(2, '0')
+	const day = String(date.getDate()).padStart(2, '0')
+	return `${date.getFullYear()}-${month}-${day}`
 }
 
 export function toStartOfDayIso(dateValue: string) {

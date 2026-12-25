@@ -32,6 +32,10 @@ const AccountForgotPassword = React.lazy(
 	() => import('./accountForgotPassword')
 )
 const AccountResetPassword = React.lazy(() => import('./accountResetPassword'))
+const InspectionsPage = React.lazy(() => import('./inspections'))
+const NewInspectionPage = React.lazy(
+	() => import('./inspections/newInspection')
+)
 const InspectionShare = React.lazy(() => import('./inspectionShare'))
 const AlertConfig = React.lazy(() => import('./alertConfig'))
 const TimeView = React.lazy(() => import('./time'))
@@ -175,6 +179,22 @@ export default function Page() {
 					element={
 						<LoggedInPage>
 							<CalendarPage />
+						</LoggedInPage>
+					}
+				/>
+				<Route
+					path="/inspections"
+					element={
+						<LoggedInPage>
+							<InspectionsPage />
+						</LoggedInPage>
+					}
+				/>
+				<Route
+					path="/inspections/new"
+					element={
+						<LoggedInPage>
+							<NewInspectionPage />
 						</LoggedInPage>
 					}
 				/>

@@ -12,6 +12,9 @@ import InfoIcon from '@/shared/infoIcon'
 import Loader from '@/shared/loader'
 import T, { useTranslation as t } from '@/shared/translate'
 import { isBillingTierLessThan } from '@/shared/billingTier'
+import { INSPECTION_HISTORY_QUERY } from '../inspections/queries'
+import { buildComparison } from './comparison'
+import ColonyComparison from './components/ColonyComparison'
 import { DEFAULT_ENABLED_CHARTS, LS_KEYS } from './constants'
 import TimeChartsPanel from './components/TimeChartsPanel'
 import TimeFiltersPanel from './components/TimeFiltersPanel'
@@ -325,6 +328,7 @@ export default function TimeView() {
 							hiveName: hive.hiveNumber ? `#${hive.hiveNumber}` : hive.id,
 							date: new Date(metric.t),
 							population: metric.beeCount,
+							varroaMiteCount: metric.varroaMiteCount,
 							inspectionId: metric.inspectionId,
 						})
 					})
@@ -384,6 +388,53 @@ export default function TimeView() {
 
 			return { weightDataByHive, temperatureDataByHive, entranceDataByHive }
 		}, [effectiveTelemetryData, activeHives, hiveLabel])
+
+	const inspectionHistoryInput = useMemo(
+		() => ({
+			from: timeFrom,
+			// Inspections are saved with noon UTC, which for today may be ahead of now
+			to: new Date(Date.parse(timeTo) + 24 * 60 * 60 * 1000).toISOString(),
+			sourceTypes: ['INSPECTION'],
+		}),
+		[timeFrom, timeTo]
+	)
+	const { data: inspectionHistory } = useQuery(INSPECTION_HISTORY_QUERY, {
+		variables: { input: inspectionHistoryInput },
+	})
+
+	const comparisonRows = useMemo(() => {
+		const hivesById = new Map<string, any>(
+			safeApiaries.flatMap((apiary) =>
+				apiary.hives.map((hive) => [String(hive.id), hive])
+			)
+		)
+		return buildComparison({
+			hives: activeHives.map((hive) => ({
+				id: hive.id,
+				hiveNumber: hive.hiveNumber,
+				apiaryId: hiveToApiaryMap[String(hive.id)]?.id,
+				family: hivesById.get(String(hive.id))?.family,
+			})),
+			populationByHive: inspectionsByHive,
+			weightDataByHive,
+			temperatureDataByHive,
+			entranceDataByHive,
+			inspections: inspectionHistory?.calendar?.items,
+			timeFrom,
+			timeTo,
+		})
+	}, [
+		safeApiaries,
+		activeHives,
+		hiveToApiaryMap,
+		inspectionsByHive,
+		weightDataByHive,
+		temperatureDataByHive,
+		entranceDataByHive,
+		inspectionHistory,
+		timeFrom,
+		timeTo,
+	])
 
 	if (!allHives) return <Loader stroke="black" size={0} />
 
@@ -475,6 +526,8 @@ export default function TimeView() {
 						isPaywalled={isPaywalled}
 					/>
 				)}
+
+				{hives.length > 1 && <ColonyComparison rows={comparisonRows} />}
 
 				<TimeChartsPanel
 					enabledCharts={effectiveEnabledCharts}

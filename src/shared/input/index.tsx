@@ -1,7 +1,7 @@
 import { h, JSX } from 'preact'
 import styles from './styles.module.less'
 
-interface InputProps extends JSX.HTMLAttributes<HTMLInputElement> {
+interface InputProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
 	label?: JSX.Element | string
 	type?: string
 	value?: string | number

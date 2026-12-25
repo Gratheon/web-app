@@ -6,12 +6,18 @@ import UploadIcon from '@/icons/uploadIcon'
 import { isEditable } from '@/models/hive'
 import { toDateInputValue } from '@/page/hiveEdit/hiveTopInfo/inspectionDates'
 import Button from '@/shared/button'
+import Input from '@/shared/input'
 import Loader from '@/shared/loader'
 import ErrorMsg from '@/shared/messageError'
 import T from '@/shared/translate'
 
 import HivePhotoSlots from './HivePhotoSlots'
-import { addHiveToOpenInspection, OpenInspectionHive } from './openInspection'
+import {
+	addHiveToOpenInspection,
+	getOpenInspection,
+	OpenInspectionHive,
+	setOpenInspectionDate,
+} from './openInspection'
 import { APIARIES_QUERY } from './queries'
 import {
 	FrameSlot,
@@ -44,6 +50,10 @@ export default function NewInspectionPage() {
 	const navigate = useNavigate()
 	const uploadFramePhoto = useFramePhotoUpload()
 	const { data, loading, error, errorNetwork } = useQuery(APIARIES_QUERY)
+	// Photos added later belong to the inspection that is already in progress
+	const [date, setDate] = useState(
+		() => getOpenInspection()?.date || toDateInputValue(new Date())
+	)
 	const [selectedHives, setSelectedHives] = useState<OpenInspectionHive[]>([])
 	const [photos, setPhotos] = useState<Photo[]>([])
 	const [selectedPhotoIds, setSelectedPhotoIds] = useState<string[]>([])
@@ -91,6 +101,15 @@ export default function NewInspectionPage() {
 		setPhotos((prev) =>
 			prev.map((photo) => (photo.id === id ? { ...photo, ...changes } : photo))
 		)
+	}
+
+	const today = toDateInputValue(new Date())
+	// yyyy-mm-dd strings compare chronologically. Typed dates can exceed `max`.
+	const isDateValid = (value: string) => value !== '' && value <= today
+
+	function changeDate(value: string) {
+		setDate(value)
+		if (isDateValid(value)) setOpenInspectionDate(value)
 	}
 
 	function toggleHive(hive: OpenInspectionHive) {
@@ -203,10 +222,7 @@ export default function NewInspectionPage() {
 			updatePhoto(photoId, { status: 'uploading', error: undefined })
 			try {
 				await uploadFramePhoto(file, frameSideId, hiveId)
-				addHiveToOpenInspection(
-					hive,
-					toDateInputValue(new Date(file.lastModified))
-				)
+				addHiveToOpenInspection(hive, date)
 				updatePhoto(photoId, { status: 'done' })
 			} catch (uploadError) {
 				hasErrors = true
@@ -236,8 +252,27 @@ export default function NewInspectionPage() {
 			<ErrorMsg error={error || errorNetwork} />
 
 			<section className={styles.step}>
+				<h2 id="inspection-date-title">
+					1. <T>Inspection date</T>
+				</h2>
+				<div className={styles.dateField}>
+					<Input
+						type="date"
+						aria-labelledby="inspection-date-title"
+						required
+						value={date}
+						max={today}
+						disabled={uploading}
+						onInput={(event) =>
+							changeDate((event.target as HTMLInputElement).value)
+						}
+					/>
+				</div>
+			</section>
+
+			<section className={styles.step}>
 				<h2>
-					1. <T>Choose inspected hives</T>
+					2. <T>Choose inspected hives</T>
 				</h2>
 				{loading && !data && <Loader />}
 				{(data?.apiaries || []).map((apiary: any) => (
@@ -279,7 +314,7 @@ export default function NewInspectionPage() {
 			>
 				<div className={styles.header}>
 					<h2>
-						2. <T>Add frame photos</T>
+						3. <T>Add frame photos</T>
 					</h2>
 					<Button
 						disabled={uploading}
@@ -359,7 +394,7 @@ export default function NewInspectionPage() {
 
 			{selectedHives.length > 0 && (
 				<h2>
-					3. <T>Place photos into hives</T>
+					4. <T>Place photos into hives</T>
 				</h2>
 			)}
 			{selectedHives.map(({ hiveId, hiveNumber }) => (
@@ -404,7 +439,7 @@ export default function NewInspectionPage() {
 				<Button
 					color="green"
 					loading={uploading}
-					disabled={pendingCount === 0}
+					disabled={pendingCount === 0 || !isDateValid(date)}
 					onClick={upload}
 				>
 					<T>Upload photos</T> ({pendingCount})

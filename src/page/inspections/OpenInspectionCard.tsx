@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { completeHiveInspection } from '@/page/hiveEdit/hiveTopInfo/completeHiveInspection'
-import { toDateInputValue } from '@/page/hiveEdit/hiveTopInfo/inspectionDates'
 import Button from '@/shared/button'
+import { formatDateTimeByLocale } from '@/shared/dateLocale'
 import ErrorMsg from '@/shared/messageError'
 import MessageSuccess from '@/shared/messageSuccess'
 import T from '@/shared/translate'
@@ -25,7 +25,6 @@ export default function OpenInspectionCard({
 }) {
 	const navigate = useNavigate()
 	const [inspection, setInspection] = useState(getOpenInspection)
-	const [date, setDate] = useState(inspection?.date || '')
 	const [completing, setCompleting] = useState(false)
 	const [completed, setCompleted] = useState(false)
 	const [error, setError] = useState<any>(null)
@@ -61,6 +60,7 @@ export default function OpenInspectionCard({
 	}, [hiveIds, completing])
 
 	async function complete() {
+		if (!inspection) return
 		setCompleting(true)
 		setError(null)
 		try {
@@ -68,7 +68,7 @@ export default function OpenInspectionCard({
 				// The snapshot is made from the local cache, so bring it up to date first
 				const state = await fetchHiveState(hiveId)
 				if (state.files?.length > 0) {
-					await completeHiveInspection(hiveId, date)
+					await completeHiveInspection(hiveId, inspection.date)
 				}
 				removeHiveFromOpenInspection(hiveId)
 			}
@@ -94,6 +94,12 @@ export default function OpenInspectionCard({
 			<h2>
 				<T>Inspection in progress</T>
 			</h2>
+			<p>
+				<T>Inspection date</T>:{' '}
+				{formatDateTimeByLocale(new Date(`${inspection.date}T00:00:00`), {
+					dateStyle: 'long',
+				})}
+			</p>
 			<p className={styles.hint}>
 				<T>
 					Complete the inspection to save the state of the hives to history and
@@ -115,17 +121,6 @@ export default function OpenInspectionCard({
 				))}
 			</ul>
 			<div className={styles.actions}>
-				<label>
-					<T>Inspection date</T>{' '}
-					<input
-						type="date"
-						value={date}
-						max={toDateInputValue(new Date())}
-						onInput={(event) =>
-							setDate((event.target as HTMLInputElement).value)
-						}
-					/>
-				</label>
 				<Button
 					disabled={completing}
 					onClick={() => navigate('/inspections/new')}
@@ -135,7 +130,6 @@ export default function OpenInspectionCard({
 				<Button
 					color="green"
 					loading={completing}
-					disabled={!date}
 					onClick={complete}
 				>
 					<T>Complete Inspection</T>

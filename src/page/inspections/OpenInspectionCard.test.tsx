@@ -19,9 +19,6 @@ vi.mock('./queries', () => ({ fetchHiveState: mocks.fetchHiveState }))
 vi.mock('@/page/hiveEdit/hiveTopInfo/completeHiveInspection', () => ({
 	completeHiveInspection: mocks.complete,
 }))
-vi.mock('@/page/hiveEdit/hiveTopInfo/inspectionDates', () => ({
-	toDateInputValue: () => '2026-06-10',
-}))
 
 import { addHiveToOpenInspection, getOpenInspection } from './openInspection'
 import OpenInspectionCard from './OpenInspectionCard'
@@ -45,7 +42,7 @@ describe('OpenInspectionCard', () => {
 	beforeEach(() => {
 		vi.resetAllMocks()
 		localStorage.clear()
-		addHiveToOpenInspection({ apiaryId: 1, hiveId: 7 }, '2026-06-10')
+		addHiveToOpenInspection({ apiaryId: 1, hiveId: 7 }, '2026-06-09')
 		addHiveToOpenInspection({ apiaryId: 1, hiveId: 8 }, '2026-06-09')
 		mocks.fetchHiveState.mockResolvedValue({
 			files: [{ isCellsDetectionComplete: true }],
@@ -60,6 +57,7 @@ describe('OpenInspectionCard', () => {
 
 	it('completes all hives with one shared date', async () => {
 		await show()
+		expect(container.querySelector('input[type="date"]')).toBeNull()
 		await clickComplete()
 		await vi.waitFor(() => expect(onCompleted).toHaveBeenCalled())
 

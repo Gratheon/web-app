@@ -35,18 +35,23 @@ function save(inspection: OpenInspection) {
 
 export function addHiveToOpenInspection(
 	hive: OpenInspectionHive,
-	photoDate: string
+	date: string
 ) {
 	const current = getOpenInspection()
 	const hives = current?.hives || []
 
 	save({
-		// yyyy-mm-dd strings compare chronologically
-		date: current && current.date < photoDate ? current.date : photoDate,
+		date,
 		hives: hives.some((item) => item.hiveId === hive.hiveId)
 			? hives
 			: [...hives, hive],
 	})
+}
+
+/** Does nothing until the first photo opens the inspection. */
+export function setOpenInspectionDate(date: string) {
+	const current = getOpenInspection()
+	if (current) save({ ...current, date })
 }
 
 export function removeHiveFromOpenInspection(hiveId: number) {

@@ -3,8 +3,10 @@ import App from './app'
 
 import { hydrate, prerender as ssr } from 'preact-iso'
 import { initializeEnvironment } from './env'
+import { initTheme } from './theme'
 
 if (typeof window !== 'undefined') {
+	initTheme()
 	;(async () => {
 		await initializeEnvironment()
 

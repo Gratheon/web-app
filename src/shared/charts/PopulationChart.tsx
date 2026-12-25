@@ -164,9 +164,9 @@ export default function PopulationChart({
 			<div
 				style={{
 					padding: '16px',
-					background: '#f9f9f9',
+					background: 'var(--surface-muted, #f9f9f9)',
 					borderRadius: '8px',
-					border: '1px solid #e0e0e0',
+					border: '1px solid var(--border-subtle, #e0e0e0)',
 					textAlign: 'center',
 				}}
 			>
@@ -184,7 +184,7 @@ export default function PopulationChart({
 				<p
 					style={{
 						margin: 0,
-						color: '#666',
+						color: 'var(--text-muted, #666)',
 						display: 'inline-flex',
 						alignItems: 'center',
 					}}
@@ -212,7 +212,7 @@ export default function PopulationChart({
 								<T>Save the inspection</T>
 							</li>
 						</ol>
-						<p style={{ margin: 0, fontSize: '13px', color: '#555' }}>
+						<p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary, #555)' }}>
 							💡{' '}
 							<em>
 								<T>

@@ -7,6 +7,7 @@ import svgr from 'vite-plugin-svgr'
 import preact from '@preact/preset-vite'
 import { configDefaults } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
+import postcssDarkTheme from './src/theme/postcssDarkTheme'
 
 // https://vitejs.dev/config/
 const host = process.env.TAURI_DEV_HOST
@@ -249,6 +250,9 @@ export default defineConfig({
 		alias: [{ find: '@', replacement: path.resolve(__dirname, 'src') }],
 	},
 	css: {
+		postcss: {
+			plugins: [postcssDarkTheme()],
+		},
 		preprocessorOptions: {
 			less: {
 				math: 'always',

@@ -1,6 +1,7 @@
 import { AreaSeries, PriceLine } from 'lightweight-charts-react-components'
 import { useTranslation as t } from '@/shared/translate'
 import ChartContainer from '@/shared/charts/ChartContainer'
+import { useTheme } from '@/theme'
 import {
 	convertFromCelsius,
 	convertMetricSeriesFromCelsius,
@@ -23,6 +24,7 @@ export default function TemperatureChart({
 	syncCharts,
 	temperatureUnit = 'celsius',
 }: TemperatureChartProps) {
+	const lineColor = useTheme() === 'dark' ? '#e6e6e6' : 'black'
 	const displayData = convertMetricSeriesFromCelsius(data, temperatureUnit)
 	const averageTemperature =
 		displayData.reduce((acc, curr) => acc + curr.value, 0) / displayData.length
@@ -53,7 +55,7 @@ export default function TemperatureChart({
 				options={{
 					topColor: temperatureTopColor,
 					bottomColor: temperatureBottomColor,
-					lineColor: 'black',
+					lineColor,
 					lineWidth: 2,
 				}}
 			>

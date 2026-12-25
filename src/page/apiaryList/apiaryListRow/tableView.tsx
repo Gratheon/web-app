@@ -66,7 +66,7 @@ const getBoxSystemCellData = (hive, boxSystems) => {
 	if (isHorizontalHive) {
 		return {
 			label: 'Independent',
-			color: '#6b7280',
+			color: 'var(--text-muted, #6b7280)',
 		}
 	}
 
@@ -81,7 +81,7 @@ const getBoxSystemCellData = (hive, boxSystems) => {
 	if (!system) {
 		return {
 			label: '-',
-			color: '#6b7280',
+			color: 'var(--text-muted, #6b7280)',
 		}
 	}
 

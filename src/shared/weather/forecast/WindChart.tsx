@@ -1,6 +1,7 @@
 import { AreaSeries, PriceLine } from 'lightweight-charts-react-components'
 import { useTranslation as t } from '@/shared/translate'
 import ChartContainer from '@/shared/charts/ChartContainer'
+import { useTheme } from '@/theme'
 
 type WindChartProps = {
 	data: any[]
@@ -15,6 +16,7 @@ export default function WindChart({
 	chartRefs,
 	syncCharts,
 }: WindChartProps) {
+	const lineColor = useTheme() === 'dark' ? '#e6e6e6' : 'black'
 	return (
 		<ChartContainer
 			emoji="💨"
@@ -30,7 +32,7 @@ export default function WindChart({
 				options={{
 					topColor: 'green',
 					bottomColor: 'rgba(0,128,0,0.4)',
-					lineColor: 'black',
+					lineColor,
 					lineWidth: 2,
 				}}
 			>

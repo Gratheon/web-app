@@ -6,6 +6,24 @@ html {
 	color-scheme: light;
 }
 
+/* Tokens for inline styles, used as var(--token, <light color>). Colors in
+   stylesheets get dark values automatically, see theme/postcssDarkTheme.ts. */
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	color: var(--text);
+	--surface: #181818;
+	--surface-muted: #242424;
+	--surface-overlay: rgba(24, 24, 24, 0.8);
+	--surface-warning: #3a3520;
+	--text: #e6e6e6;
+	--text-secondary: #c4c4c4;
+	--text-muted: #ababab;
+	--text-subtle: #8f8f8f;
+	--text-link: #8fb0ff;
+	--border-subtle: #444444;
+	--btn-white-edge: #6a6a6a;
+}
+
 body {
 	margin: 0;
 	padding: 0;

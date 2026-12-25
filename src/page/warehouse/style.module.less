@@ -56,6 +56,7 @@
 }
 
 .switchThumb {
+	/* dark-theme: ignore */
 	position: absolute;
 	top: 2px;
 	left: 2px;
@@ -450,6 +451,11 @@
 	border-left: 1px solid #ececf2;
 	background: var(--system-soft, #f7f8fb);
 	color: var(--system-accent, #4a5260);
+}
+
+// WHY: --system-soft is a pale tint set inline per hive system.
+:global(:root[data-theme='dark']) .matrixSystemHead {
+	background: var(--surface-muted);
 }
 
 .matrixCell,

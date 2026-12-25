@@ -19,7 +19,7 @@ export default function HiveList({
 			style={{
 				padding: '10px 20px',
 				marginBottom: '10px',
-				backgroundColor: '#f5f5f5',
+				backgroundColor: 'var(--surface-muted, #f5f5f5)',
 				borderRadius: '8px',
 				maxHeight: '200px',
 				overflowY: 'auto',
@@ -63,7 +63,7 @@ export default function HiveList({
 						>
 							<div>#{hive.hiveNumber || hive.id.slice(0, 4)}</div>
 							{placement && (
-								<div style={{ fontSize: '10px', color: '#666' }}>
+								<div style={{ fontSize: '10px', color: 'var(--text-muted, #666)' }}>
 									{Math.round(placement.rotation)}°
 								</div>
 							)}

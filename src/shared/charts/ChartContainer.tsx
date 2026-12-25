@@ -6,6 +6,7 @@ import ChartHeading from '@/shared/chartHeading'
 import Button from '@/shared/button'
 import Toggle from '@/shared/toggle'
 import T from '@/shared/translate'
+import { useTheme } from '@/theme'
 import AlertRulesPanel from './AlertRulesPanel'
 import styles from './ChartContainer.module.less'
 
@@ -66,6 +67,7 @@ export default function ChartContainer({
 	const [showAlertView, setShowAlertView] = useState(false)
 	const [alertCount, setAlertCount] = useState(0)
 
+	const isDark = useTheme() === 'dark'
 	const chartHeight = Number(chartOptions?.height) || 300
 	useEffect(() => {
 		return () => {
@@ -184,6 +186,13 @@ export default function ChartContainer({
 	const defaultChartOptions = {
 		layout: {
 			attributionLogo: false,
+			// The chart is a canvas, so it cannot pick colors from CSS variables.
+			background: { color: isDark ? '#181818' : '#ffffff' },
+			textColor: isDark ? '#c4c4c4' : '#191919',
+		},
+		grid: {
+			vertLines: { color: isDark ? '#333333' : '#d6dcde' },
+			horzLines: { color: isDark ? '#333333' : '#d6dcde' },
 		},
 		timeScale: {
 			timeVisible: true,
@@ -288,7 +297,7 @@ export default function ChartContainer({
 					style={{
 						maxHeight: '400px',
 						overflow: 'auto',
-						border: '1px solid #eee',
+						border: '1px solid var(--border-subtle, #eee)',
 						marginTop: '8px',
 						width: '100%',
 						maxWidth: '100%',
@@ -306,7 +315,7 @@ export default function ChartContainer({
 							style={{
 								position: 'sticky',
 								top: 0,
-								background: '#f5f5f5',
+								background: 'var(--surface-muted, #f5f5f5)',
 								zIndex: 1,
 							}}
 						>
@@ -315,7 +324,7 @@ export default function ChartContainer({
 									<th
 										key={header}
 										style={{
-											border: '1px solid #ddd',
+											border: '1px solid var(--border-subtle, #ddd)',
 											padding: '8px',
 											textAlign: 'left',
 											fontSize: '12px',
@@ -333,7 +342,7 @@ export default function ChartContainer({
 										<td
 											key={cellIdx}
 											style={{
-												border: '1px solid #ddd',
+												border: '1px solid var(--border-subtle, #ddd)',
 												padding: '8px',
 												fontSize: '12px',
 											}}

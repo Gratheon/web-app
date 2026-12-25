@@ -491,7 +491,7 @@ export default function ApiaryEditForm() {
 				<div
 					style={{
 						marginTop: 16,
-						border: '1px solid #e5e5e5',
+						border: '1px solid var(--border-subtle, #e5e5e5)',
 						borderRadius: 12,
 						padding: 12,
 					}}

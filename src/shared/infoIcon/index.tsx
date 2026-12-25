@@ -151,8 +151,8 @@ export default function InfoIcon({ children, size = 16 }: InfoIconProps) {
 									transform: 'translateX(-50%)',
 								}),
 						padding: '12px 16px',
-						background: '#fff',
-						border: '1px solid #ddd',
+						background: 'var(--surface, #fff)',
+						border: '1px solid var(--border-subtle, #ddd)',
 						borderRadius: isMobileLayout ? 0 : '8px',
 						boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
 						zIndex: 10000,
@@ -160,7 +160,7 @@ export default function InfoIcon({ children, size = 16 }: InfoIconProps) {
 						maxWidth: isMobileLayout ? undefined : '400px',
 						fontSize: '14px',
 						lineHeight: '1.6',
-						color: '#333',
+						color: 'var(--text, #333)',
 					}}
 					onClick={(e) => e.stopPropagation()}
 				>
@@ -176,7 +176,7 @@ export default function InfoIcon({ children, size = 16 }: InfoIconProps) {
 									height: 0,
 									borderLeft: '6px solid transparent',
 									borderRight: '6px solid transparent',
-									borderTop: '6px solid #ddd',
+									borderTop: '6px solid var(--border-subtle, #ddd)',
 								}}
 							/>
 							<div
@@ -189,7 +189,7 @@ export default function InfoIcon({ children, size = 16 }: InfoIconProps) {
 									height: 0,
 									borderLeft: '6px solid transparent',
 									borderRight: '6px solid transparent',
-									borderTop: '6px solid #fff',
+									borderTop: '6px solid var(--surface, #fff)',
 								}}
 							/>
 						</>
@@ -205,7 +205,7 @@ export default function InfoIcon({ children, size = 16 }: InfoIconProps) {
 									height: 0,
 									borderLeft: '6px solid transparent',
 									borderRight: '6px solid transparent',
-									borderBottom: '6px solid #ddd',
+									borderBottom: '6px solid var(--border-subtle, #ddd)',
 								}}
 							/>
 							<div
@@ -218,7 +218,7 @@ export default function InfoIcon({ children, size = 16 }: InfoIconProps) {
 									height: 0,
 									borderLeft: '6px solid transparent',
 									borderRight: '6px solid transparent',
-									borderBottom: '6px solid #fff',
+									borderBottom: '6px solid var(--surface, #fff)',
 								}}
 							/>
 						</>

@@ -90,7 +90,7 @@ export default function CreateAlertModal({
 	return (
 		<Modal title={<T>Create Alert Rule</T>} onClose={onClose}>
 			<div className={styles.modalContent}>
-				<p style={{ color: '#666', marginBottom: '16px' }}>
+				<p style={{ color: 'var(--text-muted, #666)', marginBottom: '16px' }}>
 					<T>{`Get notified when ${metricLabel} meets certain conditions`}</T>
 				</p>
 
@@ -148,7 +148,7 @@ export default function CreateAlertModal({
 							required
 							className={styles.input}
 						/>
-						<small style={{ color: '#666', marginTop: '4px' }}>
+						<small style={{ color: 'var(--text-muted, #666)', marginTop: '4px' }}>
 							<T>Alert if condition persists for this duration</T>
 						</small>
 					</div>

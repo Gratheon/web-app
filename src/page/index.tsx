@@ -131,7 +131,9 @@ function LoggedOutPage({ children }) {
 }
 
 function RouteFallback() {
-	return <div style={{ minHeight: '100vh', background: 'white' }} />
+	return (
+		<div style={{ minHeight: '100vh', background: 'var(--surface, white)' }} />
+	)
 }
 
 export default function Page() {

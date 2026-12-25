@@ -756,8 +756,8 @@ export default function Canvas({
 			onTouchEnd={handleTouchEnd}
 			onTouchCancel={handleTouchEnd}
 			style={{
-				borderTop: '2px solid #ccc',
-				borderBottom: '2px solid #ccc',
+				borderTop: '2px solid var(--border-subtle, #ccc)',
+				borderBottom: '2px solid var(--border-subtle, #ccc)',
 				cursor: isDraggingSun
 					? 'grabbing'
 					: readOnly

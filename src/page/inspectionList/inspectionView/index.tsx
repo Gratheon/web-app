@@ -120,7 +120,7 @@ export default function InspectionView({
 							style={{
 								maxWidth: '100%',
 								maxHeight: '80vh',
-								border: '1px solid #ccc',
+								border: '1px solid var(--border-subtle, #ccc)',
 							}}
 						/>
 					</div>

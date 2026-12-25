@@ -54,7 +54,7 @@ export function RulesSection({
 			<h2 className={styles.sectionTitle}>
 				<T>Configure Alert Rules</T>
 			</h2>
-			<p style={{ color: '#666', marginBottom: '16px' }}>
+			<p style={{ color: 'var(--text-muted, #666)', marginBottom: '16px' }}>
 				<T>
 					Alert rules define when you should be notified about specific
 					conditions in your hives.
@@ -62,7 +62,7 @@ export function RulesSection({
 			</p>
 
 			{alertRules.length === 0 ? (
-				<p style={{ color: '#999' }}>
+				<p style={{ color: 'var(--text-subtle, #999)' }}>
 					<T>
 						No alert rules configured yet. Alert rules are created from specific
 						charts in the time view.
@@ -123,7 +123,7 @@ export function RulesSection({
 															{apiary.name}
 														</a>
 													) : (
-														<span style={{ color: '#666' }}>
+														<span style={{ color: 'var(--text-muted, #666)' }}>
 															{hiveInfo.apiaryName}
 														</span>
 													)}

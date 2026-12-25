@@ -89,7 +89,7 @@
 	}
 
 	&.white {
-		--btn-3d-edge: @color-btn-white-border;
+		--btn-3d-edge: var(--btn-white-edge, @color-btn-white-border);
 		--btn-3d-shadow: @btn-white-shadow;
 		background: @color-btn-white-bg;
 		color: @color-btn-white-text;

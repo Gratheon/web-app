@@ -16,7 +16,7 @@ export const mobileStyles = {
 
 	description: (isMobile: boolean) => ({
 		fontSize: isMobile ? '13px' : '14px',
-		color: '#666',
+		color: 'var(--text-muted, #666)',
 	}),
 
 	selectionIndicator: (isMobile: boolean) => ({

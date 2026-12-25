@@ -7,7 +7,7 @@ export default function Tips() {
 				marginTop: '20px',
 				margin: '20px',
 				padding: '10px',
-				background: '#f5f5f5',
+				background: 'var(--surface-muted, #f5f5f5)',
 				borderRadius: '4px',
 			}}
 		>

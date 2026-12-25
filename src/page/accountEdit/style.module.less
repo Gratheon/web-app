@@ -191,6 +191,10 @@
 	color: #2f2f2f;
 }
 
+:global(:root[data-theme='dark']) .detectionSettingsOptions {
+	--confidence-max: #5a6da0;
+}
+
 .detectionSettingsOptions {
 	display: grid;
 	grid-template-columns: repeat(6, minmax(42px, 1fr));
@@ -235,6 +239,7 @@
 }
 
 .confidenceChipSelected::after {
+	/* dark-theme: ignore */
 	content: '';
 	position: absolute;
 	left: 50%;
@@ -267,7 +272,7 @@
 }
 
 .detectionSettingsOptions .confidenceChip:nth-child(6) {
-	background: linear-gradient(180deg, #7aa5ff 0%, #6e9cff 100%);
+	background: linear-gradient(180deg, #7aa5ff 0%, var(--confidence-max, #6e9cff) 100%);
 }
 
 .trustCard {

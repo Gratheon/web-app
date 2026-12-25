@@ -38,7 +38,7 @@ export function ChannelsSection({
 			<h2 className={styles.sectionTitle}>
 				<T>Configure Alert Channels</T>
 			</h2>
-			<p style={{ color: '#666', margin: '16px 0' }}>
+			<p style={{ color: 'var(--text-muted, #666)', margin: '16px 0' }}>
 				<T>
 					Configure how you want to receive alerts. You can enable multiple
 					channels.

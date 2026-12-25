@@ -708,7 +708,7 @@ export default function HivePlacement({
 							position: 'absolute',
 							top: '180px',
 							right: '20px',
-							backgroundColor: '#FFF9C4',
+							backgroundColor: 'var(--surface-warning, #FFF9C4)',
 							borderLeft: '4px solid #FFA000',
 							padding: '12px',
 							zIndex: 10,
@@ -792,7 +792,7 @@ export default function HivePlacement({
 					}
 					style={{
 						padding: '12px 20px',
-						backgroundColor: '#FFF9C4',
+						backgroundColor: 'var(--surface-warning, #FFF9C4)',
 						borderLeft: '4px solid #FFA000',
 						marginTop: '10px',
 						marginBottom: '10px',

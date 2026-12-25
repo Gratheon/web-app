@@ -89,7 +89,7 @@ export default class DragAndDrop extends Component<
 					<div
 						style={{
 							border: 'dashed grey 4px',
-							backgroundColor: 'rgba(255,255,255,.8)',
+							backgroundColor: 'var(--surface-overlay, rgba(255,255,255,.8))',
 							position: 'absolute',
 							top: 0,
 							bottom: 0,

@@ -152,7 +152,7 @@ export default function InspectionShare() {
 										style={{
 											marginLeft: 'auto',
 											fontSize: '0.9em',
-											color: '#555',
+											color: 'var(--text-secondary, #555)',
 											whiteSpace: 'nowrap',
 										}}
 									>
@@ -197,8 +197,8 @@ export default function InspectionShare() {
 						padding: '20px',
 						marginTop: '30px',
 						fontSize: '12px',
-						color: '#888',
-						borderTop: '1px solid #eee',
+						color: 'var(--text-subtle, #888)',
+						borderTop: '1px solid var(--border-subtle, #eee)',
 					}}
 				>
 					Provided by{' '}
@@ -206,7 +206,7 @@ export default function InspectionShare() {
 						href="https://gratheon.com"
 						target="_blank"
 						rel="noopener noreferrer"
-						style={{ color: '#666', textDecoration: 'underline' }}
+						style={{ color: 'var(--text-muted, #666)', textDecoration: 'underline' }}
 					>
 						Gratheon
 					</a>

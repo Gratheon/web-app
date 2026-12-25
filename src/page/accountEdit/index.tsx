@@ -23,6 +23,12 @@ import {
 	TEMPERATURE_UNITS,
 	type TemperatureUnit,
 } from '@/shared/temperatureUnit'
+import {
+	getThemePreference,
+	setThemePreference,
+	THEME_PREFERENCES,
+	type ThemePreference,
+} from '@/theme'
 
 const DETECTION_CONFIDENCE_OPTIONS = [40, 50, 60, 70, 80, 90]
 
@@ -43,6 +49,12 @@ const DETECTION_ITEMS: Array<{ key: DetectionKey; label: string }> = [
 	{ key: 'varroa', label: 'Varroa' },
 	{ key: 'varroaBottom', label: 'Varroa (bottom board)' },
 ]
+
+const THEME_LABELS: Record<ThemePreference, string> = {
+	light: 'Light',
+	dark: 'Dark',
+	system: 'Same as device',
+}
 
 const LOCALE_OPTIONS = [
 	'en-US',
@@ -91,6 +103,7 @@ export default function AccountEdit() {
 		varroa: 60,
 		varroaBottom: 60,
 	})
+	const [theme, setTheme] = useState<ThemePreference>(getThemePreference)
 	const [sensitivityInitialized, setSensitivityInitialized] = useState(false)
 
 	function onInput(e: any) {
@@ -110,6 +123,12 @@ export default function AccountEdit() {
 
 			return nextUser
 		})
+	}
+
+	function onThemeInput(e: any) {
+		const nextTheme = e.target.value as ThemePreference
+		setTheme(nextTheme)
+		setThemePreference(nextTheme)
 	}
 
 	let { loading, data } = useQuery(gql`
@@ -404,6 +423,33 @@ export default function AccountEdit() {
 								{TEMPERATURE_UNITS.map((unit: TemperatureUnit) => (
 									<option key={unit} value={unit}>
 										{unit === 'fahrenheit' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}
+									</option>
+								))}
+							</select>
+						</div>
+						<div>
+							<label className={style.labelWide} htmlFor="theme">
+								<span className={style.labelWithInfo}>
+									<T>Theme</T>
+									<InfoIcon size={14}>
+										<p style={{ margin: 0 }}>
+											<T>
+												Changes app colors right away. The choice is stored only
+												in this browser.
+											</T>
+										</p>
+									</InfoIcon>
+								</span>
+							</label>
+							<select
+								name="theme"
+								id="theme"
+								value={theme}
+								onInput={onThemeInput}
+							>
+								{THEME_PREFERENCES.map((preference) => (
+									<option key={preference} value={preference}>
+										<T>{THEME_LABELS[preference]}</T>
 									</option>
 								))}
 							</select>

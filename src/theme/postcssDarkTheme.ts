@@ -151,7 +151,9 @@ function getRole(property: string): ColorRole | null {
 	) {
 		return 'fg'
 	}
-	if (/^(border|outline|column-rule)(?!.*(radius|width|style|image))/.test(prop))
+	if (
+		/^(border|outline|column-rule)(?!.*(radius|width|style|image))/.test(prop)
+	)
 		return 'bd'
 	return null
 }

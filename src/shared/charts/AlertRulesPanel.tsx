@@ -228,7 +228,9 @@ export default function AlertRulesPanel({
 			<div className={styles.content}>
 				<div className={styles.existingRules}>
 					{alertRules.length === 0 ? (
-						<p style={{ color: 'var(--text-subtle, #999)', fontStyle: 'italic' }}>
+						<p
+							style={{ color: 'var(--text-subtle, #999)', fontStyle: 'italic' }}
+						>
 							<T>No alert rules yet. Create one below.</T>
 						</p>
 					) : (
@@ -351,7 +353,9 @@ export default function AlertRulesPanel({
 							required
 							className={styles.input}
 						/>
-						<small style={{ color: 'var(--text-muted, #666)', marginTop: '4px' }}>
+						<small
+							style={{ color: 'var(--text-muted, #666)', marginTop: '4px' }}
+						>
 							<T>Alert if condition persists for this duration</T>
 						</small>
 					</div>

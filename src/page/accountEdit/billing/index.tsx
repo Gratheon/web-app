@@ -115,7 +115,9 @@ export default function Billing({ user }) {
 					}}
 				>
 					<div>
-						<div style={{ color: 'var(--text-muted, #666)', fontSize: '0.9rem' }}>
+						<div
+							style={{ color: 'var(--text-muted, #666)', fontSize: '0.9rem' }}
+						>
 							<T>Account created</T>:{' '}
 							{formatDateTimeByLocale(
 								new Date(user.date_added),
@@ -187,7 +189,12 @@ export default function Billing({ user }) {
 									<div style={{ fontWeight: 600, color: 'var(--text, #333)' }}>
 										{getLocalizedBillingDetail(event.details, event.eventType)}
 									</div>
-									<div style={{ fontSize: '0.85rem', color: 'var(--text-subtle, #999)' }}>
+									<div
+										style={{
+											fontSize: '0.85rem',
+											color: 'var(--text-subtle, #999)',
+										}}
+									>
 										{formatDateTimeByLocale(
 											new Date(event.createdAt),
 											{ dateStyle: 'medium', timeStyle: 'short' },
@@ -196,7 +203,12 @@ export default function Billing({ user }) {
 									</div>
 								</div>
 								{event.billingPlan && (
-									<div style={{ fontSize: '0.85rem', color: 'var(--text-muted, #666)' }}>
+									<div
+										style={{
+											fontSize: '0.85rem',
+											color: 'var(--text-muted, #666)',
+										}}
+									>
 										<T>Plan</T>:{' '}
 										<span
 											style={{
@@ -229,7 +241,11 @@ export default function Billing({ user }) {
 
 					{billingHistory.length === 0 && (
 						<div
-							style={{ textAlign: 'center', color: 'var(--text-subtle, #999)', padding: '2rem' }}
+							style={{
+								textAlign: 'center',
+								color: 'var(--text-subtle, #999)',
+								padding: '2rem',
+							}}
 						>
 							<T>No billing history yet</T>
 						</div>

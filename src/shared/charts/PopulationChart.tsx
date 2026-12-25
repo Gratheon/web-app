@@ -212,7 +212,13 @@ export default function PopulationChart({
 								<T>Save the inspection</T>
 							</li>
 						</ol>
-						<p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary, #555)' }}>
+						<p
+							style={{
+								margin: 0,
+								fontSize: '13px',
+								color: 'var(--text-secondary, #555)',
+							}}
+						>
 							💡{' '}
 							<em>
 								<T>

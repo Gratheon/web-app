@@ -206,7 +206,10 @@ export default function InspectionShare() {
 						href="https://gratheon.com"
 						target="_blank"
 						rel="noopener noreferrer"
-						style={{ color: 'var(--text-muted, #666)', textDecoration: 'underline' }}
+						style={{
+							color: 'var(--text-muted, #666)',
+							textDecoration: 'underline',
+						}}
 					>
 						Gratheon
 					</a>

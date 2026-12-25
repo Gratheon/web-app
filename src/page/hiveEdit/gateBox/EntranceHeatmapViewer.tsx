@@ -4,6 +4,7 @@ import { gql, useQuery } from '@/api'
 import T from '@/shared/translate'
 import Button from '@/shared/button'
 
+import { shiftDate } from './heatmapDate'
 import styles from './styles.module.less'
 
 const ENTRANCE_HEATMAPS_QUERY = gql`
@@ -48,13 +49,6 @@ function formatDateLabel(date: string) {
 		month: 'short',
 		day: 'numeric',
 	})
-}
-
-function shiftDate(date: string, days: number) {
-	const parsed = new Date(`${date}T00:00:00`)
-	if (Number.isNaN(parsed.getTime())) return date
-	parsed.setDate(parsed.getDate() + days)
-	return parsed.toISOString().slice(0, 10)
 }
 
 function todayDate() {

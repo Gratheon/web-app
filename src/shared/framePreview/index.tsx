@@ -5,6 +5,7 @@ import styles from './styles.module.less'
 
 interface FramePreviewProps {
 	frameId: number
+	/** Starts from 1 */
 	position: number
 	leftId?: number
 	rightId?: number
@@ -88,13 +89,13 @@ function FramePreview({
 					className={styles.checkbox}
 				/>
 			)}
-			<div className={styles.frameNumber}>#{position + 1}</div>
+			<div className={styles.frameNumber}>#{position}</div>
 			<div className={styles.frameSides}>
 				<div className={styles.frameSide}>
 					{leftImageUrl ? (
 						<img
 							src={leftImageUrl}
-							alt={`Frame ${position + 1} left`}
+							alt={`Frame ${position} left`}
 							loading="lazy"
 						/>
 					) : (
@@ -105,7 +106,7 @@ function FramePreview({
 					{rightImageUrl ? (
 						<img
 							src={rightImageUrl}
-							alt={`Frame ${position + 1} right`}
+							alt={`Frame ${position} right`}
 							loading="lazy"
 						/>
 					) : (

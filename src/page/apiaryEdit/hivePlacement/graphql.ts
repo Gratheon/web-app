@@ -18,6 +18,7 @@ export const GET_HIVE_PLACEMENTS = gql`
 			radius
 			rotation
 			label
+			objectHeight
 		}
 	}
 `

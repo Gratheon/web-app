@@ -77,7 +77,7 @@ export default function deactivateButton({ hiveId }) {
 	let navigate = useNavigate()
 	const [deleting, setDeleting] = useState(false)
 	const [removeHiveDialogVisible, setRemoveHiveDialogVisible] = useState(false)
-	const { increaseWarehouseForTypeBy, increaseWarehouseForFrameByFrameId } =
+	const { increaseWarehouseForBox, increaseWarehouseForFrameByFrameId } =
 		useWarehouseAutoAdjust()
 	const hive = useLiveQuery(() => getHive(+hiveId), [hiveId], null)
 	const { data: warehouseInventoryData } = useQuery(WAREHOUSE_INVENTORY_QUERY)
@@ -216,7 +216,13 @@ export default function deactivateButton({ hiveId }) {
 					const target = preferred || candidates[0]
 
 					if (!target?.key) {
-						await increaseWarehouseForTypeBy(moduleType, safeAmount)
+						for (const box of hiveBoxes) {
+							if (
+								resolveWarehouseModuleTypeForBox(box?.type, hiveType) ===
+								moduleType
+							)
+								await increaseWarehouseForBox(box.id)
+						}
 						continue
 					}
 

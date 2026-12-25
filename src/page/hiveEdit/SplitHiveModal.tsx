@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { useMutation, useQuery, gql } from '@/api'
+import { apiClient, useMutation, useQuery, gql } from '@/api'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Button from '@/shared/button'
 import Modal from '@/shared/modal'
@@ -15,6 +15,7 @@ import { getUser } from '@/models/user'
 import { SUPPORTED_LANGUAGES } from '@/config/languages'
 import { getBoxes } from '@/models/boxes'
 import { addHiveLog, hiveLogActions } from '@/models/hiveLog'
+import HIVE_QUERY from './_api/hiveQuery.graphql'
 import styles from './SplitHiveModal.module.less'
 
 interface Frame {
@@ -218,6 +219,16 @@ export default function SplitHiveModal({
 					relatedHives: [{ id: +hiveId }],
 					dedupeKey: `split:child:${newHiveId}:source:${hiveId}`,
 				})
+
+				// The hive page shows the cached parent hive, its bee count is now lower
+				await apiClient
+					.query(
+						HIVE_QUERY,
+						{ id: +hiveId, apiaryId: +apiaryId },
+						{ requestPolicy: 'network-only' }
+					)
+					.toPromise()
+					.catch(console.error)
 
 				let message = `New hive created with ${selectedFrameIds.size} frames`
 				if (queenAction === 'new_queen') {

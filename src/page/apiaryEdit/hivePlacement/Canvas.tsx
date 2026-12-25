@@ -52,12 +52,16 @@ interface CanvasProps {
 	animateWind?: boolean
 	labels: CanvasLabels
 	onClick: (x: number, y: number) => void
-	onMouseDown: (x: number, y: number, e?: any) => void
+	/** Returns true when the click that follows must be ignored */
+	onMouseDown: (x: number, y: number, e?: any) => boolean | void
 	onMouseMove: (x: number, y: number) => void
 	onMouseUp: () => void
 	onSunAngleChange: (angle: number) => void
 	onAutoRotateToggle: () => void
 }
+
+// Smaller moves are treated as a click with a shaking hand
+const DRAG_THRESHOLD_PX = 3
 
 export default function Canvas({
 	canvasWidth,
@@ -110,6 +114,9 @@ export default function Canvas({
 	const canvasRef = useRef<HTMLCanvasElement>(null)
 	const handleSize = isMobile ? 12 : 8
 	const [isDraggingSun, setIsDraggingSun] = useState(false)
+	// Browsers send a click after every drag that ends on the canvas
+	const pressPointRef = useRef<{ x: number; y: number } | null>(null)
+	const ignoreClickRef = useRef(false)
 	const [isReadOnlyHoverInteractive, setIsReadOnlyHoverInteractive] =
 		useState(false)
 	const animationRef = useRef<number | null>(null)
@@ -564,6 +571,11 @@ export default function Canvas({
 		const xRaw = e.clientX - rect.left
 		const yRaw = e.clientY - rect.top
 
+		if (ignoreClickRef.current) {
+			ignoreClickRef.current = false
+			return
+		}
+
 		if (readOnly && allowReadOnlyClick) {
 			let x = xRaw - panOffset.x
 			let y = yRaw - panOffset.y
@@ -609,6 +621,8 @@ export default function Canvas({
 		const rect = canvas.getBoundingClientRect()
 		const xRaw = e.clientX - rect.left
 		const yRaw = e.clientY - rect.top
+		pressPointRef.current = { x: xRaw, y: yRaw }
+		ignoreClickRef.current = false
 
 		if (!addingObstacle) {
 			const compassX = canvasWidth - 60
@@ -629,7 +643,7 @@ export default function Canvas({
 		const x = xRaw - panOffset.x
 		const y = yRaw - panOffset.y
 
-		onMouseDown(x, y, e)
+		ignoreClickRef.current = Boolean(onMouseDown(x, y, e))
 	}
 
 	const handleCanvasMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -661,7 +675,20 @@ export default function Canvas({
 		const xRaw = e.clientX - rect.left
 		const yRaw = e.clientY - rect.top
 
+		const press = pressPointRef.current
+		if (
+			press &&
+			Math.hypot(xRaw - press.x, yRaw - press.y) > DRAG_THRESHOLD_PX
+		) {
+			ignoreClickRef.current = true
+			// Otherwise the sun would move on from the chosen position
+			if (isDraggingSun && autoRotate) onAutoRotateToggle()
+			pressPointRef.current = null
+		}
+
 		if (isDraggingSun) {
+			// Wait for a real drag: a click must only start or stop the sun
+			if (pressPointRef.current) return
 			const compassX = canvasWidth - 60
 			const compassY = 60
 			const dx = xRaw - compassX
@@ -726,6 +753,7 @@ export default function Canvas({
 	}
 
 	const handleMouseUp = () => {
+		pressPointRef.current = null
 		setIsDraggingSun(false)
 		if (!readOnly) {
 			onMouseUp()
@@ -733,6 +761,7 @@ export default function Canvas({
 	}
 
 	const handleMouseLeave = () => {
+		pressPointRef.current = null
 		setIsDraggingSun(false)
 		setIsReadOnlyHoverInteractive(false)
 		if (!readOnly) {

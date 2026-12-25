@@ -114,7 +114,7 @@ export default function HiveCreateForm() {
 	const { data: warehouseInventoryData } = useQuery(WAREHOUSE_INVENTORY_QUERY)
 	const [boxSystemId, setBoxSystemId] = useState<string | undefined>(undefined)
 	const [isBoxSystemOpen, setIsBoxSystemOpen] = useState(false)
-	const { decreaseWarehouseForType, decreaseWarehouseForFrameBy } =
+	const { decreaseWarehouseForBox, decreaseWarehouseForFrameBy } =
 		useWarehouseAutoAdjust()
 	const [setWarehouseInventoryCount] = useMutation(
 		SET_WAREHOUSE_INVENTORY_COUNT_MUTATION
@@ -406,6 +406,7 @@ export default function HiveCreateForm() {
 			)
 
 			async function decreaseWarehouseModuleBy(
+				boxId: string,
 				moduleType: string,
 				amount = 1,
 				preferredModuleSystemId?: string
@@ -419,7 +420,7 @@ export default function HiveCreateForm() {
 					preferredModuleSystemId
 				)
 				if (!candidateKeys.length) {
-					await decreaseWarehouseForType(moduleType)
+					await decreaseWarehouseForBox(boxId)
 					return
 				}
 				for (const key of candidateKeys) {
@@ -455,6 +456,7 @@ export default function HiveCreateForm() {
 							? resolveEffectiveFrameSourceSystemId(createdHiveSystemId, 'DEEP')
 							: createdHiveSystemId
 					await decreaseWarehouseModuleBy(
+						createdBox.id,
 						moduleType,
 						1,
 						preferredModuleSystemId

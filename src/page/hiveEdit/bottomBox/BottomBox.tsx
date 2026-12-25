@@ -279,6 +279,7 @@ export default function BottomBox({ boxId, hiveId }) {
 										isVarroaDetectionComplete: hasDetections,
 									}}
 									hideControls={true}
+									allowDrawing={false}
 								/>
 							</div>
 						))}

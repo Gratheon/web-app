@@ -160,7 +160,8 @@ export default function HivePlacement({
 			observer.disconnect()
 			window.removeEventListener('resize', updateCanvasWidth)
 		}
-	}, [])
+		// The container is not rendered until the data is loaded
+	}, [loading])
 
 	useEffect(() => {
 		if (loading || !hives.length) return
@@ -252,6 +253,7 @@ export default function HivePlacement({
 				radius: addingObstacle === 'CIRCLE' ? 40 : undefined,
 				rotation: 0,
 				label: addingObstacle === 'CIRCLE' ? labelTree : labelBuilding,
+				objectHeight,
 			}
 			addObstacleMutation({ apiaryId, obstacle: obstacleForMutation }).then(
 				(result) => {
@@ -260,7 +262,6 @@ export default function HivePlacement({
 							...obstacles,
 							{
 								...obstacleForMutation,
-								objectHeight,
 								id: result.data.addApiaryObstacle.id,
 							},
 						])
@@ -309,7 +310,13 @@ export default function HivePlacement({
 		setSelectedObstacle(null)
 	}
 
-	const handleCanvasMouseDown = (x: number, y: number, e?: any) => {
+	// Returns true when a handle is grabbed. Handles are outside of their shapes,
+	// so the click that follows would clear the selection.
+	const handleCanvasMouseDown = (
+		x: number,
+		y: number,
+		e?: any
+	): boolean | void => {
 		if (isInteractionLocked) return
 		if (readOnly) return
 
@@ -332,7 +339,7 @@ export default function HivePlacement({
 					)
 					if (heightHandleDist <= handleRadius) {
 						setIsDraggingHeight(true)
-						return
+						return true
 					}
 
 					const resizeHandleDist = Math.sqrt(
@@ -340,7 +347,7 @@ export default function HivePlacement({
 					)
 					if (resizeHandleDist <= handleRadius) {
 						setIsResizingObstacle(true)
-						return
+						return true
 					}
 					const centerDist = Math.sqrt((x - obs.x) ** 2 + (y - obs.y) ** 2)
 					if (centerDist <= obs.radius) {
@@ -355,7 +362,7 @@ export default function HivePlacement({
 					)
 					if (heightHandleDist <= handleRadius) {
 						setIsDraggingHeight(true)
-						return
+						return true
 					}
 
 					const rotHandleDistance =
@@ -365,7 +372,7 @@ export default function HivePlacement({
 					)
 					if (rotHandleDist <= handleRadius) {
 						setIsDraggingObstacleRotation(true)
-						return
+						return true
 					}
 
 					const rotRad = (obs.rotation || 0) * (Math.PI / 180)
@@ -382,7 +389,7 @@ export default function HivePlacement({
 					)
 					if (resizeHandleDist <= handleRadius) {
 						setIsResizingObstacle(true)
-						return
+						return true
 					}
 
 					const dx = x - obs.x
@@ -415,7 +422,7 @@ export default function HivePlacement({
 
 				if (rotHandleDist <= 8) {
 					setIsDraggingRotation(true)
-					return
+					return true
 				}
 
 				const dist = Math.sqrt((x - placement.x) ** 2 + (y - placement.y) ** 2)
@@ -581,6 +588,7 @@ export default function HivePlacement({
 						radius: obs.radius,
 						rotation: obs.rotation,
 						label: obs.label,
+						objectHeight: obs.objectHeight,
 					},
 				})
 			}

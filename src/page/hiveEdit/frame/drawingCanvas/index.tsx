@@ -56,17 +56,20 @@ function resolveCanvasImageUrl(
 	)
 }
 
+// WHY: a new default array on every render would restart effects that set state, in an endless loop
+const EMPTY_LIST: any[] = []
+
 export default function DrawingCanvas({
 	imageUrl,
-	resizes = [],
-	strokeHistory = [],
-	detectedQueenCups = [],
-	detectedBees = [],
-	detectedDrones = [],
-	detectedCells = [],
-	detectedVarroa = [],
-	queenAnnotations = [],
-	families = [],
+	resizes = EMPTY_LIST,
+	strokeHistory = EMPTY_LIST,
+	detectedQueenCups = EMPTY_LIST,
+	detectedBees = EMPTY_LIST,
+	detectedDrones = EMPTY_LIST,
+	detectedCells = EMPTY_LIST,
+	detectedVarroa = EMPTY_LIST,
+	queenAnnotations = EMPTY_LIST,
+	families = EMPTY_LIST,
 	currentFrameId,
 	onStrokeHistoryUpdate,
 	onDetectedCellsUpdate,

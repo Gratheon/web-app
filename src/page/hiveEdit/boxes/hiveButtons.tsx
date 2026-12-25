@@ -37,29 +37,6 @@ import { useWarehouseAutoAdjust } from '@/hooks/useWarehouseAutoAdjust'
 import Modal from '@/shared/modal'
 import { addHiveLog, hiveLogActions } from '@/models/hiveLog'
 
-const WAREHOUSE_BY_BOX_TYPE = {
-	[boxTypes.DEEP]: 'DEEP',
-	[boxTypes.SUPER]: 'SUPER',
-	[boxTypes.LARGE_HORIZONTAL_SECTION]: 'LARGE_HORIZONTAL_SECTION',
-	[boxTypes.ROOF]: 'ROOF',
-	[boxTypes.BOTTOM]: 'BOTTOM',
-	[boxTypes.QUEEN_EXCLUDER]: 'QUEEN_EXCLUDER',
-	[boxTypes.HORIZONTAL_FEEDER]: 'HORIZONTAL_FEEDER',
-}
-
-function resolveWarehouseModuleTypeForBox(
-	boxType: string,
-	hiveType?: string | null
-) {
-	if (
-		boxType === boxTypes.DEEP &&
-		String(hiveType || '').toUpperCase() === 'NUCLEUS'
-	) {
-		return 'NUCS'
-	}
-	return WAREHOUSE_BY_BOX_TYPE[boxType]
-}
-
 export default function HiveButtons({
 	apiaryId,
 	hiveId,
@@ -77,8 +54,8 @@ export default function HiveButtons({
 	const [errorRemove, setErrorRemove] = useState(false)
 	const [removeBoxDialogVisible, setRemoveBoxDialogVisible] = useState(false)
 	const {
-		decreaseWarehouseForType,
-		increaseWarehouseForType,
+		decreaseWarehouseForBox,
+		increaseWarehouseForBox,
 		increaseWarehouseForFrameByFrameId,
 	} = useWarehouseAutoAdjust()
 	const hive = useLiveQuery(() => getHive(+hiveId), [hiveId])
@@ -181,13 +158,7 @@ export default function HiveButtons({
 		})
 
 		if (mode === 'warehouse') {
-			const moduleType = resolveWarehouseModuleTypeForBox(
-				removedBoxType,
-				hive?.hiveType
-			)
-			await increaseWarehouseForType(
-				moduleType === 'NUCS' ? 'NUCS' : moduleType
-			)
+			await increaseWarehouseForBox(id)
 			for (const frame of boxFrames) {
 				if (!frame?.id) continue
 				await increaseWarehouseForFrameByFrameId(frame.id)
@@ -306,8 +277,7 @@ export default function HiveButtons({
 				title: tSectionAdded,
 				details: `Added ${type} at position ${finalPosition}.`,
 			})
-			const moduleType = resolveWarehouseModuleTypeForBox(type, hive?.hiveType)
-			await decreaseWarehouseForType(moduleType)
+			await decreaseWarehouseForBox(id)
 
 			metrics.trackBoxCreated()
 			navigate(`/apiaries/${apiaryId}/hives/${hiveId}/box/${id}`, {

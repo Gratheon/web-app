@@ -49,6 +49,7 @@ const HIVES_BY_APIARY_QUERY = gql`
 				boxCount
 				family {
 					id
+					name
 					race
 					added
 					color

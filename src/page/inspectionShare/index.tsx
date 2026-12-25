@@ -22,9 +22,14 @@ const ValidateInspectionShareQuery = gql`
 		hive(id: $hiveId) {
 			id
 			hiveNumber
+			hiveType
 			beeCount
 			boxes {
 				id # Keep ID
+				type
+				position
+				color
+				holeCount
 				roofStyle
 				frames {
 					# Replace framesCount with frames (requesting minimal subfield)
@@ -107,7 +112,7 @@ export default function InspectionShare() {
 						style={{ marginBottom: '15px' }}
 					>
 						<div className={styles.icon_wrap}>
-							<HiveIcon boxes={boxesData} />
+							<HiveIcon boxes={boxesData} hiveType={hiveData.hiveType} />
 							<BeeCounter count={hiveData.beeCount} />
 						</div>
 						<div className={styles.name_race_wrap}>

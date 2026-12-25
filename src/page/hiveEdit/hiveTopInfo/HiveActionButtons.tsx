@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { getFieldInspection } from '@/models/fieldInspection'
 import T from '@/shared/translate'
 import InspectionIcon from '@/icons/inspection'
+import ShareIcon from '@/icons/share'
 import Button from '@/shared/button'
 import SkullIcon from '@/icons/SkullIcon'
 import { PopupButton, PopupButtonGroup } from '@/shared/popupButton'
@@ -61,6 +62,7 @@ type HiveActionButtonsProps = {
 	onSplitClick: () => void
 	onJoinClick: () => void
 	onCollapseClick: () => void
+	onTransferClick: () => void
 }
 
 export default function HiveActionButtons({
@@ -75,6 +77,7 @@ export default function HiveActionButtons({
 	onSplitClick,
 	onJoinClick,
 	onCollapseClick,
+	onTransferClick,
 }: HiveActionButtonsProps) {
 	const fieldInspection = useLiveQuery(
 		() => getFieldInspection(+hiveId),
@@ -150,6 +153,13 @@ export default function HiveActionButtons({
 											</T>
 										</>
 									)}
+								</Button>
+
+								<Button title="Transfer hive" onClick={onTransferClick}>
+									<ShareIcon />{' '}
+									<T ctx="this is a button that gives the beehive to another person">
+										Transfer hive
+									</T>
 								</Button>
 
 								{hive && !isCollapsed(hive) && (

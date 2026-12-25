@@ -205,7 +205,7 @@ export default function PricingPlans({
 											<T>Feeding history</T>
 										</li>
 										<li>
-											<T>Hive ownership transfer (in development)</T>
+											<T>Hive ownership transfer</T>
 										</li>
 									</ul>
 								</div>

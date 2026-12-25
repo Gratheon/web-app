@@ -448,6 +448,10 @@ type Mutation {
   addApiary(apiary: ApiaryInput!): Apiary
   updateApiary(id: ID!, apiary: ApiaryInput!): Apiary
   deactivateApiary(id: ID!): Boolean
+  createHiveTransfer(hiveId: ID!, recipientEmail: String!): HiveTransfer!
+  cancelHiveTransfer(id: ID!): Boolean!
+  acceptHiveTransfer(token: String!, apiaryId: ID!): Hive
+  declineHiveTransfer(token: String!): Boolean!
   addHive(hive: HiveInput!): Hive
   updateHive(hive: HiveUpdateInput!): Hive
   deactivateHive(id: ID!): Boolean
@@ -510,6 +514,8 @@ type Query {
     inspectionId: ID!
   ): [FrameSideInspection]
   boxSystems: [BoxSystem]
+  hiveTransfers: [HiveTransfer!]!
+  hiveTransferPreview(token: String!): HiveTransferPreview
   hive(id: ID!): Hive
   apiary(id: ID!): Apiary
   hiveFrame(id: ID!): Frame
@@ -525,6 +531,34 @@ type Query {
   shareTokens: [ShareToken]
   detectionSettings: DetectionSettings!
   translate(en: String, key: String, tc: String): Locale
+}
+
+enum HiveTransferStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+type HiveTransfer {
+  id: ID!
+  hiveId: ID!
+  hiveNumber: Int
+  recipientEmail: String!
+  status: HiveTransferStatus!
+  expiresAt: DateTime!
+  createdAt: DateTime!
+  acceptedAt: DateTime
+}
+
+type HiveTransferPreview {
+  hiveNumber: Int
+  queenName: String
+  boxCount: Int!
+  inspectionCount: Int!
+  expiresAt: DateTime!
+  isOwn: Boolean!
 }
 
 type AIAdvisorUsage {

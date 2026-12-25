@@ -14,6 +14,7 @@ import InfoIcon from '@/shared/infoIcon'
 import style from './style.module.less'
 import PagePaddedCentered from '@/shared/pagePaddedCentered'
 import DangerZone from './danger_zone'
+import HiveTransfers from './hiveTransfers'
 import Card from '@/shared/pagePaddedCentered/card'
 import { formatDateTimeByLocale, getBrowserLocale } from '@/shared/dateLocale'
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from '@/config/languages'
@@ -505,6 +506,8 @@ export default function AccountEdit() {
 					</div>
 				</div>
 			</Card>
+
+			<HiveTransfers />
 
 			<Card className={style.trustCard}>
 				<div className={style.trustBlock}>

@@ -20,6 +20,7 @@ import HiveTopEditForm from '@/page/hiveEdit/hiveTopInfo/hiveTopEditForm'
 import CollapseHiveModal from '@/page/hiveEdit/CollapseHiveModal'
 import SplitHiveModal from '@/page/hiveEdit/SplitHiveModal'
 import JoinColonyModal from '@/page/hiveEdit/JoinColonyModal'
+import TransferHiveModal from '@/page/hiveEdit/TransferHiveModal'
 import { isBillingTierLessThan } from '@/shared/billingTier'
 import { apiaryTypes, normalizeApiaryType } from '@/models/apiary'
 
@@ -63,6 +64,7 @@ export default function HiveEditDetails({
 	const [showCollapseModal, setShowCollapseModal] = useState(false)
 	const [splitModalOpen, setSplitModalOpen] = useState(false)
 	const [joinModalOpen, setJoinModalOpen] = useState(false)
+	const [transferModalOpen, setTransferModalOpen] = useState(false)
 	// Model functions now handle invalid IDs
 	let hive = useLiveQuery(() => getHive(+hiveId), [hiveId])
 	const { data: boxSystemsData } = useQuery(BOX_SYSTEMS_FOR_HIVE_LABEL_QUERY)
@@ -249,6 +251,7 @@ export default function HiveEditDetails({
 	const openSplitModal = () => setSplitModalOpen(true)
 	const openJoinModal = () => setJoinModalOpen(true)
 	const openCollapseModal = () => setShowCollapseModal(true)
+	const openTransferModal = () => setTransferModalOpen(true)
 
 	let buttons = (
 		<HiveActionButtons
@@ -262,6 +265,7 @@ export default function HiveEditDetails({
 			onSplitClick={openSplitModal}
 			onJoinClick={openJoinModal}
 			onCollapseClick={openCollapseModal}
+			onTransferClick={openTransferModal}
 		/>
 	)
 
@@ -278,6 +282,7 @@ export default function HiveEditDetails({
 			onSplitClick={openSplitModal}
 			onJoinClick={openJoinModal}
 			onCollapseClick={openCollapseModal}
+			onTransferClick={openTransferModal}
 		/>
 	)
 
@@ -383,6 +388,13 @@ export default function HiveEditDetails({
 					hiveId={hiveId}
 					apiaryId={apiaryId}
 				/>
+
+				{transferModalOpen && (
+					<TransferHiveModal
+						hiveId={hiveId}
+						onClose={() => setTransferModalOpen(false)}
+					/>
+				)}
 
 				{showQRModal && (
 					<HiveQrStickerModal

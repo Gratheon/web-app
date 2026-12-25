@@ -18,6 +18,7 @@ export const hiveLogActions = {
 	QUEEN: 'QUEEN',
 	COLLAPSE: 'COLLAPSE',
 	LINEAGE: 'LINEAGE',
+	OWNERSHIP_TRANSFERRED: 'OWNERSHIP_TRANSFERRED',
 } as const
 
 export type HiveLogAction = (typeof hiveLogActions)[keyof typeof hiveLogActions]
@@ -425,6 +426,8 @@ export function formatHiveLogAction(action: HiveLogAction): string {
 			return 'Hive state'
 		case hiveLogActions.LINEAGE:
 			return 'Colony lineage'
+		case hiveLogActions.OWNERSHIP_TRANSFERRED:
+			return 'Ownership transferred'
 		default:
 			return 'Event'
 	}

@@ -15,6 +15,7 @@ import T from '@/shared/translate'
 
 import { saveToken } from '@/user'
 import { updateUser } from '@/models/user'
+import { takeRedirectAfterLogin } from '@/shared/redirectAfterLogin'
 
 import style from './styles.module.less'
 import VisualForm from '@/shared/visualForm'
@@ -72,7 +73,6 @@ export default function AccountAuth() {
 	)
 
 	let errorMsg
-	let pathAfterLogin = ''
 
 	let googleAuthURL = 'https://user-cycle.gratheon.com/auth/google'
 
@@ -84,7 +84,6 @@ export default function AccountAuth() {
 		e.preventDefault()
 		setLoading(true)
 
-		pathAfterLogin = localStorage.getItem('redirect-after-login')
 		// await logout()
 
 		await accountAuth({
@@ -111,15 +110,7 @@ export default function AccountAuth() {
 		metrics.trackLogin()
 
 		React.useEffect(() => {
-			//@ts-ignore
-			// window.location = getAppUri() + pathAfterLogin
-			pathAfterLogin = localStorage.getItem('redirect-after-login')
-			if (pathAfterLogin) {
-				navigate(pathAfterLogin, { replace: true })
-				localStorage.removeItem('redirect-after-login')
-			} else {
-				navigate('/apiaries', { replace: true })
-			}
+			navigate(takeRedirectAfterLogin() || '/apiaries', { replace: true })
 		}, [navigate])
 
 		return <Loader />

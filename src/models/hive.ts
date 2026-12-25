@@ -83,6 +83,15 @@ export async function bulkUpsertHives(hives: Hive[]): Promise<void> {
 	}
 }
 
+/** Forgets local copies only, the server is not changed. */
+export async function removeCachedHives(ids: number[]): Promise<void> {
+	try {
+		await db[TABLE_NAME].bulkDelete(ids)
+	} catch (e) {
+		console.error('Failed to remove cached hives:', e)
+	}
+}
+
 export async function getHive(id: number): Promise<Hive | undefined> {
 	// Validate ID before querying
 	if (!id || !Number.isFinite(id) || id <= 0) {

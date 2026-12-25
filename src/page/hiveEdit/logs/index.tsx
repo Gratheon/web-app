@@ -90,6 +90,7 @@ export default function HiveLogs({
 	)
 	const tFrameRearranged = t('Frame rearranged')
 	const tSectionMovedUp = t('Section moved up')
+	const tHiveReceived = t('Hive received from another beekeeper')
 
 	const titleTranslations = useMemo(
 		() =>
@@ -106,6 +107,7 @@ export default function HiveLogs({
 				],
 				['Frame rearranged', tFrameRearranged],
 				['Section moved up', tSectionMovedUp],
+				['Hive received from another beekeeper', tHiveReceived],
 			]),
 		[
 			tSectionRemoved,
@@ -117,6 +119,7 @@ export default function HiveLogs({
 			tColonySplitChildAdded,
 			tFrameRearranged,
 			tSectionMovedUp,
+			tHiveReceived,
 		]
 	)
 

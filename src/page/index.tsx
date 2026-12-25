@@ -3,6 +3,10 @@ import { Routes, Route, useNavigate } from 'react-router'
 
 import { isLoggedIn } from '../user'
 import styles from './index.module.less'
+import {
+	saveRedirectAfterLogin,
+	takeRedirectAfterLogin,
+} from '@/shared/redirectAfterLogin'
 
 import ProfessionalTierGate from '@/shared/professionalTierGate'
 import HobbyistTierGate from '@/shared/hobbyistTierGate'
@@ -40,6 +44,7 @@ const NewInspectionPage = React.lazy(
 const FieldInspectionPage = React.lazy(() => import('./fieldInspection'))
 const InspectionShare = React.lazy(() => import('./inspectionShare'))
 const AlertConfig = React.lazy(() => import('./alertConfig'))
+const HiveTransferPage = React.lazy(() => import('./hiveTransfer'))
 const TimeView = React.lazy(() => import('./time'))
 const ComparePage = React.lazy(() => import('./compare'))
 const CalendarPage = React.lazy(() => import('./calendar'))
@@ -71,16 +76,24 @@ const WarehouseBoxSystemEditPage = React.lazy(
 
 function LoggedInPage({ children, fullScreen = false }) {
 	const navigate = useNavigate()
+	const loggedIn = isLoggedIn()
 
-	if (!isLoggedIn()) {
-		React.useEffect(() => {
+	useEffect(() => {
+		if (!loggedIn) {
 			// store the current location so we can redirect back after login
-			localStorage.setItem('redirect-after-login', window.location.pathname)
-
+			saveRedirectAfterLogin(window.location.pathname)
 			navigate('/account/authenticate', { replace: true })
-		}, [navigate])
-		return null
-	}
+			return
+		}
+
+		// WHY here too: registration and Google login reload the app on a fixed page
+		const path = takeRedirectAfterLogin()
+		if (path && path !== window.location.pathname) {
+			navigate(path, { replace: true })
+		}
+	}, [navigate, loggedIn])
+
+	if (!loggedIn) return null
 
 	return fullScreen ? children : <PageWithMenu>{children}</PageWithMenu>
 }
@@ -117,16 +130,7 @@ function LoggedOutPage({ children }) {
 	if (isLoggedIn()) {
 		useEffect(() => {
 			// redirect to last attempt as anonymous user
-			let path = ''
-			Object.assign(path, localStorage.getItem('redirect-after-login'))
-
-			if (path) {
-				// clear the redirect path
-				navigate(path, { replace: true })
-				localStorage.removeItem('redirect-after-login')
-			} else {
-				navigate('/apiaries', { replace: true })
-			}
+			navigate(takeRedirectAfterLogin() || '/apiaries', { replace: true })
 		}, [navigate])
 		return null
 	}
@@ -516,6 +520,15 @@ export default function Page() {
 				<Route
 					path="/apiaries/:apiaryId/hives/:hiveId/inspections/:inspectionId/share/:shareToken"
 					element={<InspectionShare />}
+				/>
+
+				<Route
+					path="/hive-transfer/:token"
+					element={
+						<LoggedInPage>
+							<HiveTransferPage />
+						</LoggedInPage>
+					}
 				/>
 
 				<Route

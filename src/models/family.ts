@@ -168,3 +168,14 @@ export async function deleteFamily(familyId: number) {
 		throw e
 	}
 }
+
+/** Forgets local copies only, the server is not changed. */
+export async function removeCachedFamiliesOfHives(
+	hiveIds: number[]
+): Promise<void> {
+	try {
+		await db[TABLE_NAME].where('hiveId').anyOf(hiveIds).delete()
+	} catch (e) {
+		console.error('Failed to remove cached families:', e)
+	}
+}

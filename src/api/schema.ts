@@ -448,7 +448,7 @@ type Mutation {
   addApiary(apiary: ApiaryInput!): Apiary
   updateApiary(id: ID!, apiary: ApiaryInput!): Apiary
   deactivateApiary(id: ID!): Boolean
-  createHiveTransfer(hiveId: ID!, recipientEmail: String!): HiveTransfer!
+  createHiveTransfer(hiveId: ID!, recipientEmail: String!, scope: HiveTransferScope): HiveTransfer!
   cancelHiveTransfer(id: ID!): Boolean!
   acceptHiveTransfer(token: String!, apiaryId: ID!): Hive
   declineHiveTransfer(token: String!): Boolean!
@@ -533,6 +533,11 @@ type Query {
   translate(en: String, key: String, tc: String): Locale
 }
 
+enum HiveTransferScope {
+  HIVE
+  COLONY
+}
+
 enum HiveTransferStatus {
   PENDING
   ACCEPTED
@@ -543,6 +548,7 @@ enum HiveTransferStatus {
 
 type HiveTransfer {
   id: ID!
+  scope: HiveTransferScope!
   hiveId: ID!
   hiveNumber: Int
   recipientEmail: String!
@@ -553,6 +559,7 @@ type HiveTransfer {
 }
 
 type HiveTransferPreview {
+  scope: HiveTransferScope!
   hiveNumber: Int
   queenName: String
   boxCount: Int!

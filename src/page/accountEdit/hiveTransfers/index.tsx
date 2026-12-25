@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 
 import { useMutation, useQuery } from '@/api'
+import { removeCachedFamiliesOfHives } from '@/models/family'
 import { removeCachedHives } from '@/models/hive'
 import {
 	CANCEL_HIVE_TRANSFER_MUTATION,
@@ -49,11 +50,14 @@ export default function HiveTransfers() {
 	const transfers: HiveTransfer[] = data?.hiveTransfers || []
 
 	useEffect(() => {
-		// The hive page prefers the local copy and would keep showing a hive that has a new owner
-		const hiveIds = transfers
-			.filter((transfer) => transfer.status === 'ACCEPTED')
-			.map((transfer) => +transfer.hiveId)
-		if (hiveIds.length > 0) {
+		// The hive page prefers the local copy and would keep showing a hive or a queen that has a new owner.
+		// An emptied hive is loaded again when it is opened, together with its present queens.
+		const accepted = transfers.filter(
+			(transfer) => transfer.status === 'ACCEPTED'
+		)
+		if (accepted.length > 0) {
+			const hiveIds = accepted.map((transfer) => +transfer.hiveId)
+			removeCachedFamiliesOfHives(hiveIds)
 			removeCachedHives(hiveIds)
 		}
 	}, [data])
@@ -71,7 +75,11 @@ export default function HiveTransfers() {
 					<li key={transfer.id}>
 						<div>
 							<strong>
-								<T>Hive</T>{' '}
+								{transfer.scope === 'COLONY' ? (
+									<T>Colony from hive</T>
+								) : (
+									<T>Hive</T>
+								)}{' '}
 								{transfer.hiveNumber ? `#${transfer.hiveNumber}` : ''}
 							</strong>{' '}
 							→ {transfer.recipientEmail}

@@ -1,8 +1,12 @@
 import { gql } from '@/api'
 import T from '@/shared/translate'
 
+/** COLONY: only the bees, the emptied hive stays with the sender */
+export type HiveTransferScope = 'HIVE' | 'COLONY'
+
 export type HiveTransfer = {
 	id: string
+	scope: HiveTransferScope
 	hiveId: string
 	hiveNumber?: number | null
 	recipientEmail: string
@@ -16,6 +20,7 @@ export const HIVE_TRANSFERS_QUERY = gql`
 	query hiveTransfers {
 		hiveTransfers {
 			id
+			scope
 			hiveId
 			hiveNumber
 			recipientEmail
@@ -50,6 +55,14 @@ export function HiveTransferError({ error }: { error: any }) {
 	}
 	if (message.includes('already has a pending transfer')) {
 		return <T>This hive is already waiting for a new owner.</T>
+	}
+	if (message.includes('hive has no queen')) {
+		return (
+			<T>
+				This hive has no queen, so there is no colony to transfer. Add a queen
+				or transfer the whole hive.
+			</T>
+		)
 	}
 	if (message.includes('too many transfers')) {
 		return <T>Too many invitations today. Try again tomorrow.</T>

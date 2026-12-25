@@ -23,6 +23,7 @@ const NEW_APIARY = 'new'
 const HIVE_TRANSFER_PREVIEW_QUERY = gql`
 	query hiveTransferPreview($token: String!) {
 		hiveTransferPreview(token: $token) {
+			scope
 			hiveNumber
 			queenName
 			boxCount
@@ -79,6 +80,7 @@ export default function HiveTransferPage() {
 	if (loading && !data) return <Loader />
 
 	const preview = data?.hiveTransferPreview
+	const isColony = preview?.scope === 'COLONY'
 	const apiaries = data?.apiaries || []
 	const apiaryId = selectedApiaryId ?? apiaries[0]?.id ?? NEW_APIARY
 
@@ -169,10 +171,18 @@ export default function HiveTransferPage() {
 		content = (
 			<Card>
 				<p>
-					<T>
-						You are offered a beehive with its history. After acceptance you
-						become its owner.
-					</T>
+					{isColony ? (
+						<T>
+							You are offered a bee colony with its history, but without the
+							hive. After acceptance we will create a new hive for it in your
+							apiary.
+						</T>
+					) : (
+						<T>
+							You are offered a beehive with its history. After acceptance you
+							become its owner.
+						</T>
+					)}
 				</p>
 				<dl className={styles.facts}>
 					{preview.hiveNumber && (
@@ -191,10 +201,14 @@ export default function HiveTransferPage() {
 							<dd>{preview.queenName}</dd>
 						</>
 					)}
-					<dt>
-						<T>Hive sections</T>
-					</dt>
-					<dd>{preview.boxCount}</dd>
+					{!isColony && (
+						<>
+							<dt>
+								<T>Hive sections</T>
+							</dt>
+							<dd>{preview.boxCount}</dd>
+						</>
+					)}
 					<dt>
 						<T>Inspections</T>
 					</dt>
@@ -245,7 +259,7 @@ export default function HiveTransferPage() {
 					)}
 					<div className={styles.actions}>
 						<Button type="submit" color="green" loading={saving}>
-							<T>Accept hive</T>
+							{isColony ? <T>Accept colony</T> : <T>Accept hive</T>}
 						</Button>
 						<Button onClick={onDecline} disabled={saving}>
 							<T>Decline</T>

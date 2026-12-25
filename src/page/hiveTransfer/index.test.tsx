@@ -29,6 +29,7 @@ vi.mock('@/shared/translate', () => ({
 import HiveTransferPage from './index'
 
 const preview = {
+	scope: 'HIVE',
 	hiveNumber: 5,
 	queenName: 'Maya',
 	boxCount: 2,
@@ -79,6 +80,16 @@ describe('HiveTransferPage', () => {
 		expect(api.navigate).toHaveBeenCalledWith('/apiaries/10/hives/77', {
 			replace: true,
 		})
+	})
+
+	it('tells that a colony comes without the hive', async () => {
+		await open({
+			data: { hiveTransferPreview: { ...preview, scope: 'COLONY' }, apiaries },
+		})
+
+		expect(root.textContent).toContain('without the hive')
+		expect(root.textContent).toContain('Accept colony')
+		expect(root.textContent).not.toContain('Hive sections')
 	})
 
 	it('creates the first apiary of a newcomer', async () => {

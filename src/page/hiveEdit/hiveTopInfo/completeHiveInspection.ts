@@ -7,7 +7,10 @@ import {
 	deleteCellsByFrameSideIDs,
 	getHiveInspectionStats,
 } from '@/models/frameSideCells'
-import { deleteFilesByFrameSideIDs } from '@/models/frameSideFile'
+import {
+	deleteFilesByFrameSideIDs,
+	hasPendingCellsDetection,
+} from '@/models/frameSideFile'
 import { getHive, updateHive } from '@/models/hive'
 import { addHiveLog, hiveLogActions } from '@/models/hiveLog'
 import { InspectionSnapshot } from '@/models/inspections'
@@ -57,6 +60,7 @@ export async function completeHiveInspection(
 		boxes,
 		frames,
 		cellStats,
+		isAnalysisPending: await hasPendingCellsDetection(frameSideIDs),
 	}
 
 	const inspection: { hiveId: number; data: string; added?: string } = {

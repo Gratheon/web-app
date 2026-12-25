@@ -11,6 +11,7 @@ import BeeCounter from '@/shared/beeCounter'
 import T from '@/shared/translate' // Import T for translations
 
 import styles from './styles.module.less'
+import { useLateCellStats } from './lateCellStats'
 
 type InspectionBarProps = {
 	selected: boolean
@@ -39,7 +40,8 @@ export default function InspectionBar({
 }: InspectionBarProps) {
 	const navigate = useNavigate()
 	const tmpdata: InspectionSnapshot = JSON.parse(data)
-	const stats = tmpdata.cellStats || {}
+	const lateStats = useLateCellStats(id, !!tmpdata.isAnalysisPending)
+	const stats = lateStats || tmpdata.cellStats || {}
 
 	stats.broodPercent = Math.round(stats?.broodPercent ?? 0)
 	stats.honeyPercent = Math.round(stats?.honeyPercent ?? 0)

@@ -19,6 +19,8 @@ export type InspectionSnapshot = {
 	boxes: Box[]
 
 	cellStats: HiveInspectionCellStats
+	// Photos were still being analysed, so cellStats are incomplete
+	isAnalysisPending?: boolean
 }
 
 const TABLE_NAME = 'inspection'

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { useConfirm } from '@/hooks/useConfirm'
 import { completeHiveInspection } from '@/page/hiveEdit/hiveTopInfo/completeHiveInspection'
 import { toDateInputValue } from '@/page/hiveEdit/hiveTopInfo/inspectionDates'
 import Button from '@/shared/button'
@@ -16,89 +15,56 @@ import {
 import { fetchHiveState } from './queries'
 import styles from './styles.module.less'
 
-const POLL_INTERVAL_MS = 5000
-
-type Progress = { photos: number; analysed: number }
-
-function getProgress(hive: any): Progress {
-	const files = hive.files || []
-	return {
-		photos: files.length,
-		analysed: files.filter((file: any) => file.isCellsDetectionComplete).length,
-	}
-}
-
 export default function OpenInspectionCard({
 	onCompleted,
 }: {
 	onCompleted: () => void
 }) {
 	const navigate = useNavigate()
-	const { confirm, ConfirmDialog } = useConfirm()
 	const [inspection, setInspection] = useState(getOpenInspection)
 	const [date, setDate] = useState(inspection?.date || '')
-	const [progress, setProgress] = useState<Record<number, Progress>>({})
 	const [completing, setCompleting] = useState(false)
 	const [completed, setCompleted] = useState(false)
 	const [error, setError] = useState<any>(null)
 
 	const hives = inspection?.hives || []
 	const hiveIds = hives.map((hive) => hive.hiveId).join(',')
-	const isAnalysed = hives.every(({ hiveId }) => {
-		const item = progress[hiveId]
-		return item && item.analysed >= item.photos
-	})
 
 	useEffect(() => {
-		if (!hiveIds || completing || isAnalysed) return
+		if (!hiveIds || completing) return
 		let cancelled = false
-		let timer: ReturnType<typeof setTimeout>
 
-		async function poll() {
+		// Forget hives completed from the hive page, or whose photos were removed there
+		async function forgetHivesWithoutPhotos() {
 			for (const hiveId of hiveIds.split(',').map(Number)) {
 				try {
-					const next = getProgress(await fetchHiveState(hiveId))
+					const { files } = await fetchHiveState(hiveId)
 					if (cancelled) return
-					if (next.photos === 0) {
-						// Completed from the hive page, or all photos were removed there
+					if (!files?.length) {
 						removeHiveFromOpenInspection(hiveId)
 						setInspection(getOpenInspection())
-						return
 					}
-					setProgress((prev) => ({ ...prev, [hiveId]: next }))
-				} catch (pollError) {
+				} catch (loadError) {
 					if (cancelled) return
-					console.error('Failed to load inspection progress', pollError)
+					console.error('Failed to load inspected hive', loadError)
 				}
 			}
-			timer = setTimeout(poll, POLL_INTERVAL_MS)
 		}
 
-		poll()
+		forgetHivesWithoutPhotos()
 		return () => {
 			cancelled = true
-			clearTimeout(timer)
 		}
-	}, [hiveIds, completing, isAnalysed])
+	}, [hiveIds, completing])
 
 	async function complete() {
-		if (
-			!isAnalysed &&
-			!(await confirm(
-				'Photo analysis is not finished. Results that arrive after completion will be lost.',
-				{ confirmText: 'Complete anyway', cancelText: 'Wait' }
-			))
-		) {
-			return
-		}
-
 		setCompleting(true)
 		setError(null)
 		try {
 			for (const { hiveId } of hives) {
 				// The snapshot is made from the local cache, so bring it up to date first
 				const state = await fetchHiveState(hiveId)
-				if (getProgress(state).photos > 0) {
+				if (state.files?.length > 0) {
 					await completeHiveInspection(hiveId, date)
 				}
 				removeHiveFromOpenInspection(hiveId)
@@ -127,9 +93,9 @@ export default function OpenInspectionCard({
 			</h2>
 			<p className={styles.hint}>
 				<T>
-					Photos are being analysed. Check the hives, then complete the
-					inspection to save their state to history and free the frames for new
-					photos.
+					Complete the inspection to save the state of the hives to history and
+					free the frames for new photos. Photo analysis continues in the
+					background, its results are added to the inspection of each hive.
 				</T>
 			</p>
 			<ErrorMsg error={error} />
@@ -139,13 +105,6 @@ export default function OpenInspectionCard({
 						<Link to={`/apiaries/${apiaryId}/hives/${hiveId}`}>
 							<T>Hive</T> {hiveNumber || hiveId}
 						</Link>
-						{progress[hiveId] && (
-							<span className={styles.hint}>
-								{' '}
-								<T>analysed</T> {progress[hiveId].analysed} /{' '}
-								{progress[hiveId].photos}
-							</span>
-						)}
 					</li>
 				))}
 			</ul>
@@ -176,7 +135,6 @@ export default function OpenInspectionCard({
 					<T>Complete Inspection</T>
 				</Button>
 			</div>
-			{ConfirmDialog}
 		</section>
 	)
 }

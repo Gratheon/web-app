@@ -21,8 +21,6 @@ function inlineSmallEntryCss(maxBytes = 6 * 1024): Plugin {
 		generateBundle(_options, bundle) {
 			const stylesheetPattern =
 				/<link rel="stylesheet" crossorigin href="\/([^"]+\.css)">/g
-			const assetsToDelete = new Set<string>()
-
 			for (const asset of Object.values(bundle)) {
 				if (asset.type !== 'asset' || !asset.fileName.endsWith('.html')) {
 					continue
@@ -42,15 +40,12 @@ function inlineSmallEntryCss(maxBytes = 6 * 1024): Plugin {
 						return tag
 					}
 
-					assetsToDelete.add(cssFileName)
-
-					return `<style>${css.replace(/<\/style/gi, '<\\/style')}</style>`
+					// WHY: lazy chunks can list this file as a dependency. The disabled link
+					// makes Vite's preloader treat it as loaded without a request, and the
+					// file stays in the bundle so that a direct request is never a 404.
+					return `<style>${css.replace(/<\/style/gi, '<\\/style')}</style><link rel="stylesheet" disabled href="/${cssFileName}">`
 				})
 				asset.source = html
-			}
-
-			for (const fileName of assetsToDelete) {
-				delete bundle[fileName]
 			}
 		},
 	}

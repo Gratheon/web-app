@@ -13,7 +13,7 @@ import { getHive, isCollapsed, isEditable } from '@/models/hive'
 import { getUser } from '@/models/user'
 import { getBoxes } from '@/models/boxes'
 import { getAllFamiliesByHive } from '@/models/family'
-import { getFramesByHive } from '@/models/frames'
+import { getFrames, getFramesByHive } from '@/models/frames'
 import { collectFrameSideIDsFromFrames } from '@/models/frameSide'
 
 import HiveTopEditForm from '@/page/hiveEdit/hiveTopInfo/hiveTopEditForm'
@@ -97,7 +97,6 @@ export default function HiveEditDetails({
 			if (!boxes) return []
 			const allFrames = []
 			for (const b of boxes) {
-				const { getFrames } = await import('@/models/frames')
 				const boxFrames = await getFrames({ boxId: b.id })
 				if (boxFrames) {
 					const framesWithBoxId = boxFrames.map((f) => ({

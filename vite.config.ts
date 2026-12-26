@@ -13,6 +13,8 @@ import postcssDarkTheme from './src/theme/postcssDarkTheme'
 const host = process.env.TAURI_DEV_HOST
 const pwaDevEnabled = process.env.VITE_PWA_DEV === '1'
 
+const inlinedCssFiles = new Set<string>()
+
 function inlineSmallEntryCss(maxBytes = 6 * 1024): Plugin {
 	return {
 		name: 'inline-small-entry-css',
@@ -40,6 +42,8 @@ function inlineSmallEntryCss(maxBytes = 6 * 1024): Plugin {
 						return tag
 					}
 
+					inlinedCssFiles.add(cssFileName)
+
 					// WHY: lazy chunks can list this file as a dependency. The disabled link
 					// makes Vite's preloader treat it as loaded without a request, and the
 					// file stays in the bundle so that a direct request is never a 404.
@@ -55,6 +59,15 @@ type PrecacheManifestEntry = {
 	revision: string | null
 	size: number
 	url: string
+}
+
+// WHY: nobody requests these files, and browsers that once got a 404 for one keep
+// it cached as immutable, which would fail the whole service worker install.
+function excludeInlinedCssFromPrecache(manifestEntries: PrecacheManifestEntry[]) {
+	return {
+		manifest: manifestEntries.filter((entry) => !inlinedCssFiles.has(entry.url)),
+		warnings: [],
+	}
 }
 
 function excludePostHogFromPrecache(manifestEntries: PrecacheManifestEntry[]) {
@@ -158,7 +171,7 @@ export default defineConfig({
 				// Include emitted build images (including src/assets/*.webp) in precache.
 				// This allows placeholders to render offline without requiring a prior runtime fetch.
 				globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg,woff,woff2}'],
-				manifestTransforms: [excludePostHogFromPrecache],
+				manifestTransforms: [excludeInlinedCssFromPrecache, excludePostHogFromPrecache],
 				runtimeCaching: [
 					{
 						// Cache the queen detector model and ONNX Runtime WASM after first use.

@@ -3,21 +3,25 @@ import { useLiveQuery } from 'dexie-react-hooks'
 
 import { gql, useMutation } from '@/api'
 import { useConfirm } from '@/hooks/useConfirm'
+import DeleteIcon from '@/icons/deleteIcon'
 import TrashIcon from '@/icons/trashIcon'
 import { getFrameSideFile, removeFrameSidePhoto } from '@/models/frameSideFile'
 import Button from '@/shared/button'
 import ErrorMessage from '@/shared/messageError'
+import { PopupButton, PopupButtonGroup } from '@/shared/popupButton'
 import T from '@/shared/translate'
 
-type RemovePhotoButtonProps = {
-	frameSideId: number
+type RemoveButtonsProps = {
+	frameSideId?: number
 	iconOnly?: boolean
+	onRemoveFrame: () => void
 }
 
-export default function RemovePhotoButton({
+export default function RemoveButtons({
 	frameSideId,
 	iconOnly = false,
-}: RemovePhotoButtonProps) {
+	onRemoveFrame,
+}: RemoveButtonsProps) {
 	const { confirm, ConfirmDialog } = useConfirm()
 	const [removing, setRemoving] = useState(false)
 	const [error, setError] = useState<any>(null)
@@ -27,13 +31,12 @@ export default function RemovePhotoButton({
 		}
 	`)
 	const frameSideFile = useLiveQuery(
-		() => getFrameSideFile({ frameSideId }),
+		() => (frameSideId ? getFrameSideFile({ frameSideId }) : null),
 		[frameSideId],
 		null
 	)
 
 	const fileId = Number(frameSideFile?.fileId)
-	if (!fileId) return null
 
 	async function onRemove() {
 		const confirmed = await confirm(
@@ -58,25 +61,47 @@ export default function RemovePhotoButton({
 		}
 	}
 
+	const removeFrameButton = (
+		<Button
+			color="red"
+			title="Remove frame"
+			iconOnly={iconOnly}
+			onClick={onRemoveFrame}
+		>
+			<DeleteIcon />
+			{!iconOnly && (
+				<span>
+					<T>Remove frame</T>
+				</span>
+			)}
+		</Button>
+	)
+
 	return (
 		<>
 			<ErrorMessage error={error} />
-			<Button
-				color="red"
-				title="Remove photo"
-				iconOnly={iconOnly}
-				loading={removing}
-				onClick={onRemove}
-			>
-				<TrashIcon size={16} />
-				{!iconOnly && (
-					<span>
-						<T ctx="button that deletes the photo of a beehive frame side">
-							Remove photo
-						</T>
-					</span>
-				)}
-			</Button>
+			{fileId ? (
+				<PopupButtonGroup>
+					{removeFrameButton}
+					<PopupButton align="right" color="red">
+						<Button
+							color="red"
+							title="Remove photo"
+							loading={removing}
+							onClick={onRemove}
+						>
+							<TrashIcon size={16} />
+							<span>
+								<T ctx="button that deletes the photo of a beehive frame side">
+									Remove photo
+								</T>
+							</span>
+						</Button>
+					</PopupButton>
+				</PopupButtonGroup>
+			) : (
+				removeFrameButton
+			)}
 			{ConfirmDialog}
 		</>
 	)

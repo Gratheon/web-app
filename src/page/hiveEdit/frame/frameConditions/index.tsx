@@ -179,6 +179,8 @@ function PhotoConditions({ frameSideId }: { frameSideId: number }) {
 	const findings = detected.filter(({ dismissed }) => !dismissed)
 	const dismissed = detected.filter(({ dismissed }) => dismissed)
 
+	if (detected.length === 0 && !updated) return null
+
 	return (
 		<div className={styles.conditions} role="status">
 			<ErrorMessage error={error} />

@@ -50,12 +50,14 @@ type PopupButtonProps = {
 	className?: string
 	align?: string
 	title?: string
+	color?: string
 }
 export function PopupButton({
 	children,
 	className = '',
 	align = 'left',
 	title = 'More actions',
+	color,
 }: PopupButtonProps) {
 	const [extraButtonsVisible, setExtraButtonsVisible] = useState(false)
 	const modalRef = useRef(null)
@@ -96,6 +98,7 @@ export function PopupButton({
 			<Button
 				className={triggerClassNames}
 				title={title}
+				color={color}
 				aria-label={title}
 				aria-haspopup="menu"
 				aria-expanded={extraButtonsVisible}

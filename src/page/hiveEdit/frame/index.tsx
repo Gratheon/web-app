@@ -10,11 +10,10 @@ import T from '@/shared/translate'
 import Button from '@/shared/button'
 import Loading from '@/shared/loader'
 import ErrorMessage from '@/shared/messageError'
-import DeleteIcon from '@/icons/deleteIcon.tsx'
 import FreeDrawIcon from '@/icons/freeDrawIcon.tsx'
 
 import MetricList from './metricList'
-import RemovePhotoButton from './removePhotoButton'
+import RemoveButtons from './removeButtons'
 import FrameConditions from './frameConditions'
 
 import styles from './styles.module.less'
@@ -220,27 +219,12 @@ export default function Frame({
 								</Button>
 							)}
 
-							{frameSideId && (
-								<RemovePhotoButton
-									key={frameSideId}
-									frameSideId={+frameSideId}
-									iconOnly={isIpadMode}
-								/>
-							)}
-
-							<Button
-								color="red"
-								title="Remove frame"
+							<RemoveButtons
+								key={frameSideId}
+								frameSideId={+frameSideId}
 								iconOnly={isIpadMode}
-								onClick={() => setRemoveFrameDialogVisible(true)}
-							>
-								<DeleteIcon />
-								{!isIpadMode && (
-									<span>
-										<T>Remove frame</T>
-									</span>
-								)}
-							</Button>
+								onRemoveFrame={() => setRemoveFrameDialogVisible(true)}
+							/>
 						</div>
 					</div>
 				</div>

@@ -99,12 +99,23 @@ describe('FrameConditions', () => {
 		)
 	})
 
-	it('says what was checked when nothing is found', () => {
+	it('stays hidden when an earlier check found nothing', () => {
 		state.query = {
 			data: { frameConditions: [{ ...moth, detected: false }] },
 		}
 		show()
-		expect(container.textContent).toContain('AI found no wax moth')
+		expect(container.textContent).toBe('')
+	})
+
+	it('confirms a check the user just ran when nothing is found', async () => {
+		analyze.mockResolvedValue({
+			data: { analyzeFrameConditions: [{ ...moth, detected: false }] },
+		})
+		show()
+		container.querySelector('button').click()
+		await vi.waitFor(() =>
+			expect(container.textContent).toContain('AI found no wax moth')
+		)
 	})
 
 	it('shows an error and allows to retry', async () => {

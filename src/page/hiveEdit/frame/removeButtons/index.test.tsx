@@ -21,7 +21,7 @@ import {
 	updateFrameSideCells,
 } from '@/models/frameSideCells'
 import { getFrameSide, upsertFrameSide } from '@/models/frameSide'
-import RemovePhotoButton from './index'
+import RemoveButtons from './index'
 
 const { mutate } = vi.hoisted(() => ({ mutate: vi.fn() }))
 
@@ -56,18 +56,24 @@ vi.mock('@/shared/messageError', () => ({
 const SIDE = 11
 const FILE = 501
 let container: HTMLDivElement
+const onRemoveFrame = vi.fn()
 
 const button = (text: string) =>
 	[...container.querySelectorAll('button')].find(
 		(node) => node.textContent.trim() === text
 	)
+const menuTrigger = () =>
+	container.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')
 const openDialog = async () => {
+	await vi.waitFor(() => expect(menuTrigger()).toBeTruthy())
+	expect(button('Remove photo')).toBeFalsy()
+	menuTrigger().click()
 	await vi.waitFor(() => expect(button('Remove photo')).toBeTruthy())
 	button('Remove photo').click()
 	await vi.waitFor(() => expect(button('Remove')).toBeTruthy())
 }
 
-describe('RemovePhotoButton', () => {
+describe('RemoveButtons', () => {
 	beforeAll(async () => {
 		await syncGraphqlSchemaToIndexDB(schemaObject)
 	})
@@ -92,8 +98,19 @@ describe('RemovePhotoButton', () => {
 
 	const show = async (fileId: number) => {
 		await updateFrameSideFile({ id: SIDE, frameSideId: SIDE, fileId } as any)
-		render(<RemovePhotoButton frameSideId={SIDE} />, container)
+		render(
+			<RemoveButtons frameSideId={SIDE} onRemoveFrame={onRemoveFrame} />,
+			container
+		)
 	}
+
+	it('offers only frame removal without a photo', async () => {
+		onRemoveFrame.mockReset()
+		render(<RemoveButtons onRemoveFrame={onRemoveFrame} />, container)
+		expect(menuTrigger()).toBeFalsy()
+		button('Remove frame').click()
+		expect(onRemoveFrame).toHaveBeenCalledOnce()
+	})
 
 	it('keeps the photo when the user cancels', async () => {
 		await show(FILE)
@@ -124,7 +141,8 @@ describe('RemovePhotoButton', () => {
 		await openDialog()
 		button('Remove').click()
 
-		await vi.waitFor(() => expect(button('Remove photo')).toBeFalsy())
+		await vi.waitFor(() => expect(menuTrigger()).toBeFalsy())
+		expect(button('Remove frame')).toBeTruthy()
 		expect(mutate).toHaveBeenCalledWith({ frameSideId: SIDE, fileId: FILE })
 		await vi.waitFor(async () =>
 			expect(await getFrameSide(SIDE)).toMatchObject({

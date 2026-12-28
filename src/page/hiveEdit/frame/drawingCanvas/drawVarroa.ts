@@ -27,6 +27,9 @@ export function drawQueenCups(
 ) {
 	const relPx = calculateRelPx(canvas)
 	queenCups.forEach(({ x, y, x2, y2 }) => {
+		// photo-level classification says a cup is present but not where
+		if (![x, y, x2, y2].every(Number.isFinite)) return
+
 		ctx.globalAlpha = 1
 		ctx.beginPath()
 		ctx.strokeStyle = 'red'

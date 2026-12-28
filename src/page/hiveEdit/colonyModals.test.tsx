@@ -20,6 +20,7 @@ vi.mock('@/api', () => ({
 			data: {
 				apiary: {
 					hives: [
+						null,
 						{
 							id: '6',
 							hiveNumber: 6,
@@ -146,6 +147,22 @@ describe('colony dialogs', () => {
 
 		expect(root.textContent).toContain('#6 Beatrice')
 		expect(root.textContent).not.toContain('Unnamed Queen')
+	})
+
+	it('ignores hives that failed to load while the dialog is closed', async () => {
+		await act(async () =>
+			render(
+				<JoinColonyModal
+					isOpen={false}
+					onClose={vi.fn()}
+					hiveId="5"
+					apiaryId="3"
+				/>,
+				root
+			)
+		)
+
+		expect(root.textContent).toBe('')
 	})
 
 	it('numbers frames from one when splitting', async () => {

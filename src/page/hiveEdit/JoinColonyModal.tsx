@@ -93,7 +93,7 @@ export default function JoinColonyModal({
 
 	const otherHives =
 		apiaryData?.apiary?.hives?.filter(
-			(h: any) => h.id !== hiveId && h.boxCount > 0
+			(h: any) => h?.id != null && h.id !== hiveId && h.boxCount > 0
 		) || []
 
 	const selectedTargetHive = otherHives.find(

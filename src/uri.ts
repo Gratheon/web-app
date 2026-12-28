@@ -52,6 +52,15 @@ export function videoUploadUri() {
 	return uri
 }
 
+export function satelliteUri() {
+	let uri = 'https://satellite.gratheon.com'
+
+	if (isDev() && !USE_PROD_BACKEND_FOR_DEV) {
+		uri = 'http://' + window.location.host.split(':')[0] + ':9500'
+	}
+	return uri
+}
+
 export function getAppUri() {
 	return 'http://' + window.location.host
 }

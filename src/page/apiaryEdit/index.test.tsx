@@ -44,6 +44,9 @@ vi.mock('@/shared/weather', () => ({
 	default: ({ lat, lng }: any) => `weather charts ${lat},${lng}`,
 }))
 vi.mock('./hivePlacement', () => ({ default: () => null }))
+vi.mock('./satelliteTab', () => ({
+	default: ({ initialLayer }: any) => `satellite layer ${initialLayer}`,
+}))
 vi.mock('@/shared/translate', () => ({
 	default: ({ children }: any) => children,
 	useTranslation: (key: string) => key,
@@ -204,6 +207,13 @@ describe('ApiaryEditForm location', () => {
 		await clickTab('Weather')
 		expect(container.textContent).toContain('weather charts 58.5,25.5')
 		expect(container.textContent).not.toContain('Locate me')
+	})
+
+	it('opens old moisture links as a layer of the satellite tab', async () => {
+		mocks.tab = 'moisture'
+		await show(storedApiary)
+
+		expect(container.textContent).toContain('satellite layer moisture')
 	})
 
 	it('asks for a location in the weather tab when coordinates are missing', async () => {

@@ -25,6 +25,7 @@ import { isBillingTierLessThan } from '@/shared/billingTier'
 
 import HivePlacement from './hivePlacement'
 import PollinationTab from './pollinationTab'
+import SatelliteTab from './satelliteTab'
 import { updateFile } from '@/models/files'
 import { getUser } from '@/models/user'
 import DragAndDrop from '../hiveEdit/frame/uploadFile/dragDrop'
@@ -62,7 +63,7 @@ const TAB_MAPPING = {
 	placement: 2,
 	position: 0,
 	satellite: 1,
-	moisture: 3,
+	moisture: 1,
 	flowering: 4,
 	weather: 5,
 }
@@ -71,7 +72,6 @@ const REVERSE_TAB_MAPPING = {
 	2: 'placement',
 	0: 'position',
 	1: 'satellite',
-	3: 'moisture',
 	4: 'flowering',
 	5: 'weather',
 }
@@ -422,19 +422,6 @@ export default function ApiaryEditForm() {
 		)
 	}
 
-	let satellite_map = (
-		<iframe
-			style="width:100%;height:400px; border:0;"
-			src={`https://apps.sentinel-hub.com/eo-browser/?zoom=15&lat=${lat}&lng=${lng}&themeId=DEFAULT-THEME&visualizationUrl=https%3A%2F%2Fservices.sentinel-hub.com%2Fogc%2Fwms%2Fbd86bcc0-f318-402b-a145-015f85b9427e&datasetId=S2L2A&fromTime=2023-09-14T00%3A00%3A00.000Z&toTime=2023-09-14T23%3A59%3A59.999Z&layerId=2_TONEMAPPED_NATURAL_COLOR&demSource3D=%22MAPZEN%22`}
-		></iframe>
-	)
-	let moisture_map = (
-		<iframe
-			style="width:100%;height:400px; border:0;"
-			src={`https://dataspace.copernicus.eu/browser/?zoom=15&lat=${lat}&lng=${lng}&themeId=DEFAULT-THEME&visualizationUrl=https%3A%2F%2Fsh.dataspace.copernicus.eu%2Fogc%2Fwms%2Fa91f72b5-f393-4320-bc0f-990129bd9e63&datasetId=S2_L2A_CDAS&fromTime=2023-10-01T00%3A00%3A00.000Z&toTime=2023-10-01T23%3A59%3A59.999Z&layerId=5-MOISTURE-INDEX1&demSource3D=%22MAPZEN%22&cloudCoverage=30`}
-		></iframe>
-	)
-
 	return (
 		<div>
 			{data && <MessageSuccess title={<T>Apiary saved</T>} />}
@@ -556,9 +543,6 @@ export default function ApiaryEditForm() {
 				<Tab isSelected={mapTab == 1} onClick={() => changeTab(1)}>
 					<T>Satellite</T>
 				</Tab>
-				<Tab isSelected={mapTab == 3} onClick={() => changeTab(3)}>
-					<T>Moisture</T>
-				</Tab>
 				<Tab isSelected={mapTab == 4} onClick={() => changeTab(4)}>
 					<T>Flowering</T>
 				</Tab>
@@ -592,7 +576,14 @@ export default function ApiaryEditForm() {
 					</>
 				)}
 
-				{mapTab == 1 && satellite_map}
+				{mapTab == 1 && (
+					<SatelliteTab
+						lat={lat}
+						lng={lng}
+						initialLayer={tab === 'moisture' ? 'moisture' : 'color'}
+						hasEstonianPhoto={isEstonia(lat, lng)}
+					/>
+				)}
 				{mapTab == 2 && !isMobileApiary && apiaryGet?.apiary?.hives && (
 					<div
 						className={`${styles.previewContainer} ${isHivePlacementLocked ? styles.previewLocked : ''}`}
@@ -617,7 +608,6 @@ export default function ApiaryEditForm() {
 						)}
 					</div>
 				)}
-				{mapTab == 3 && moisture_map}
 				{mapTab == 4 && <PollinationTab lat={lat} lng={lng} />}
 				{mapTab == 5 && (
 					<div style={{ paddingTop: 20 }}>

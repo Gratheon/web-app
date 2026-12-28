@@ -14,10 +14,13 @@ import { getUserLanguage } from '@/models/translationService'
 import { getUser } from '@/models/user'
 import Loader from '@/shared/loader'
 import ErrorMsg from '@/shared/messageError'
-import T, { useTranslation } from '@/shared/translate'
+import T from '@/shared/translate'
 
+import BloomFlower from './BloomFlower'
 import { getWikipediaUrl, isBlooming, type MonthDay } from './crops'
 import {
+	getBloomingHectares,
+	getPeakHectares,
 	loadFields,
 	summarizeCrops,
 	type FieldMap,
@@ -25,7 +28,8 @@ import {
 } from './fields'
 import { RADIUS_METERS } from './geometry'
 import { findRegions } from './regions'
-import { getInitialWeek, LAST_WEEK, weekToDate, weekToMonthDay } from './season'
+import { getInitialWeek, weekToDate, weekToMonthDay } from './season'
+import SeasonSlider from './SeasonSlider'
 import styles from './style.module.less'
 
 function formatDay(date: Date) {
@@ -78,7 +82,6 @@ export default function PollinationTab({ lat, lng }: PollinationTabProps) {
 	const [week, setWeek] = useState(() => getInitialWeek(new Date()))
 	const user = useLiveQuery(() => getUser(), [], null)
 	const lang = getUserLanguage(user)
-	const weekLabel = useTranslation('Week')
 	const regions = useMemo(() => findRegions(lat, lng), [lat, lng])
 
 	useEffect(() => {
@@ -125,26 +128,26 @@ export default function PollinationTab({ lat, lng }: PollinationTabProps) {
 		)
 	}
 
-	const bloomingHectares = summary
-		.filter(({ blooming }) => blooming)
-		.reduce((total, { hectares }) => total + hectares, 0)
+	const bloomingHectares = getBloomingHectares(summary, day)
+	const peakHectares = getPeakHectares(summary)
 
 	return (
 		<div className={styles.container}>
 			<div className={styles.season}>
 				<strong>{formatDay(weekToDate(week))}</strong>
-				<input
-					type="range"
-					min={0}
-					max={LAST_WEEK}
-					value={week}
-					aria-label={weekLabel}
-					aria-valuetext={formatDay(weekToDate(week))}
-					onInput={(e) => setWeek(+(e.target as HTMLInputElement).value)}
+				<SeasonSlider
+					week={week}
+					valueText={formatDay(weekToDate(week))}
+					onChange={setWeek}
 				/>
-				<span>
-					<T>In bloom</T>: {bloomingHectares.toFixed(0)} ha
-				</span>
+				<div className={styles.bloom}>
+					<BloomFlower
+						openness={peakHectares > 0 ? bloomingHectares / peakHectares : 0}
+					/>
+					<span>
+						<T>In bloom</T>: {bloomingHectares.toFixed(0)} ha
+					</span>
+				</div>
 			</div>
 
 			<MapContainer

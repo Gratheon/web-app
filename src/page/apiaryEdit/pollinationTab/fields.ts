@@ -1,6 +1,7 @@
 import { findCrop, isBlooming, type Crop, type MonthDay } from './crops'
 import { getBounds, isInRadius, type FieldGeometry } from './geometry'
 import type { Region } from './regions'
+import { LAST_WEEK, weekToMonthDay } from './season'
 
 export type FieldProperties = {
 	declaredName: string
@@ -97,4 +98,21 @@ export function summarizeCrops(fields: Fields, day: MonthDay): CropSummary[] {
 	return [...summaries.values()].sort(
 		(a, b) => Number(b.blooming) - Number(a.blooming) || b.hectares - a.hectares
 	)
+}
+
+export function getBloomingHectares(
+	summary: CropSummary[],
+	day: MonthDay
+): number {
+	return summary
+		.filter(({ crop }) => isBlooming(crop, day))
+		.reduce((total, { hectares }) => total + hectares, 0)
+}
+
+export function getPeakHectares(summary: CropSummary[]): number {
+	let peak = 0
+	for (let week = 0; week <= LAST_WEEK; week++) {
+		peak = Math.max(peak, getBloomingHectares(summary, weekToMonthDay(week)))
+	}
+	return peak
 }

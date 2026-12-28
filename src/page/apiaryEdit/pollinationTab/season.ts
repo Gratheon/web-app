@@ -22,3 +22,13 @@ export function getInitialWeek(now: Date): number {
 	const week = Math.floor((today - SEASON_START) / (7 * DAY_MS))
 	return week >= 0 && week <= LAST_WEEK ? week : PEAK_WEEK
 }
+
+export function getMonthTicks(): { week: number; date: Date }[] {
+	const ticks = []
+	for (let month = 2; ; month++) {
+		const start = Date.UTC(2025, month, 1)
+		const week = (start - SEASON_START) / (7 * DAY_MS)
+		if (week > LAST_WEEK) return ticks
+		ticks.push({ week, date: new Date(start) })
+	}
+}

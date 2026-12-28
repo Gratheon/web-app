@@ -8,10 +8,20 @@ import {
 	NETHERLANDS_CROPS,
 } from './cropRules'
 import { findCrop, getWikipediaUrl, isBlooming, type MonthDay } from './crops'
-import { loadFields, summarizeCrops } from './fields'
+import {
+	getBloomingHectares,
+	getPeakHectares,
+	loadFields,
+	summarizeCrops,
+} from './fields'
 import { getHectares, type FieldGeometry } from './geometry'
 import { findRegions, REGIONS } from './regions'
-import { getInitialWeek, LAST_WEEK, weekToMonthDay } from './season'
+import {
+	getInitialWeek,
+	getMonthTicks,
+	LAST_WEEK,
+	weekToMonthDay,
+} from './season'
 
 const TARTU = [58.33, 26.6] as const
 const VALGA = [57.78, 26.03] as const
@@ -206,6 +216,46 @@ describe('season', () => {
 		expect(
 			(['05-20', '05-21', '06-10', '06-11'] as MonthDay[]).map(blooming)
 		).toEqual([false, true, true, false])
+	})
+})
+
+describe('getMonthTicks', () => {
+	it('marks the first day of every month from March to September', () => {
+		const ticks = getMonthTicks()
+		expect(ticks.map(({ date }) => date.toISOString().slice(5, 10))).toEqual([
+			'03-01',
+			'04-01',
+			'05-01',
+			'06-01',
+			'07-01',
+			'08-01',
+			'09-01',
+		])
+		expect(ticks[0].week).toBe(0)
+		expect(ticks[1].week).toBeCloseTo(31 / 7)
+	})
+})
+
+describe('bloom area', () => {
+	const summary = [
+		{ id: 'a', from: '05-10', to: '06-10', hectares: 7 },
+		{ id: 'b', from: '06-01', to: '07-31', hectares: 50 },
+		{ id: 'c', from: '08-10', to: '08-31', hectares: 20 },
+	].map(({ hectares, ...crop }) => ({
+		crop,
+		hectares,
+		blooming: false,
+	})) as unknown as Parameters<typeof getPeakHectares>[0]
+
+	it('sums only the crops in bloom', () => {
+		expect(getBloomingHectares(summary, '03-29')).toBe(0)
+		expect(getBloomingHectares(summary, '06-05')).toBe(57)
+		expect(getBloomingHectares(summary, '08-15')).toBe(20)
+	})
+
+	it('finds the season peak where bloom periods overlap', () => {
+		expect(getPeakHectares(summary)).toBe(57)
+		expect(getPeakHectares([])).toBe(0)
 	})
 })
 

@@ -1,0 +1,65 @@
+.flower {
+	flex-shrink: 0;
+	overflow: visible;
+}
+
+.stem {
+	fill: none;
+	stroke: #4c8f2a;
+	stroke-width: 2.5;
+	stroke-linecap: round;
+}
+
+.leaf,
+.sepals {
+	fill: #6fb544;
+	stroke: #4c8f2a;
+	stroke-width: 0.8;
+}
+
+.petal {
+	fill: #f78fb8;
+	stroke: #d6528a;
+	stroke-width: 0.8;
+}
+
+.center {
+	fill: #fbc02d;
+	stroke: #e09000;
+	stroke-width: 1;
+}
+
+.petal,
+.sepals,
+.center {
+	transform-origin: 24px 24px;
+	transition: transform 0.5s ease-out;
+}
+
+.swaying {
+	transform-origin: 24px 24px;
+	animation: sway 4s ease-in-out infinite;
+}
+
+@keyframes sway {
+	0%,
+	100% {
+		transform: rotate(-4deg);
+	}
+
+	50% {
+		transform: rotate(4deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.petal,
+	.sepals,
+	.center {
+		transition: none;
+	}
+
+	.swaying {
+		animation: none;
+	}
+}

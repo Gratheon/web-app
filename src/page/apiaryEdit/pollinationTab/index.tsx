@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import type { Layer, PathOptions } from 'leaflet'
 import {
 	Circle,
@@ -9,11 +10,13 @@ import {
 } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 
+import { getUserLanguage } from '@/models/translationService'
+import { getUser } from '@/models/user'
 import Loader from '@/shared/loader'
 import ErrorMsg from '@/shared/messageError'
 import T, { useTranslation } from '@/shared/translate'
 
-import { isBlooming, type MonthDay } from './crops'
+import { getWikipediaUrl, isBlooming, type MonthDay } from './crops'
 import {
 	loadFields,
 	summarizeCrops,
@@ -73,6 +76,8 @@ export default function PollinationTab({ lat, lng }: PollinationTabProps) {
 	const [fieldMap, setFieldMap] = useState<FieldMap | null>(null)
 	const [error, setError] = useState<Error | null>(null)
 	const [week, setWeek] = useState(() => getInitialWeek(new Date()))
+	const user = useLiveQuery(() => getUser(), [], null)
+	const lang = getUserLanguage(user)
 	const weekLabel = useTranslation('Week')
 	const regions = useMemo(() => findRegions(lat, lng), [lat, lng])
 
@@ -204,7 +209,13 @@ export default function PollinationTab({ lat, lng }: PollinationTabProps) {
 										className={styles.swatch}
 										style={{ background: crop.color }}
 									/>
-									<T>{crop.name}</T>
+									<a
+										href={getWikipediaUrl(crop, lang)}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										<T>{crop.name}</T>
+									</a>
 								</td>
 								<td>{hectares.toFixed(1)}</td>
 								<td>{crop.honey ?? '—'}</td>

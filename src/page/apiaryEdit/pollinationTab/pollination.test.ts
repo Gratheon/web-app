@@ -7,7 +7,7 @@ import {
 	LATVIA_CROPS,
 	NETHERLANDS_CROPS,
 } from './cropRules'
-import { findCrop, isBlooming, type MonthDay } from './crops'
+import { findCrop, getWikipediaUrl, isBlooming, type MonthDay } from './crops'
 import { loadFields, summarizeCrops } from './fields'
 import { getHectares, type FieldGeometry } from './geometry'
 import { findRegions, REGIONS } from './regions'
@@ -158,6 +158,18 @@ describe('findCrop', () => {
 		[FRANCE_CROPS, 'BTH'],
 	])('ignores a crop without nectar in %#', (rules, name) => {
 		expect(findCrop(rules, name)).toBeNull()
+	})
+})
+
+describe('getWikipediaUrl', () => {
+	const redClover = findCrop(ESTONIA_CROPS, 'punane ristik')!
+	const base = 'https://www.wikidata.org/wiki/Special:GoToLinkedPage'
+
+	it('prefers the language of the user and falls back to English', () => {
+		expect(getWikipediaUrl(redClover, 'ru')).toBe(
+			`${base}/ruwiki,enwiki/Q156635`
+		)
+		expect(getWikipediaUrl(redClover, 'en')).toBe(`${base}/enwiki/Q156635`)
 	})
 })
 

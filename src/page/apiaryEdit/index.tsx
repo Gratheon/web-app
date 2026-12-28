@@ -64,6 +64,7 @@ const TAB_MAPPING = {
 	satellite: 1,
 	moisture: 3,
 	flowering: 4,
+	weather: 5,
 }
 
 const REVERSE_TAB_MAPPING = {
@@ -72,6 +73,7 @@ const REVERSE_TAB_MAPPING = {
 	1: 'satellite',
 	3: 'moisture',
 	4: 'flowering',
+	5: 'weather',
 }
 
 export default function ApiaryEditForm() {
@@ -577,6 +579,9 @@ export default function ApiaryEditForm() {
 				<Tab isSelected={mapTab == 0} onClick={() => changeTab(0)}>
 					<T>Geo Position</T>
 				</Tab>
+				<Tab isSelected={mapTab == 5} onClick={() => changeTab(5)}>
+					<T>Weather</T>
+				</Tab>
 				<Tab isSelected={mapTab == 1} onClick={() => changeTab(1)}>
 					<T>Satellite</T>
 				</Tab>
@@ -643,8 +648,17 @@ export default function ApiaryEditForm() {
 				)}
 				{mapTab == 3 && moisture_map}
 				{mapTab == 4 && <PollinationTab lat={lat} lng={lng} />}
-
-				{mapTab == 0 && apiary && <Weather lat={lat} lng={lng} />}
+				{mapTab == 5 && (
+					<div style={{ paddingTop: 20 }}>
+						{lat && lng ? (
+							<Weather lat={lat} lng={lng} />
+						) : (
+							<div style={{ padding: '0 20px 20px' }}>
+								<T>Set the apiary location to see the weather</T>
+							</div>
+						)}
+					</div>
+				)}
 			</div>
 			{ConfirmDialog}
 		</div>

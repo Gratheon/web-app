@@ -40,7 +40,9 @@ vi.mock('@/models/hiveLog', () => ({
 	hiveLogActions: { LOCATION_MOVE: 'LOCATION_MOVE' },
 }))
 vi.mock('@/models/user', () => ({ getUser: vi.fn() }))
-vi.mock('@/shared/weather', () => ({ default: () => null }))
+vi.mock('@/shared/weather', () => ({
+	default: ({ lat, lng }: any) => `weather charts ${lat},${lng}`,
+}))
 vi.mock('./hivePlacement', () => ({ default: () => null }))
 vi.mock('@/shared/translate', () => ({
 	default: ({ children }: any) => children,
@@ -193,5 +195,22 @@ describe('ApiaryEditForm location', () => {
 
 		const { network } = await save()
 		expect(network).toMatchObject({ lat: '10.5', lng: '20.5' })
+	})
+
+	it('shows weather charts only in the weather tab', async () => {
+		await show(storedApiary)
+		expect(container.textContent).not.toContain('weather charts')
+
+		await clickTab('Weather')
+		expect(container.textContent).toContain('weather charts 58.5,25.5')
+		expect(container.textContent).not.toContain('Locate me')
+	})
+
+	it('asks for a location in the weather tab when coordinates are missing', async () => {
+		mocks.tab = 'weather'
+		await show(partialApiary)
+
+		expect(container.textContent).not.toContain('weather charts')
+		expect(container.textContent).toContain('Set the apiary location')
 	})
 })

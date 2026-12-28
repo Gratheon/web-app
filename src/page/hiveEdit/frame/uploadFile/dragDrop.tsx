@@ -6,6 +6,7 @@ import { Component, ComponentChildren } from 'preact'
 interface DragAndDropProps {
 	handleDrop: (files: FileList) => void // Expects a function taking FileList
 	children: ComponentChildren
+	compact?: boolean
 }
 
 interface DragAndDropState {
@@ -88,6 +89,7 @@ export default class DragAndDrop extends Component<
 				{this.state.drag && (
 					<div
 						style={{
+							boxSizing: 'border-box',
 							border: 'dashed grey 4px',
 							backgroundColor: 'var(--surface-overlay, rgba(255,255,255,.8))',
 							position: 'absolute',
@@ -98,19 +100,21 @@ export default class DragAndDrop extends Component<
 							zIndex: 9999,
 						}}
 					>
-						<div
-							style={{
-								position: 'absolute',
-								top: '50%',
-								right: 0,
-								left: 0,
-								textAlign: 'center',
-								color: 'grey',
-								fontSize: 36,
-							}}
-						>
-							<div>drop file here..</div>
-						</div>
+						{!this.props.compact && (
+							<div
+								style={{
+									position: 'absolute',
+									top: '50%',
+									right: 0,
+									left: 0,
+									textAlign: 'center',
+									color: 'grey',
+									fontSize: 36,
+								}}
+							>
+								<div>drop file here..</div>
+							</div>
+						)}
 					</div>
 				)}
 				{this.props.children}

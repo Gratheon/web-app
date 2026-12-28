@@ -17,7 +17,7 @@ import Weather from '@/shared/weather'
 import MessageNotFound from '@/shared/messageNotFound'
 import DeleteIcon from '@/icons/deleteIcon'
 import UploadIcon from '@/icons/uploadIcon'
-import T from '@/shared/translate'
+import T, { useTranslation } from '@/shared/translate'
 import { Tab, TabBar } from '@/shared/tab'
 import LocationMarker from '@/icons/locationMarker'
 import BillingUpgradeNotice from '@/shared/billingUpgradeNotice'
@@ -92,6 +92,12 @@ export default function ApiaryEditForm() {
 	let [uploadingPhoto, setUploadingPhoto] = useState(false)
 	let [deletingPhoto, setDeletingPhoto] = useState(false)
 	let [photoUploadError, setPhotoUploadError] = useState<Error | null>(null)
+
+	const uploadPhotoLabel = useTranslation('Upload apiary photo')
+	const replacePhotoLabel = useTranslation('Replace apiary photo')
+	const deletePhotoLabel = useTranslation('Delete photo')
+	const photoLabel = photoUrl ? replacePhotoLabel : uploadPhotoLabel
+	const photoBusy = uploadingPhoto || deletingPhoto
 
 	const initialTab =
 		tab && TAB_MAPPING[tab] !== undefined ? TAB_MAPPING[tab] : 2
@@ -435,140 +441,105 @@ export default function ApiaryEditForm() {
 			<ErrorMsg error={error || errorGet} />
 
 			<div style="padding:20px;">
-				<VisualForm onSubmit={onSubmit.bind(this)}>
-					<div>
-						<label htmlFor="name" style="width:120px;">
-							<T ns="apiary">Name</T>
-						</label>
-						<div>
-							<input
-								name="name"
-								id="name"
-								style={{ width: '100%' }}
-								autoFocus
-								onInput={onNameChange}
-								value={name}
-							/>
-						</div>
-					</div>
-					<div>
-						<label htmlFor="type" style="width:120px;">
-							<T>Type</T>
-						</label>
-						<div>
-							<select
-								name="type"
-								id="type"
-								style={{ width: '100%' }}
-								value={type}
-								onChange={(e: any) => setType(e.target.value as ApiaryType)}
-							>
-								<option value={apiaryTypes.STATIC}>
-									<T>Static apiary</T>
-								</option>
-								<option value={apiaryTypes.MOBILE}>
-									<T>Mobile apiary</T>
-								</option>
-							</select>
-						</div>
-					</div>
-
-					<div>
-						<div></div>
-						<div style={'display:flex; flex-direction: row-reverse;'}>
-							<Button
-								color="red"
-								loading={saving}
-								onClick={async () => await onDeleteApiary()}
-							>
-								<DeleteIcon />
-								<span>
-									<T>Delete</T>
-								</span>
-							</Button>
-							<Button type="submit" loading={saving} color="green">
-								<T>Save</T>
-							</Button>
-						</div>
-					</div>
-				</VisualForm>
-
-				<div
-					style={{
-						marginTop: 16,
-						border: '1px solid var(--border-subtle, #e5e5e5)',
-						borderRadius: 12,
-						padding: 12,
-					}}
-				>
-					<div style={{ fontWeight: 600, marginBottom: 8 }}>
-						<T>Apiary photo</T>
-					</div>
-					{photoUrl && (
-						<div style={{ position: 'relative', marginBottom: 8 }}>
-							<img
-								src={photoUrl}
-								alt={name || 'Apiary photo'}
-								style={{
-									width: '100%',
-									maxHeight: 260,
-									objectFit: 'cover',
-									borderRadius: 10,
-								}}
-							/>
-							<Button
-								color="red"
-								onClick={onDeletePhoto}
-								loading={deletingPhoto}
-								style={{ position: 'absolute', top: 8, right: 8, zIndex: 1 }}
-							>
-								<DeleteIcon />
-								<span>
-									<T>Delete photo</T>
-								</span>
-							</Button>
-						</div>
-					)}
-					<DragAndDrop handleDrop={onPhotoDrop}>
-						<div
-							className={`${styles.dropArea} ${photoUrl ? styles.dropAreaCompact : ''}`}
-						>
-							<input
-								type="file"
-								className={styles.inputfile}
-								id="apiary-photo-file"
-								accept="image/*"
-								onChange={onPhotoUpload}
-								disabled={uploadingPhoto || deletingPhoto}
-							/>
+				<div className={styles.header}>
+					<div className={styles.photo}>
+						<DragAndDrop handleDrop={onPhotoDrop} compact>
 							<label
-								htmlFor="apiary-photo-file"
-								className={styles.fileUploadLabel}
+								className={`${styles.photoArea} ${photoUrl ? styles.photoAreaFilled : ''} ${photoBusy ? styles.photoAreaBusy : ''}`}
+								title={photoLabel}
+								aria-busy={photoBusy}
 							>
-								<UploadIcon />
-								{photoUrl ? (
-									<T>Replace apiary photo</T>
+								<input
+									type="file"
+									className={styles.inputfile}
+									accept="image/*"
+									aria-label={photoLabel}
+									onChange={onPhotoUpload}
+									disabled={photoBusy}
+								/>
+								{photoUrl && <img src={photoUrl} alt="" />}
+								{photoBusy ? (
+									<span className={styles.photoSpinner}>
+										<Loader size={0} stroke="currentColor" />
+									</span>
 								) : (
-									<T>Upload apiary photo</T>
+									!photoUrl && <UploadIcon size={28} />
 								)}
 							</label>
-							<div className={styles.uploadHint}>
-								<T>Drag and drop an image here or click to select</T>
+						</DragAndDrop>
+						{photoUrl && !photoBusy && (
+							<button
+								type="button"
+								className={styles.photoDelete}
+								title={deletePhotoLabel}
+								aria-label={deletePhotoLabel}
+								onClick={onDeletePhoto}
+							>
+								<DeleteIcon size={12} />
+							</button>
+						)}
+					</div>
+					<div className={styles.headerForm}>
+						<VisualForm onSubmit={onSubmit.bind(this)}>
+							<div>
+								<label htmlFor="name" style="width:120px;">
+									<T ns="apiary">Name</T>
+								</label>
+								<div>
+									<input
+										name="name"
+										id="name"
+										style={{ width: '100%' }}
+										autoFocus
+										onInput={onNameChange}
+										value={name}
+									/>
+								</div>
 							</div>
-						</div>
-					</DragAndDrop>
-					{uploadingPhoto && (
-						<div style={{ marginTop: 8 }}>
-							<T>Uploading photo...</T>
-						</div>
-					)}
-					{deletingPhoto && (
-						<div style={{ marginTop: 8 }}>
-							<T>Deleting photo...</T>
-						</div>
-					)}
-					{photoUploadError && <ErrorMsg error={photoUploadError} />}
+							<div>
+								<label htmlFor="type" style="width:120px;">
+									<T>Type</T>
+								</label>
+								<div>
+									<select
+										name="type"
+										id="type"
+										style={{ width: '100%' }}
+										value={type}
+										onChange={(e: any) => setType(e.target.value as ApiaryType)}
+									>
+										<option value={apiaryTypes.STATIC}>
+											<T>Static apiary</T>
+										</option>
+										<option value={apiaryTypes.MOBILE}>
+											<T>Mobile apiary</T>
+										</option>
+									</select>
+								</div>
+							</div>
+
+							<div>
+								<div></div>
+								<div style={'display:flex; flex-direction: row-reverse;'}>
+									<Button
+										color="red"
+										loading={saving}
+										onClick={async () => await onDeleteApiary()}
+									>
+										<DeleteIcon />
+										<span>
+											<T>Delete</T>
+										</span>
+									</Button>
+									<Button type="submit" loading={saving} color="green">
+										<T>Save</T>
+									</Button>
+								</div>
+							</div>
+						</VisualForm>
+					</div>
 				</div>
+				{photoUploadError && <ErrorMsg error={photoUploadError} />}
 			</div>
 			<TabBar>
 				{!isMobileApiary && (

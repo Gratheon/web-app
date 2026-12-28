@@ -213,4 +213,27 @@ describe('ApiaryEditForm location', () => {
 		expect(container.textContent).not.toContain('weather charts')
 		expect(container.textContent).toContain('Set the apiary location')
 	})
+
+	it('shows an icon-only photo upload next to the form', async () => {
+		await show(storedApiary)
+
+		const input = container.querySelector('input[type="file"]')!
+		expect(input.getAttribute('aria-label')).toBe('Upload apiary photo')
+		expect(input.closest('label')!.textContent).toBe('')
+		expect(input.closest('form')).toBeNull()
+		expect(container.querySelector('[aria-label="Delete photo"]')).toBeNull()
+	})
+
+	it('shows the stored photo with replace and delete controls', async () => {
+		await show({ ...storedApiary, photoUrl: 'http://localhost/photo.jpg' })
+
+		const input = container.querySelector('input[type="file"]')!
+		expect(input.getAttribute('aria-label')).toBe('Replace apiary photo')
+		expect(input.closest('label')!.querySelector('img')!.src).toBe(
+			'http://localhost/photo.jpg'
+		)
+		expect(
+			container.querySelector('[aria-label="Delete photo"]')
+		).not.toBeNull()
+	})
 })

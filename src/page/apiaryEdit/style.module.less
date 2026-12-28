@@ -9,54 +9,97 @@
 	z-index: -1;
 }
 
-.dropArea {
-	min-height: 180px;
-	border: 2px dashed #ccc;
-	border-radius: 8px;
-	padding: 24px;
+.header {
 	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
+	align-items: flex-start;
 	gap: 12px;
 }
 
-.dropAreaCompact {
-	min-height: 110px;
-	padding: 14px;
+.headerForm {
+	flex: 1;
+	min-width: 0;
 }
 
-.fileUploadLabel {
-	padding: 10px 14px;
-	font-size: 16px;
-	font-weight: 300;
-	color: white;
-	background-color: @color-green;
-	display: inline-flex;
+.photo {
+	position: relative;
+	flex: none;
+}
+
+.photoArea {
+	position: relative;
+	display: flex;
 	align-items: center;
-	gap: 8px;
-	border-radius: 3px;
+	justify-content: center;
+	width: 92px;
+	height: 92px;
 	box-sizing: border-box;
-}
-
-.uploadHint {
-	font-size: 14px;
-	color: #666;
-	text-align: center;
-}
-
-.inputfile:focus + .fileUploadLabel,
-.inputfile + .fileUploadLabel:hover {
-	background-color: @color-btn-green-hover;
-}
-
-.inputfile + .fileUploadLabel {
+	overflow: hidden;
+	border: 2px dashed #888;
+	border-radius: 8px;
+	color: #888;
 	cursor: pointer;
+
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	&:hover,
+	&:focus-within {
+		border-color: @color-green;
+		color: @color-green;
+	}
+
+	&:focus-within {
+		outline: 2px solid @color-green;
+		outline-offset: 2px;
+	}
 }
 
-.inputfile:focus + .fileUploadLabel {
-	outline: 1px dotted #000;
-	outline: -webkit-focus-ring-color auto 5px;
+.photoAreaFilled {
+	border-style: solid;
+	border-width: 1px;
+}
+
+.photoAreaBusy {
+	cursor: progress;
+
+	img {
+		opacity: 0.4;
+	}
+}
+
+.photoSpinner {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.photoDelete {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	color: white;
+	background: rgba(0, 0, 0, 0.65);
+	cursor: pointer;
+
+	&:hover,
+	&:focus-visible {
+		background: #c62828;
+	}
 }
 
 .previewContainer {

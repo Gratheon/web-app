@@ -36,8 +36,13 @@ import { getFamilyByHive } from '@/models/family.ts'
 import { Tab } from '@/shared/tab'
 import { TabBar } from '@/shared/tab'
 import InspectionList from '../inspectionList'
-import FrameTypeActions from '@/page/hiveEdit/frameTypeActions'
-import Harvest from '@/page/hiveEdit/harvest'
+import FrameTypeActions, {
+	FrameRangeHint,
+} from '@/page/hiveEdit/frameTypeActions'
+import { HarvestButton, HarvestModal } from '@/page/hiveEdit/harvest'
+import { getHarvestScope } from '@/page/hiveEdit/harvest/scope'
+import Button from '@/shared/button'
+import DeleteIcon from '@/icons/deleteIcon'
 import { useFrameSelection } from '@/page/hiveEdit/useFrameSelection'
 import { consumeHiveCreatedCelebrationPending } from '@/shared/welcomeFlow'
 
@@ -50,6 +55,7 @@ export default function HiveEditForm() {
 	const [openFrameRemoveDialogSignal, setOpenFrameRemoveDialogSignal] =
 		useState(0)
 	const [openBoxRemoveDialogSignal, setOpenBoxRemoveDialogSignal] = useState(0)
+	const [isHarvestOpen, setHarvestOpen] = useState(false)
 
 	let { apiaryId, hiveId, boxId, frameId, frameSideId } = useParams()
 	const [celebrateHiveCreated] = useState(() =>
@@ -365,6 +371,45 @@ export default function HiveEditForm() {
 	const useCompactStructureMiddle =
 		mapTab === 'structure' && !boxId && !useHorizontalStructureLayout
 
+	const canEdit = isEditable(hive)
+	const harvestScope =
+		box && canEdit
+			? getHarvestScope({
+					boxType: box.type,
+					hiveType: hive.hiveType,
+					boxFrames,
+					selectedFrames,
+				})
+			: null
+	const frameTypeActions = boxIdNum && canEdit && (
+		<FrameTypeActions
+			key={boxIdNum}
+			hiveId={hiveIdNum}
+			boxId={boxIdNum}
+			boxFrames={boxFrames}
+			selectedFrames={selectedFrames}
+		/>
+	)
+	const harvestButton = harvestScope && (
+		<HarvestButton scope={harvestScope} onClick={() => setHarvestOpen(true)} />
+	)
+	const frameMenuItems = box && canEdit && (
+		<>
+			{frameTypeActions}
+			{harvestButton}
+			<Button
+				color="red"
+				title="Remove box"
+				onClick={() => setOpenBoxRemoveDialogSignal((v) => v + 1)}
+			>
+				<DeleteIcon />
+				<span>
+					<T>Remove box</T>
+				</span>
+			</Button>
+		</>
+	)
+
 	function onBoxClose(event) {
 		event.stopPropagation()
 		navigate(`/apiaries/${apiaryId}/hives/${hiveId}`, {
@@ -456,24 +501,24 @@ export default function HiveEditForm() {
 							selectedFrameIds={selectedFrames.map((frame) => +frame.id)}
 							onFrameRangeSelect={selectRangeTo}
 						/>
-						{boxIdNum && isEditable(hive) && (
-							<FrameTypeActions
-								key={boxIdNum}
-								hiveId={hiveIdNum}
-								boxId={boxIdNum}
-								boxFrames={boxFrames}
-								selectedFrames={selectedFrames}
-							/>
+						{frameId ? (
+							canEdit && <FrameRangeHint />
+						) : (
+							<>
+								{frameTypeActions}
+								{harvestButton && (
+									<div className={styles.harvestAction}>{harvestButton}</div>
+								)}
+							</>
 						)}
-						{box && isEditable(hive) && (
-							<Harvest
-								key={`harvest-${box.id}`}
+						{isHarvestOpen && harvestScope && (
+							<HarvestModal
 								apiaryId={apiaryId}
 								hiveId={hiveId}
-								hiveType={hive?.hiveType}
 								box={box}
 								boxFrames={boxFrames}
-								selectedFrames={selectedFrames}
+								scope={harvestScope}
+								onClose={() => setHarvestOpen(false)}
 							/>
 						)}
 						<div className={styles.boxActionsUnderSections}>
@@ -518,6 +563,7 @@ export default function HiveEditForm() {
 								hiveId={hiveId}
 								frameSideId={frameSideId}
 								extraButtons={null}
+								menuItems={frameMenuItems}
 								openRemoveDialogSignal={openFrameRemoveDialogSignal}
 								onRemoveDialogSignalConsumed={() =>
 									setOpenFrameRemoveDialogSignal(0)

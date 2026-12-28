@@ -32,6 +32,7 @@ export default function Frame({
 
 	box,
 	extraButtons,
+	menuItems = null,
 	openRemoveDialogSignal = 0,
 	onRemoveDialogSignalConsumed = () => {},
 }) {
@@ -224,7 +225,9 @@ export default function Frame({
 								frameSideId={+frameSideId}
 								iconOnly={isIpadMode}
 								onRemoveFrame={() => setRemoveFrameDialogVisible(true)}
-							/>
+							>
+								{menuItems}
+							</RemoveButtons>
 						</div>
 					</div>
 				</div>

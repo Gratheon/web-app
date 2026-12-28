@@ -112,6 +112,22 @@ describe('RemoveButtons', () => {
 		expect(onRemoveFrame).toHaveBeenCalledOnce()
 	})
 
+	it('offers other actions in the menu without a photo', async () => {
+		const onAction = vi.fn()
+		render(
+			<RemoveButtons onRemoveFrame={onRemoveFrame}>
+				<button onClick={onAction}>Remove box</button>
+			</RemoveButtons>,
+			container
+		)
+		expect(button('Remove box')).toBeFalsy()
+		menuTrigger().click()
+		await vi.waitFor(() => expect(button('Remove box')).toBeTruthy())
+		expect(button('Remove photo')).toBeFalsy()
+		button('Remove box').click()
+		expect(onAction).toHaveBeenCalledOnce()
+	})
+
 	it('keeps the photo when the user cancels', async () => {
 		await show(FILE)
 		await openDialog()

@@ -15,12 +15,14 @@ type RemoveButtonsProps = {
 	frameSideId?: number
 	iconOnly?: boolean
 	onRemoveFrame: () => void
+	children?: any
 }
 
 export default function RemoveButtons({
 	frameSideId,
 	iconOnly = false,
 	onRemoveFrame,
+	children = null,
 }: RemoveButtonsProps) {
 	const { confirm, ConfirmDialog } = useConfirm()
 	const [removing, setRemoving] = useState(false)
@@ -80,23 +82,26 @@ export default function RemoveButtons({
 	return (
 		<>
 			<ErrorMessage error={error} />
-			{fileId ? (
+			{fileId || children ? (
 				<PopupButtonGroup>
 					{removeFrameButton}
 					<PopupButton align="right" color="red">
-						<Button
-							color="red"
-							title="Remove photo"
-							loading={removing}
-							onClick={onRemove}
-						>
-							<TrashIcon size={16} />
-							<span>
-								<T ctx="button that deletes the photo of a beehive frame side">
-									Remove photo
-								</T>
-							</span>
-						</Button>
+						{children}
+						{fileId > 0 && (
+							<Button
+								color="red"
+								title="Remove photo"
+								loading={removing}
+								onClick={onRemove}
+							>
+								<TrashIcon size={16} />
+								<span>
+									<T ctx="button that deletes the photo of a beehive frame side">
+										Remove photo
+									</T>
+								</span>
+							</Button>
+						)}
 					</PopupButton>
 				</PopupButtonGroup>
 			) : (

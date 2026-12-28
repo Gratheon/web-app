@@ -306,7 +306,7 @@ export default function HiveButtons({
 	const isNucleusHive = String(hive?.hiveType || '').toUpperCase() === 'NUCLEUS'
 	const showAddSectionButtons =
 		mode !== 'removeOnly' && !box?.id && !isNucleusHive
-	const showRemoveButton = mode !== 'nonRemove' && box?.id
+	const showRemoveButton = mode !== 'nonRemove' && box?.id && !frameId
 	const buttonGroupClassName =
 		mode === 'removeOnly'
 			? `${styles.hiveButtons} ${styles.removeOnlyGroup}`

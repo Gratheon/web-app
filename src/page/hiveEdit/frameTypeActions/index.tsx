@@ -89,7 +89,7 @@ export default function FrameTypeActions({
 	const toVoid = notOfType('VOID')
 
 	return (
-		<div className={styles.wrap}>
+		<div className={hasSelection ? styles.menu : styles.wrap}>
 			<ErrorMessage error={error} />
 
 			{!hasSelection && (
@@ -115,50 +115,53 @@ export default function FrameTypeActions({
 							({convertible.length})
 						</span>
 					</div>
-					<div className={styles.buttons}>
-						{toComb.length > 0 && (
-							<Button
-								loading={saving}
-								onClick={() => convert(toComb, 'EMPTY_COMB')}
-							>
-								<FramesIcon />
-								<T ctx="this is a button that changes type of a beehive frame to a frame with comb built by bees">
-									To comb
-								</T>
-							</Button>
-						)}
-						{toFoundation.length > 0 && (
-							<Button
-								loading={saving}
-								color="white"
-								onClick={() => convert(toFoundation, 'FOUNDATION')}
-							>
-								<FoundationIcon />
-								<T ctx="this is a button that changes type of a beehive frame to a frame with a wax foundation sheet">
-									To foundation
-								</T>
-							</Button>
-						)}
-						{toVoid.length > 0 && (
-							<Button
-								loading={saving}
-								color="white"
-								onClick={() => convert(toVoid, 'VOID')}
-							>
-								<EmptyFrameIcon />
-								<T ctx="this is a button that changes type of a beehive frame to a wooden frame without any wax">
-									To empty frame
-								</T>
-							</Button>
-						)}
-					</div>
-					<div className={styles.hint}>
-						<T ctx="this is a hint on how to select multiple beehive frames in a row">
-							Shift + click or Shift + ← → selects several frames
-						</T>
-					</div>
+					{toComb.length > 0 && (
+						<Button
+							loading={saving}
+							onClick={() => convert(toComb, 'EMPTY_COMB')}
+						>
+							<FramesIcon />
+							<T ctx="this is a button that changes type of a beehive frame to a frame with comb built by bees">
+								To comb
+							</T>
+						</Button>
+					)}
+					{toFoundation.length > 0 && (
+						<Button
+							loading={saving}
+							color="white"
+							onClick={() => convert(toFoundation, 'FOUNDATION')}
+						>
+							<FoundationIcon />
+							<T ctx="this is a button that changes type of a beehive frame to a frame with a wax foundation sheet">
+								To foundation
+							</T>
+						</Button>
+					)}
+					{toVoid.length > 0 && (
+						<Button
+							loading={saving}
+							color="white"
+							onClick={() => convert(toVoid, 'VOID')}
+						>
+							<EmptyFrameIcon />
+							<T ctx="this is a button that changes type of a beehive frame to a wooden frame without any wax">
+								To empty frame
+							</T>
+						</Button>
+					)}
 				</>
 			)}
+		</div>
+	)
+}
+
+export function FrameRangeHint() {
+	return (
+		<div className={styles.hint}>
+			<T ctx="this is a hint on how to select multiple beehive frames in a row">
+				Shift + click or Shift + ← → selects several frames
+			</T>
 		</div>
 	)
 }

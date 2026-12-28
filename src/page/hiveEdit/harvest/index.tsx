@@ -15,7 +15,7 @@ import ErrorMessage from '@/shared/messageError'
 import Modal from '@/shared/modal'
 import T from '@/shared/translate'
 
-import { getHarvestScope, summarizeFrameCells } from './scope'
+import { type HarvestScope, summarizeFrameCells } from './scope'
 import styles from './styles.module.less'
 
 const HARVEST_HONEY_MUTATION = `mutation harvestHoney($input: HarvestHoneyInput!) {
@@ -24,43 +24,40 @@ const HARVEST_HONEY_MUTATION = `mutation harvestHoney($input: HarvestHoneyInput!
 	}
 }`
 
-type HarvestProps = {
-	apiaryId: string
-	hiveId: string
-	hiveType?: string | null
-	box: { id: number; type: string }
-	boxFrames: Frame[]
-	selectedFrames: Frame[]
+type HarvestButtonProps = {
+	scope: HarvestScope
+	onClick: () => void
 }
 
-export default function Harvest(props: HarvestProps) {
-	const { box, hiveType, boxFrames, selectedFrames } = props
-	const [isOpen, setOpen] = useState(false)
-	const scope = getHarvestScope({
-		boxType: box.type,
-		hiveType,
-		boxFrames,
-		selectedFrames,
-	})
-	if (!scope) return null
-
+export function HarvestButton({ scope, onClick }: HarvestButtonProps) {
 	return (
-		<div className={styles.wrap}>
-			<Button color="white" onClick={() => setOpen(true)}>
-				<HoneyIcon />
-				<T ctx="this is a button that takes frames full of honey out of a beehive to extract the honey">
-					Harvest honey
-				</T>
-				<span>({scope.frames.length})</span>
-			</Button>
-			{isOpen && (
-				<HarvestModal {...props} scope={scope} onClose={() => setOpen(false)} />
-			)}
-		</div>
+		<Button color="white" onClick={onClick}>
+			<HoneyIcon />
+			<T ctx="this is a button that takes frames full of honey out of a beehive to extract the honey">
+				Harvest honey
+			</T>
+			<span>({scope.frames.length})</span>
+		</Button>
 	)
 }
 
-function HarvestModal({ apiaryId, hiveId, box, boxFrames, scope, onClose }) {
+type HarvestModalProps = {
+	apiaryId: string
+	hiveId: string
+	box: { id: number; type: string }
+	boxFrames: Frame[]
+	scope: HarvestScope
+	onClose: () => void
+}
+
+export function HarvestModal({
+	apiaryId,
+	hiveId,
+	box,
+	boxFrames,
+	scope,
+	onClose,
+}: HarvestModalProps) {
 	const navigate = useNavigate()
 	const [harvestHoney] = useMutation(HARVEST_HONEY_MUTATION)
 	const today = format(new Date(), 'yyyy-MM-dd')

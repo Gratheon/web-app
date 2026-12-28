@@ -1,10 +1,11 @@
 import { render } from 'preact'
+import { act } from 'preact/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import FrameConditions from './index'
 
-const { analyze, dismiss, state } = vi.hoisted(() => ({
-	analyze: vi.fn(),
+const { reexecuteQuery, dismiss, state } = vi.hoisted(() => ({
+	reexecuteQuery: vi.fn(),
 	dismiss: vi.fn(),
 	state: { fileId: 501, query: {} as any },
 }))
@@ -16,10 +17,7 @@ vi.mock('dexie-react-hooks', () => ({
 vi.mock('@/models/frameSideFile', () => ({ getFrameSideFile: vi.fn() }))
 vi.mock('@/api', () => ({
 	gql: (parts: TemplateStringsArray) => parts.join(''),
-	useMutation: (query: string) => [
-		query.includes('mutation dismiss') ? dismiss : analyze,
-		{},
-	],
+	useMutation: () => [dismiss, {}],
 	useQuery: () => state.query,
 }))
 vi.mock('@/shared/translate', () => ({
@@ -40,7 +38,7 @@ const show = () => render(<FrameConditions frameSideId={11} />, container)
 
 describe('FrameConditions', () => {
 	beforeEach(() => {
-		analyze.mockReset()
+		reexecuteQuery.mockReset()
 		state.fileId = 501
 		state.query = { data: { frameConditions: null } }
 		container = document.createElement('div')
@@ -51,26 +49,75 @@ describe('FrameConditions', () => {
 		container.remove()
 	})
 
-	it('checks the photo only after a click and shows findings', async () => {
-		analyze.mockResolvedValue({
-			data: {
-				analyzeFrameConditions: [
-					{ ...moth, probability: 0.93 },
-					{ type: 'droneBrood', probability: 0.65, detected: true },
-					{ type: 'spottyBrood', probability: 0.2, detected: false },
-				],
-			},
-		})
-		show()
-		expect(analyze).not.toHaveBeenCalled()
+	it('polls while the photo is being checked and then shows findings', () => {
+		vi.useFakeTimers()
+		try {
+			state.query = {
+				data: { frameConditions: null, isFrameConditionsCheckPending: true },
+				reexecuteQuery,
+			}
+			act(show)
+			expect(container.textContent).toBe('')
+			act(() => {
+				vi.advanceTimersByTime(5000)
+			})
+			expect(reexecuteQuery).toHaveBeenCalledTimes(1)
 
-		container.querySelector('button').click()
+			state.query = {
+				data: {
+					frameConditions: [
+						{ ...moth, probability: 0.93 },
+						{ type: 'droneBrood', probability: 0.65, detected: true },
+						{ type: 'spottyBrood', probability: 0.2, detected: false },
+					],
+					isFrameConditionsCheckPending: false,
+				},
+				reexecuteQuery,
+			}
+			act(show)
+			expect(container.textContent).toContain('Wax moth')
+			expect(container.textContent).toContain('Likely')
+			expect(container.textContent).toContain('Possible')
+			expect(container.textContent).not.toContain('Spotty brood pattern')
 
-		await vi.waitFor(() => expect(container.textContent).toContain('Wax moth'))
-		expect(analyze).toHaveBeenCalledWith({ frameSideId: 11 })
-		expect(container.textContent).toContain('Likely')
-		expect(container.textContent).toContain('Possible')
-		expect(container.textContent).not.toContain('Spotty brood pattern')
+			act(() => {
+				vi.advanceTimersByTime(20000)
+			})
+			expect(reexecuteQuery).toHaveBeenCalledTimes(1)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('asks once more when the check finished but the result was not read yet', () => {
+		const respond = (isFrameConditionsCheckPending: boolean) => {
+			state.query = {
+				data: { frameConditions: null, isFrameConditionsCheckPending },
+				reexecuteQuery,
+			}
+			act(show)
+		}
+		respond(true)
+		expect(reexecuteQuery).not.toHaveBeenCalled()
+		respond(false)
+		expect(reexecuteQuery).toHaveBeenCalledTimes(1)
+		respond(false)
+		expect(reexecuteQuery).toHaveBeenCalledTimes(1)
+	})
+
+	it('stays hidden without polling for a photo that was never checked', () => {
+		vi.useFakeTimers()
+		try {
+			state.query.reexecuteQuery = reexecuteQuery
+			act(show)
+			act(() => {
+				vi.advanceTimersByTime(20000)
+			})
+			expect(container.textContent).toBe('')
+			expect(reexecuteQuery).not.toHaveBeenCalled()
+		} finally {
+			vi.useRealTimers()
+		}
 	})
 
 	it('dismisses a wrong finding and brings it back', async () => {
@@ -107,27 +154,17 @@ describe('FrameConditions', () => {
 		expect(container.textContent).toBe('')
 	})
 
-	it('confirms a check the user just ran when nothing is found', async () => {
-		analyze.mockResolvedValue({
-			data: { analyzeFrameConditions: [{ ...moth, detected: false }] },
-		})
-		show()
-		container.querySelector('button').click()
-		await vi.waitFor(() =>
-			expect(container.textContent).toContain('AI found no wax moth')
-		)
-	})
-
-	it('shows an error and allows to retry', async () => {
-		analyze.mockResolvedValue({ error: new Error('Photo check failed') })
+	it('shows an error when dismissing fails', async () => {
+		state.query = { data: { frameConditions: [moth] } }
+		dismiss.mockResolvedValue({ error: new Error('Saving failed') })
 		show()
 		container.querySelector('button').click()
 		await vi.waitFor(() =>
 			expect(container.querySelector('[role=alert]')?.textContent).toBe(
-				'Photo check failed'
+				'Saving failed'
 			)
 		)
-		expect(container.querySelector('button')).toBeTruthy()
+		expect(container.textContent).toContain('Wax moth')
 	})
 
 	it('stays hidden without a photo or backend support', () => {

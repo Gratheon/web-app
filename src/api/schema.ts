@@ -507,6 +507,7 @@ type Query {
   hiveFrameSideFile(frameSideId: ID!): FrameSideFile
   hiveFrameSideCells(frameSideId: ID!): FrameSideCells
   frameConditions(frameSideId: ID!): [FrameCondition!]
+  isFrameConditionsCheckPending(frameSideId: ID!): Boolean!
 
   #  Gets single inspection states of frame sides (frameSideIds are optional, for extra filtering)
   frameSidesInspections(

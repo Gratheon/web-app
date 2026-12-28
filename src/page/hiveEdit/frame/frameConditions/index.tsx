@@ -1,9 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 
 import { gql, useMutation, useQuery } from '@/api'
 import { getFrameSideFile } from '@/models/frameSideFile'
-import Button from '@/shared/button'
 import ErrorMessage from '@/shared/messageError'
 import T from '@/shared/translate'
 
@@ -18,6 +17,7 @@ type FrameCondition = {
 
 // Scores are not calibrated, so a percentage would look more exact than it is
 const LIKELY_PROBABILITY = 0.85
+const POLL_INTERVAL_MS = 5000
 
 const CONDITIONS = {
 	waxMoth: {
@@ -59,17 +59,7 @@ const FRAME_CONDITIONS_QUERY = gql`
 			detected
 			dismissed
 		}
-	}
-`
-
-const ANALYZE_MUTATION = gql`
-	mutation analyzeFrameConditions($frameSideId: ID!) {
-		analyzeFrameConditions(frameSideId: $frameSideId) {
-			type
-			probability
-			detected
-			dismissed
-		}
+		isFrameConditionsCheckPending(frameSideId: $frameSideId)
 	}
 `
 
@@ -118,9 +108,29 @@ function PhotoConditions({ frameSideId }: { frameSideId: number }) {
 		loading,
 		error: queryError,
 		degradedService,
+		reexecuteQuery,
 	} = useQuery(FRAME_CONDITIONS_QUERY, { variables: { frameSideId } })
-	const [analyze] = useMutation(ANALYZE_MUTATION)
 	const [dismiss] = useMutation(DISMISS_MUTATION)
+	const [isPending, setPending] = useState(false)
+
+	useEffect(() => {
+		if (!data) return
+		const isStillPending = Boolean(data.isFrameConditionsCheckPending)
+		const hasJustFinished = isPending && !isStillPending
+		if (hasJustFinished && !data.frameConditions) {
+			reexecuteQuery({ requestPolicy: 'network-only' })
+		}
+		setPending(isStillPending)
+	}, [data, isPending, reexecuteQuery])
+
+	useEffect(() => {
+		if (!isPending) return
+		const intervalId = setInterval(
+			() => reexecuteQuery({ requestPolicy: 'network-only' }),
+			POLL_INTERVAL_MS
+		)
+		return () => clearInterval(intervalId)
+	}, [isPending, reexecuteQuery])
 
 	// The backend does not support the check yet or is unavailable.
 	// Failed queries come back without an error, only marked as degraded.
@@ -146,32 +156,13 @@ function PhotoConditions({ frameSideId }: { frameSideId: number }) {
 		}
 	}
 
-	const onCheck = () =>
-		run(() => analyze({ frameSideId }), 'analyzeFrameConditions')
 	const onDismiss = (type: string, dismissed: boolean) =>
 		run(
 			() => dismiss({ frameSideId, type, dismissed }),
 			'dismissFrameCondition'
 		)
 
-	if (!conditions) {
-		return (
-			<div className={styles.conditions}>
-				<ErrorMessage error={error} />
-				<Button size="small" loading={busy} onClick={onCheck}>
-					<T ctx="button that starts an AI check of a beehive frame photo">
-						Check brood and pests
-					</T>
-				</Button>
-				<span className={styles.hint}>
-					<T>
-						AI looks for wax moth, spotty brood and drone brood. The photo is
-						sent to TypeSafe, an external service.
-					</T>
-				</span>
-			</div>
-		)
-	}
+	if (!conditions) return null
 
 	const detected = conditions.filter(
 		({ type, detected }) => detected && CONDITIONS[type]
@@ -179,7 +170,7 @@ function PhotoConditions({ frameSideId }: { frameSideId: number }) {
 	const findings = detected.filter(({ dismissed }) => !dismissed)
 	const dismissed = detected.filter(({ dismissed }) => dismissed)
 
-	if (detected.length === 0 && !updated) return null
+	if (detected.length === 0) return null
 
 	return (
 		<div className={styles.conditions} role="status">
@@ -228,14 +219,7 @@ function PhotoConditions({ frameSideId }: { frameSideId: number }) {
 				</span>
 			))}
 			<span className={styles.note}>
-				{detected.length === 0 ? (
-					<T>
-						AI found no wax moth, spotty brood or drone brood. It can miss
-						things and does not check for other diseases.
-					</T>
-				) : (
-					<T>AI can be wrong, look at the frame before you act.</T>
-				)}
+				<T>AI can be wrong, look at the frame before you act.</T>
 			</span>
 		</div>
 	)

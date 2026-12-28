@@ -474,6 +474,7 @@ export default function DrawingCanvas({
 					detectedBees={detectedBees}
 					detectedDrones={detectedDrones}
 					detectedVarroa={detectedVarroa}
+					detectedQueenCups={detectedQueenCups}
 					showFrameCells={showFrameCells}
 					setShowFrameCells={setShowFrameCells}
 					showBees={showBees}

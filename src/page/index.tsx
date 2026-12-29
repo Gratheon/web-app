@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react'
-import { Routes, Route, useNavigate } from 'react-router'
+import { Navigate, Routes, Route, useNavigate, useParams } from 'react-router'
 
 import { isLoggedIn } from '../user'
 import styles from './index.module.less'
@@ -38,9 +38,10 @@ const AccountForgotPassword = React.lazy(
 )
 const AccountResetPassword = React.lazy(() => import('./accountResetPassword'))
 const InspectionsPage = React.lazy(() => import('./inspections'))
-const NewInspectionPage = React.lazy(
-	() => import('./inspections/newInspection')
+const PhotoInspectionPage = React.lazy(
+	() => import('./inspections/photoInspection')
 )
+const FieldHivesPage = React.lazy(() => import('./inspections/fieldHives'))
 const FieldInspectionPage = React.lazy(() => import('./fieldInspection'))
 const InspectionShare = React.lazy(() => import('./inspectionShare'))
 const AlertConfig = React.lazy(() => import('./alertConfig'))
@@ -96,6 +97,11 @@ function LoggedInPage({ children, fullScreen = false }) {
 	if (!loggedIn) return null
 
 	return fullScreen ? children : <PageWithMenu>{children}</PageWithMenu>
+}
+
+function OldFieldInspectionRedirect() {
+	const { apiaryId, hiveId } = useParams()
+	return <Navigate to={`/inspections/field/${apiaryId}/${hiveId}`} replace />
 }
 
 function PageWithMenu({ children }) {
@@ -201,12 +207,32 @@ export default function Page() {
 					}
 				/>
 				<Route
-					path="/inspections/new"
+					path="/inspections/photos"
 					element={
 						<LoggedInPage>
-							<NewInspectionPage />
+							<PhotoInspectionPage />
 						</LoggedInPage>
 					}
+				/>
+				<Route
+					path="/inspections/field"
+					element={
+						<LoggedInPage>
+							<FieldHivesPage />
+						</LoggedInPage>
+					}
+				/>
+				<Route
+					path="/inspections/field/:apiaryId/:hiveId"
+					element={
+						<LoggedInPage fullScreen>
+							<FieldInspectionPage />
+						</LoggedInPage>
+					}
+				/>
+				<Route
+					path="/inspections/new"
+					element={<Navigate to="/inspections" replace />}
 				/>
 				<Route
 					path="/insights"
@@ -436,8 +462,8 @@ export default function Page() {
 				<Route
 					path="/apiaries/:apiaryId/hives/:hiveId/inspect"
 					element={
-						<LoggedInPage fullScreen>
-							<FieldInspectionPage />
+						<LoggedInPage>
+							<OldFieldInspectionRedirect />
 						</LoggedInPage>
 					}
 				/>

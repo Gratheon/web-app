@@ -3,13 +3,14 @@
 
 /* Used outdoors with gloves: big targets, big text, high contrast */
 @tap: 60px;
+@wide: ~'all and (min-width: 900px)';
 
 .page {
 	display: flex;
 	flex-direction: column;
 	box-sizing: border-box;
 	width: 100%;
-	max-width: 640px;
+	max-width: 1120px;
 	min-height: 100%;
 	margin: 0 auto;
 	font-size: 16px;
@@ -74,7 +75,30 @@
 	flex: 1;
 	flex-direction: column;
 	gap: 16px;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 640px;
+	margin: 0 auto;
 	padding: 12px;
+}
+
+.main {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: 16px;
+}
+
+.draft {
+	max-width: none;
+
+	@media @wide {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		align-items: start;
+		align-content: start;
+		gap: 24px;
+	}
 }
 
 .target {
@@ -129,7 +153,6 @@
 	margin-bottom: 2px;
 
 	i {
-		position: relative;
 		box-sizing: border-box;
 		width: 10px;
 		height: 36px;
@@ -152,17 +175,6 @@
 	outline: 3px solid #ffb800;
 }
 
-.mapSides .mapNote::after {
-	position: absolute;
-	right: 1px;
-	bottom: 2px;
-	left: 1px;
-	height: 6px;
-	background: #ffb800;
-	border-radius: 3px;
-	content: '';
-}
-
 .photo {
 	display: grid;
 	gap: 8px;
@@ -170,6 +182,11 @@
 	img {
 		width: 100%;
 		max-height: 34vh;
+
+		@media @wide {
+			max-height: 50vh;
+		}
+
 		object-fit: contain;
 		background: @color-gray-bg;
 		border-radius: 8px;
@@ -319,4 +336,18 @@
 	padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
 	background: white;
 	border-top: 1px solid @color-gray-border;
+
+	@media @wide {
+		grid-template-columns: 2fr 1fr 2fr;
+		align-items: end;
+	}
+}
+
+.voice {
+	display: grid;
+	gap: 8px;
+
+	@media not all and (min-width: 900px) {
+		grid-column: ~'1 / -1';
+	}
 }

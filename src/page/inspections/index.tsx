@@ -1,9 +1,7 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { useQuery } from '@/api'
-import PlusIcon from '@/icons/plusIcon'
-import Button from '@/shared/button'
 import { formatDateTimeByLocale } from '@/shared/dateLocale'
 import Loader from '@/shared/loader'
 import ErrorMsg from '@/shared/messageError'
@@ -20,7 +18,6 @@ import styles from './styles.module.less'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export default function InspectionsPage() {
-	const navigate = useNavigate()
 	const input = useMemo(
 		() => ({
 			// The calendar API serves at most one year back
@@ -55,13 +52,42 @@ export default function InspectionsPage() {
 				<h1>
 					<T>Inspections</T>
 				</h1>
-				<Button color="green" onClick={() => navigate('/inspections/new')}>
-					<PlusIcon />{' '}
-					<span>
-						<T>New inspection</T>
-					</span>
-				</Button>
 			</header>
+
+			<nav className={styles.modes}>
+				<Link to="/inspections/field" className={styles.mode}>
+					<span className={styles.modeIcon} aria-hidden="true">
+						🎙️
+					</span>
+					<strong>
+						<T ctx="beehive inspection recorded while standing at the hive">
+							Field inspection
+						</T>
+					</strong>
+					<span>
+						<T>
+							At the hive: photograph frames one by one and talk, one voice note
+							covers the whole hive. Works offline.
+						</T>
+					</span>
+				</Link>
+				<Link to="/inspections/photos" className={styles.mode}>
+					<span className={styles.modeIcon} aria-hidden="true">
+						🖼️
+					</span>
+					<strong>
+						<T ctx="beehive inspection created later from already taken photos">
+							Inspection from photos
+						</T>
+					</strong>
+					<span>
+						<T>
+							Back home: upload photos of several hives at once and place them
+							on frames.
+						</T>
+					</span>
+				</Link>
+			</nav>
 
 			<ErrorMsg error={failure} />
 
@@ -78,10 +104,7 @@ export default function InspectionsPage() {
 
 			{!loading && !failure && days.length === 0 && (
 				<p className={styles.hint}>
-					<T>
-						No inspections in the last year. Start a new one to upload frame
-						photos of several hives at once.
-					</T>
+					<T>No inspections in the last year.</T>
 				</p>
 			)}
 

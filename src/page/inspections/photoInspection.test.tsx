@@ -35,15 +35,15 @@ vi.mock('./HivePhotoSlots', () => ({
 
 import { toDateInputValue } from '@/page/hiveEdit/hiveTopInfo/inspectionDates'
 
-import NewInspectionPage from './newInspection'
+import PhotoInspectionPage from './photoInspection'
 import { addHiveToOpenInspection, getOpenInspection } from './openInspection'
 
-describe('NewInspectionPage date', () => {
+describe('PhotoInspectionPage date', () => {
 	let container: HTMLDivElement
 
 	const show = () =>
 		act(async () => {
-			renderPreact(<NewInspectionPage />, container)
+			renderPreact(<PhotoInspectionPage />, container)
 		})
 	const dateInput = () =>
 		container.querySelector<HTMLInputElement>('input[type="date"]')!

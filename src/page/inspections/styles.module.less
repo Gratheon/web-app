@@ -1,6 +1,9 @@
 @import '@/layout.module.less';
 @import '@/colors.module.less';
 
+@wide: ~'all and (min-width: 1000px)';
+@narrow: ~'all and (max-width: 999.98px)';
+
 .page {
 	.page-layout();
 	display: grid;
@@ -77,6 +80,46 @@
 	margin: 0;
 	color: #9a5b00;
 	font-size: 14px;
+}
+
+.modes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+	gap: 12px;
+	max-width: 900px;
+}
+
+.mode {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 4px 16px;
+	align-items: center;
+	padding: 16px;
+	color: inherit;
+	font-size: 14px;
+	line-height: 1.4;
+	text-decoration: none;
+	background: white;
+	border: 2px solid @color-green;
+	border-radius: 8px;
+
+	&:hover {
+		background: @color-hover-bg;
+	}
+
+	strong {
+		align-self: end;
+		font-size: 18px;
+	}
+
+	> :last-child {
+		align-self: start;
+	}
+}
+
+.modeIcon {
+	grid-row: span 2;
+	font-size: 32px;
 }
 
 .day {
@@ -215,12 +258,44 @@
 	}
 }
 
+/* Photos stay in sight while the user scrolls through the hives */
+.workspace {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+	align-items: start;
+
+	@media @wide {
+		&.hasTray {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		}
+	}
+}
+
+.trayPanel {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+	padding: 8px 0;
+	background: white;
+}
+
 .tray {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
 	gap: 8px;
-	max-height: 340px;
+	max-height: calc(100vh - 160px);
 	overflow-y: auto;
+
+	@media @narrow {
+		grid-template-columns: none;
+		grid-auto-columns: 104px;
+		grid-auto-flow: column;
+		overflow: auto hidden;
+	}
 }
 
 .photo {
@@ -311,5 +386,16 @@
 }
 
 .footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
 	justify-content: flex-end;
+	padding: 12px 0;
+	background: white;
+	border-top: 1px solid @color-gray-border;
+
+	@media @mobile {
+		/* Above the bottom menu */
+		bottom: calc(66px + env(safe-area-inset-bottom));
+	}
 }

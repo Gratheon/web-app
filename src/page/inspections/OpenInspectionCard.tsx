@@ -92,7 +92,7 @@ export default function OpenInspectionCard({
 	return (
 		<section className={styles.card}>
 			<h2>
-				<T>Inspection in progress</T>
+				<T>Inspection from photos in progress</T>
 			</h2>
 			<p>
 				<T>Inspection date</T>:{' '}
@@ -123,7 +123,7 @@ export default function OpenInspectionCard({
 			<div className={styles.actions}>
 				<Button
 					disabled={completing}
-					onClick={() => navigate('/inspections/new')}
+					onClick={() => navigate('/inspections/photos')}
 				>
 					<T>Add more photos</T>
 				</Button>

@@ -6,14 +6,10 @@ import {
 	FieldMedia,
 	FieldStep,
 	findPhoto,
-	hasNotes,
-	hasPhoto,
-	updateEntry,
-	updateFieldInspection,
 } from '@/models/fieldInspection'
-import T, { useTranslation as t } from '@/shared/translate'
+import T from '@/shared/translate'
 
-import NoteEditor from './NoteEditor'
+import FrameMap from './FrameMap'
 import styles from './styles.module.less'
 import { useObjectUrl } from './useObjectUrl'
 
@@ -23,84 +19,56 @@ const SUPPORTED_IMAGE_TYPES = [
 	'image/gif',
 	'image/webp',
 ]
+// `capture` opens the camera only on touch devices
+const hasCamera = window.matchMedia?.('(pointer: coarse)').matches
 const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024
 
 export default function StepView({
 	inspection,
+	step,
 	media,
 }: {
 	inspection: FieldInspection
+	step: FieldStep
 	media: FieldMedia[]
 }) {
-	const { hiveId, steps, currentStep } = inspection
-	const step = steps[currentStep]
-	const next = steps[currentStep + 1]
-	const key = String(step.frameSideId)
-	const isDone = hasPhoto(step, media)
-	const hasSeveralSections = steps.some((item) => item.section !== step.section)
-
-	const goTo = (index: number) =>
-		updateFieldInspection(hiveId, { currentStep: index })
-
-	async function goNext() {
-		if (!isDone) await updateEntry(hiveId, key, { skipped: true })
-		await goTo(currentStep + 1)
-	}
+	const hasSeveralSections = inspection.steps.some(
+		(item) => item.section !== step.section
+	)
 
 	return (
 		<>
-			<div className={styles.body}>
-				<FrameMap inspection={inspection} media={media} onSelect={goTo} />
-				<h1 className={styles.target} aria-live="polite">
-					<span>
-						<T>Frame</T> {step.frame}
-					</span>
-					<span className={styles.side}>
-						{step.side === 'left' ? <T>left side</T> : <T>right side</T>}
-					</span>
-					{hasSeveralSections && (
-						<small>
-							<T>Section</T> {step.section}
-						</small>
-					)}
-				</h1>
-				<Photo key={key} inspection={inspection} step={step} media={media} />
-				<NoteEditor
-					key={`note-${key}`}
-					inspection={inspection}
-					noteKey={key}
-					media={media}
-				/>
-			</div>
-			<footer className={styles.footer}>
-				<button
-					type="button"
-					className={styles.bigButton}
-					disabled={currentStep === 0}
-					onClick={() => goTo(currentStep - 1)}
-				>
-					<T>Back</T>
-				</button>
-				<button
-					type="button"
-					className={`${styles.bigButton} ${isDone ? styles.primary : ''}`}
-					onClick={goNext}
-				>
-					<span>
-						<NextLabel step={step} next={next} />
-						{!isDone && (
-							<small>
-								<T>without photo</T>
-							</small>
-						)}
-					</span>
-				</button>
-			</footer>
+			<FrameMap inspection={inspection} media={media} section={step.section} />
+			<h1 className={styles.target} aria-live="polite">
+				<span>
+					<T>Frame</T> {step.frame}
+				</span>
+				<span className={styles.side}>
+					{step.side === 'left' ? <T>left side</T> : <T>right side</T>}
+				</span>
+				{hasSeveralSections && (
+					<small>
+						<T>Section</T> {step.section}
+					</small>
+				)}
+			</h1>
+			<Photo
+				key={step.frameSideId}
+				inspection={inspection}
+				step={step}
+				media={media}
+			/>
 		</>
 	)
 }
 
-function NextLabel({ step, next }: { step: FieldStep; next?: FieldStep }) {
+export function NextLabel({
+	step,
+	next,
+}: {
+	step: FieldStep
+	next?: FieldStep
+}) {
 	if (!next) return <T>Summary</T>
 	if (next.section !== step.section) return <T>Next section</T>
 	if (next.frame !== step.frame) return <T>Next frame</T>
@@ -169,8 +137,10 @@ function Photo({
 				<span aria-hidden="true">📷</span>
 				{photo || step.existingFileId ? (
 					<T>Replace photo</T>
-				) : (
+				) : hasCamera ? (
 					<T>Take photo</T>
+				) : (
+					<T>Choose photo</T>
 				)}
 			</button>
 			{error === 'format' && (
@@ -186,73 +156,6 @@ function Photo({
 					</T>
 				</p>
 			)}
-		</div>
-	)
-}
-
-/** Frames of the current section as seen from above, to find the right one in the hive. */
-function FrameMap({
-	inspection,
-	media,
-	onSelect,
-}: {
-	inspection: FieldInspection
-	media: FieldMedia[]
-	onSelect: (index: number) => void
-}) {
-	const { steps, currentStep, entries } = inspection
-	const current = steps[currentStep]
-	const frameLabel = t('Frame')
-	const frames = [
-		...new Set(
-			steps
-				.filter((step) => step.section === current.section)
-				.map((step) => step.frame)
-		),
-	]
-
-	return (
-		<div className={styles.map}>
-			{frames.map((frame) => {
-				const sides = steps
-					.map((step, index) => ({ step, index }))
-					.filter(
-						({ step }) =>
-							step.section === current.section && step.frame === frame
-					)
-				return (
-					<button
-						key={frame}
-						type="button"
-						aria-label={`${frameLabel} ${frame}`}
-						aria-current={frame === current.frame ? 'step' : undefined}
-						className={styles.mapFrame}
-						onClick={() => onSelect(sides[0].index)}
-					>
-						<span className={styles.mapSides}>
-							{sides.map(({ step, index }) => {
-								const key = String(step.frameSideId)
-								const notes = media.filter((item) => item.key === key)
-								return (
-									<i
-										key={key}
-										className={[
-											hasPhoto(step, media)
-												? styles.mapDone
-												: entries[key]?.skipped
-													? styles.mapSkipped
-													: '',
-											hasNotes(entries[key], notes) ? styles.mapNote : '',
-											index === currentStep ? styles.mapCurrent : '',
-										].join(' ')}
-									/>
-								)
-							})}
-						</span>
-						{frame}
-					</button>
-				)
-			})}
 		</div>
 	)
 }

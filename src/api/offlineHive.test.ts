@@ -25,6 +25,7 @@ it('reads a hive with frame sides from the cache', async () => {
 		document: parse(`query ($id: ID!) {
 			hive(id: $id) {
 				hiveNumber
+				inspectionCount
 				boxes { id frames { id leftSide { id } rightSide { id } } }
 			}
 		}`),
@@ -37,6 +38,7 @@ it('reads a hive with frame sides from the cache', async () => {
 	expect(JSON.parse(JSON.stringify(data))).toEqual({
 		hive: {
 			hiveNumber: 3,
+			inspectionCount: 0,
 			boxes: [
 				{
 					id: '70',

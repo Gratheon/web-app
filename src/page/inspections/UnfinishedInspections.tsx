@@ -25,13 +25,13 @@ export default function UnfinishedInspections({
 	return (
 		<section className={styles.card}>
 			<h2>
-				<T>Unfinished inspections on this device</T>
+				<T>Unfinished field inspections on this device</T>
 			</h2>
 			<ul className={styles.hiveLinks}>
 				{inspections.map(({ apiaryId, hiveId, hiveNumber }) => (
 					<li key={hiveId}>
 						<HiveLink
-							to={`/apiaries/${apiaryId}/hives/${hiveId}/inspect`}
+							to={`/inspections/field/${apiaryId}/${hiveId}`}
 							hiveId={hiveId}
 							hiveNumber={hiveNumber}
 							hive={hivesById.get(String(hiveId))}

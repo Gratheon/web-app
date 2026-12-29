@@ -128,6 +128,9 @@ export default {
 			return
 		}
 
+		// Lists of hives do not load it, but without it the whole hive would be null
+		hive.inspectionCount ??= 0
+
 		try {
 			hive.family = await db.family.where({ hiveId }).first()
 			//todo add file inside

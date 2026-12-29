@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 import {
-	addAudio,
 	deleteMedia,
 	EMPTY_ENTRY,
 	FieldInspection,
@@ -15,19 +14,16 @@ import T, { useTranslation as t } from '@/shared/translate'
 import styles from './styles.module.less'
 import { TagLabel, TAGS } from './tags'
 import { useObjectUrl } from './useObjectUrl'
-import VoiceRecorder from './VoiceRecorder'
 
 /** Mount it with `key={noteKey}`: the text field keeps its own state while typing. */
 export default function NoteEditor({
 	inspection,
 	noteKey,
 	media,
-	canRecord = true,
 }: {
 	inspection: FieldInspection
 	noteKey: string
 	media: FieldMedia[]
-	canRecord?: boolean
 }) {
 	const { hiveId } = inspection
 	const entry = inspection.entries[noteKey] || EMPTY_ENTRY
@@ -61,17 +57,12 @@ export default function NoteEditor({
 					)
 				})}
 			</div>
-			{canRecord && (
-				<VoiceRecorder
-					onRecorded={(file) => addAudio(inspection, noteKey, file)}
-				/>
-			)}
 			{recordings.map((item) => (
 				<Recording key={item.id} item={item} />
 			))}
 			<textarea
 				className={styles.text}
-				rows={2}
+				rows={3}
 				aria-label={label}
 				placeholder={label}
 				value={text}

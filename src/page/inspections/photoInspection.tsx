@@ -46,7 +46,7 @@ export type Photo = {
 
 let nextPhotoId = 1
 
-export default function NewInspectionPage() {
+export default function PhotoInspectionPage() {
 	const navigate = useNavigate()
 	const uploadFramePhoto = useFramePhotoUpload()
 	const { data, loading, error, errorNetwork } = useQuery(APIARIES_QUERY)
@@ -246,7 +246,9 @@ export default function NewInspectionPage() {
 		<main className={styles.page}>
 			<header className={styles.header}>
 				<h1>
-					<T>New inspection</T>
+					<T ctx="beehive inspection created later from already taken photos">
+						Inspection from photos
+					</T>
 				</h1>
 			</header>
 			<ErrorMsg error={error || errorNetwork} />
@@ -341,9 +343,8 @@ export default function NewInspectionPage() {
 				/>
 				<p className={styles.hint}>
 					<T>
-						Drop photos of all hives here at once, they are sorted by time.
-						Select photos (Shift selects a range), then place them into a hive
-						below.
+						Add photos of all hives at once, they are sorted by time. Select
+						photos, then place them into a hive.
 					</T>
 				</p>
 				{rejectedFiles.length > 0 && (
@@ -355,8 +356,13 @@ export default function NewInspectionPage() {
 						{rejectedFiles.join(', ')}
 					</p>
 				)}
+			</section>
+
+			<div
+				className={`${styles.workspace} ${unplaced.length > 0 ? styles.hasTray : ''}`}
+			>
 				{unplaced.length > 0 && (
-					<>
+					<section className={styles.trayPanel}>
 						<div className={styles.tray}>
 							{unplaced.map((photo) => (
 								<button
@@ -388,29 +394,30 @@ export default function NewInspectionPage() {
 								<T>Remove selected</T>
 							</Button>
 						</div>
-					</>
+					</section>
 				)}
-			</section>
-
-			{selectedHives.length > 0 && (
-				<h2>
-					4. <T>Place photos into hives</T>
-				</h2>
-			)}
-			{selectedHives.map(({ hiveId, hiveNumber }) => (
-				<HivePhotoSlots
-					key={hiveId}
-					hiveId={hiveId}
-					hiveNumber={hiveNumber}
-					photos={photosById}
-					placements={placements}
-					selectedCount={selectedPhotoIds.length}
-					unplacedCount={unplaced.length}
-					disabled={uploading}
-					onPlace={(slots, start) => place(hiveId, slots, start)}
-					onRemove={unplace}
-				/>
-			))}
+				{selectedHives.length > 0 && (
+					<section className={styles.step}>
+						<h2>
+							4. <T>Place photos into hives</T>
+						</h2>
+						{selectedHives.map(({ hiveId, hiveNumber }) => (
+							<HivePhotoSlots
+								key={hiveId}
+								hiveId={hiveId}
+								hiveNumber={hiveNumber}
+								photos={photosById}
+								placements={placements}
+								selectedCount={selectedPhotoIds.length}
+								unplacedCount={unplaced.length}
+								disabled={uploading}
+								onPlace={(slots, start) => place(hiveId, slots, start)}
+								onRemove={unplace}
+							/>
+						))}
+					</section>
+				)}
+			</div>
 
 			<footer className={styles.footer}>
 				<span aria-live="polite">

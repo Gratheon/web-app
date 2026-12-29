@@ -32,6 +32,34 @@ export const APIARIES_QUERY = gql`
 	}
 `
 
+// Fills the offline cache, so that any hive can be inspected without a connection
+export const HIVE_FRAMES_QUERY = gql`
+	query inspectionHiveFrames {
+		apiaries {
+			id
+			hives {
+				id
+				boxes {
+					id
+					position
+					type
+					frames {
+						id
+						position
+						type
+						leftSide {
+							id
+						}
+						rightSide {
+							id
+						}
+					}
+				}
+			}
+		}
+	}
+`
+
 // `hive` of an item is deliberately not requested: the offline cache would
 // treat the calendar item as its apiary. Hives are resolved via source.hiveId.
 export const INSPECTION_HISTORY_QUERY = gql`

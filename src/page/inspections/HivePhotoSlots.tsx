@@ -9,7 +9,7 @@ import T, { useTranslation as t } from '@/shared/translate'
 import { HIVE_STATE_QUERY } from './queries'
 import { buildSections, FrameSlot, listSlots, Placements } from './slots'
 import styles from './styles.module.less'
-import type { Photo } from './newInspection'
+import type { Photo } from './photoInspection'
 
 type HivePhotoSlotsProps = {
 	hiveId: number

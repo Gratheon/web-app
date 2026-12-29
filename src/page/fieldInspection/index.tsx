@@ -6,6 +6,7 @@ import { useQuery } from '@/api'
 import { useConfirm } from '@/hooks/useConfirm'
 import useNetworkStatus from '@/hooks/useNetworkStatus'
 import {
+	addAudio,
 	discardFieldInspection,
 	FieldInspection,
 	FieldMedia,
@@ -28,15 +29,14 @@ import Loader from '@/shared/loader'
 import ErrorMsg from '@/shared/messageError'
 import T, { useTranslation as t } from '@/shared/translate'
 
-import StepView from './StepView'
+import Draft from './Draft'
 import styles from './styles.module.less'
-import Summary from './Summary'
+import { useVoiceRecorder } from './useVoiceRecorder'
 
 export default function FieldInspectionPage() {
 	const params = useParams()
 	const hiveId = Number(params.hiveId)
 	const apiaryId = Number(params.apiaryId)
-	const hiveUrl = `/apiaries/${apiaryId}/hives/${hiveId}`
 	const navigate = useNavigate()
 	const { confirm, ConfirmDialog } = useConfirm()
 	const closeLabel = t('Close')
@@ -56,16 +56,26 @@ export default function FieldInspectionPage() {
 	const wasOpen = useRef(false)
 	const isLeaving = useRef(false)
 	if (inspection && inspection.status !== 'done') wasOpen.current = true
+	// Kept for a recording that ends after the page is closed
+	const lastInspection = useRef<FieldInspection | null>(null)
+	if (inspection) lastInspection.current = inspection
+	const recorder = useVoiceRecorder(async (file) => {
+		if (lastInspection.current) await addAudio(lastInspection.current, file)
+	})
 
 	const isSaved = inspection?.status === 'done' && wasOpen.current
 	const isActive = inspection && inspection.status !== 'done'
 
 	async function close() {
-		if (inspection?.status === 'draft' && isEmpty(inspection, media)) {
+		await recorder.stop()
+		if (
+			inspection?.status === 'draft' &&
+			isEmpty(inspection, await listMedia(hiveId))
+		) {
 			isLeaving.current = true
 			await discardFieldInspection(hiveId)
 		}
-		navigate(hiveUrl)
+		navigate('/inspections')
 	}
 
 	async function discard() {
@@ -75,8 +85,9 @@ export default function FieldInspectionPage() {
 		)
 		if (!confirmed) return
 		isLeaving.current = true
+		await recorder.stop()
 		await discardFieldInspection(hiveId)
-		navigate(hiveUrl)
+		navigate('/inspections')
 	}
 
 	return (
@@ -119,13 +130,14 @@ export default function FieldInspectionPage() {
 				!isActive &&
 				!isSaved &&
 				!isLeaving.current && <Start hiveId={hiveId} apiaryId={apiaryId} />}
-			{isActive &&
-				inspection.status === 'draft' &&
-				(inspection.currentStep < inspection.steps.length ? (
-					<StepView inspection={inspection} media={media} />
-				) : (
-					<Summary inspection={inspection} media={media} onDiscard={discard} />
-				))}
+			{inspection?.status === 'draft' && (
+				<Draft
+					inspection={inspection}
+					media={media}
+					recorder={recorder}
+					onDiscard={discard}
+				/>
+			)}
 			{inspection?.status === 'finishing' && (
 				<Saving
 					onEdit={() => updateFieldInspection(hiveId, { status: 'draft' })}
@@ -141,18 +153,20 @@ export default function FieldInspectionPage() {
 					<button
 						type="button"
 						className={`${styles.bigButton} ${styles.primary}`}
-						onClick={() =>
-							navigate(`${hiveUrl}/inspections/${inspection.inspectionId}`)
-						}
+						onClick={() => navigate('/inspections/field')}
 					>
-						<T>Open inspection</T>
+						<T>Inspect another hive</T>
 					</button>
 					<button
 						type="button"
 						className={styles.bigButton}
-						onClick={() => navigate(`/apiaries/${apiaryId}`)}
+						onClick={() =>
+							navigate(
+								`/apiaries/${apiaryId}/hives/${hiveId}/inspections/${inspection.inspectionId}`
+							)
+						}
 					>
-						<T>To the apiary</T>
+						<T>Open inspection</T>
 					</button>
 				</div>
 			)}
@@ -163,7 +177,7 @@ export default function FieldInspectionPage() {
 
 function isEmpty(inspection: FieldInspection, media: FieldMedia[]) {
 	return (
-		media.length === 0 &&
+		!media.some((item) => !item.discarded) &&
 		!Object.values(inspection.entries).some((entry) => hasNotes(entry))
 	)
 }
@@ -238,8 +252,8 @@ function Start({ hiveId, apiaryId }: { hiveId: number; apiaryId: number }) {
 			{data && !hive && (
 				<p>
 					<T>
-						This hive is not available offline. Open its page once with a
-						connection.
+						This hive is not available offline. Open the list of hives for a
+						field inspection once with a connection.
 					</T>
 				</p>
 			)}

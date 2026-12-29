@@ -64,7 +64,7 @@ describe('field inspection sync', () => {
 
 	it('completes the inspection with notes after everything is uploaded', async () => {
 		await addPhoto(await current(), steps[0], file('a.jpg'))
-		await addAudio(await current(), '12', file('note.wav'))
+		await addAudio(await current(), file('note.wav'))
 		await updateEntry(hiveId, HIVE_KEY, { text: ' Calm bees ' })
 		await updateEntry(hiveId, '11', { tags: ['EGGS'] })
 		await sync()
@@ -78,7 +78,12 @@ describe('field inspection sync', () => {
 			id,
 			startedAt,
 			notes: [
-				{ frameSideId: null, tags: [], text: 'Calm bees', audio: [] },
+				{
+					frameSideId: null,
+					tags: [],
+					text: 'Calm bees',
+					audio: [{ url: 'note.wav', transcript: 'Queen seen' }],
+				},
 				{
 					frameSideId: 11,
 					section: 1,
@@ -87,15 +92,6 @@ describe('field inspection sync', () => {
 					tags: ['EGGS'],
 					text: '',
 					audio: [],
-				},
-				{
-					frameSideId: 12,
-					section: 1,
-					frame: 1,
-					side: 'right',
-					tags: [],
-					text: '',
-					audio: [{ url: 'note.wav', transcript: 'Queen seen' }],
 				},
 			],
 			sidesWithoutPhoto: [{ section: 1, frame: 1, side: 'right' }],
@@ -248,6 +244,15 @@ describe('field inspection sync', () => {
 		expect(await getFieldInspection(hiveId)).toBeUndefined()
 		expect(await listUnfinishedInspections()).toEqual([])
 		expect(await getPendingWork()).toBe('')
+	})
+
+	it('ignores a recording that ends after the inspection is deleted', async () => {
+		const deleted = await current()
+		await discardFieldInspection(hiveId)
+		await start()
+		await addAudio(deleted, file('note.wav'))
+
+		expect(await listMedia(hiveId)).toEqual([])
 	})
 
 	it('continues an unfinished inspection instead of starting a new one', async () => {

@@ -45,7 +45,7 @@ export type FieldMedia = {
 	kind: 'photo' | 'audio'
 	hiveId: number
 	userId: string
-	/** Frame side ID or HIVE_KEY */
+	/** Frame side ID, HIVE_KEY for recordings */
 	key: string
 	createdAt: number
 	file?: File
@@ -213,12 +213,22 @@ export async function addPhoto(
 	)
 }
 
-export async function addAudio(
-	inspection: FieldInspection,
-	key: string,
-	file: File
-) {
-	await fieldDb.media.add({ ...newMedia(inspection, 'audio', key), file })
+export async function addAudio(inspection: FieldInspection, file: File) {
+	await fieldDb.transaction(
+		'rw',
+		fieldDb.inspections,
+		fieldDb.media,
+		async () => {
+			const current = await fieldDb.inspections.get(inspection.hiveId)
+			// Deleted or completed while the recording was being saved, the next
+			// inspection of the hive must not get it
+			if (current?.id !== inspection.id || current.status === 'done') return
+			await fieldDb.media.add({
+				...newMedia(inspection, 'audio', HIVE_KEY),
+				file,
+			})
+		}
+	)
 }
 
 export async function updateMedia(id: string, changes: Partial<FieldMedia>) {

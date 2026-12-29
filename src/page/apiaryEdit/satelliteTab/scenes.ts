@@ -50,3 +50,23 @@ export function getGradient({ stops }: LayerScale) {
 	)
 	return `linear-gradient(to right, ${colors.join(', ')})`
 }
+
+const MIN_TICK_GAP = 0.06
+
+export function getMonthTicks(scenes: Scene[]) {
+	const minGap = (scenes.length - 1) * MIN_TICK_GAP
+	return scenes
+		.map(({ date }, value) => ({ value, date: new Date(date) }))
+		.filter(
+			({ value }) =>
+				value === 0 ||
+				scenes[value].date.slice(0, 7) !== scenes[value - 1].date.slice(0, 7)
+		)
+		.reduceRight<{ value: number; date: Date }[]>(
+			(ticks, tick) =>
+				ticks.length === 0 || ticks[0].value - tick.value >= minGap
+					? [tick, ...ticks]
+					: ticks,
+			[]
+		)
+}

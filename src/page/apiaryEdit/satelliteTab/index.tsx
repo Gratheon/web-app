@@ -11,12 +11,14 @@ import 'leaflet/dist/leaflet.css'
 import Loader from '@/shared/loader'
 import ErrorMsg from '@/shared/messageError'
 import { Tab, TabBar } from '@/shared/tab'
-import T from '@/shared/translate'
+import TimelineSlider from '@/shared/timelineSlider'
+import T, { useTranslation } from '@/shared/translate'
 
 import { RADIUS_METERS } from '../pollinationTab/geometry'
 import {
 	getGradient,
 	getImageUrl,
+	getMonthTicks,
 	loadScenes,
 	type LayerId,
 	type SceneList,
@@ -92,6 +94,7 @@ export default function SatelliteTab({
 	initialLayer = 'color',
 	hasEstonianPhoto = false,
 }: SatelliteTabProps) {
+	const dateLabel = useTranslation('Date')
 	const [sceneList, setSceneList] = useState<SceneList | null>(null)
 	const [error, setError] = useState<Error | null>(null)
 	const [layerId, setLayerId] = useState<LayerId>(initialLayer)
@@ -165,17 +168,17 @@ export default function SatelliteTab({
 			</TabBar>
 
 			<div className={styles.controls}>
-				<label className={styles.date}>
+				<div className={styles.date}>
 					<strong>{formatDate(scene.date)}</strong>
-					<input
-						type="range"
-						min={0}
-						max={sceneList.scenes.length - 1}
+					<TimelineSlider
 						value={sceneIndex}
-						aria-valuetext={formatDate(scene.date)}
-						onInput={(event: any) => setSceneIndex(+event.target.value)}
+						max={sceneList.scenes.length - 1}
+						months={getMonthTicks(sceneList.scenes)}
+						label={dateLabel}
+						valueText={formatDate(scene.date)}
+						onChange={setSceneIndex}
 					/>
-				</label>
+				</div>
 				<label className={styles.opacity}>
 					<T>Opacity</T>
 					<input

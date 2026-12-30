@@ -1,4 +1,6 @@
 import Frame from './boxFrame'
+import QueenCellBadge from './QueenCellBadge'
+import { getQueenCellFinding, type QueenCellFile } from './queenCells'
 import { activeFrameDragPayload } from './useFrameDragHandlers'
 import { BOX_SLOT_CAPACITY, getSlotCapacity } from './boxConstants'
 import { LIST_SLOT_WIDTH_PX, VISUAL_FRAME_TOTAL_WIDTH_PX } from './geometry'
@@ -26,6 +28,7 @@ type FrameSlotsProps = {
 		event: React.DragEvent<HTMLDivElement>,
 		targetIndex: number
 	) => void
+	queenCellFiles: Record<number, QueenCellFile>
 	selectedFrameIds: number[]
 	setDragHoverIndex: (index: number | null) => void
 	slotRenderStartIndex: number
@@ -54,6 +57,7 @@ export function renderFrameSlots({
 	onNativeDragOver,
 	onNativeDragStart,
 	onNativeDropAtIndex,
+	queenCellFiles,
 	selectedFrameIds,
 	setDragHoverIndex,
 	slotRenderStartIndex,
@@ -113,6 +117,8 @@ export function renderFrameSlots({
 		const isFrameDragged =
 			!isEmptySlot && activeFrameDragPayload?.frameId === frame.id
 
+		const queenCell =
+			editable && frame ? getQueenCellFinding(frame, queenCellFiles) : null
 		const slotIsHovered = dragHoverIndex === i
 		framesDiv.push(
 			<div
@@ -139,6 +145,7 @@ export function renderFrameSlots({
 					void onNativeDropAtIndex(event, i)
 				}}
 				style={{
+					position: 'relative',
 					display: displayMode === 'visual' ? 'block' : 'inline-block',
 					flex:
 						displayMode === 'visual'
@@ -162,6 +169,12 @@ export function renderFrameSlots({
 					transition: 'background-color 120ms ease, outline-color 120ms ease',
 				}}
 			>
+				{queenCell && (
+					<QueenCellBadge
+						confidence={queenCell.confidence}
+						url={`/apiaries/${apiaryId}/hives/${hiveId}/box/${box.id}/frame/${frame.id}/${queenCell.frameSideId}`}
+					/>
+				)}
 				{!isEmptySlot && (
 					<Frame
 						key={frame.id}

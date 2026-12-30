@@ -23,6 +23,7 @@ import {
 } from './geometry'
 import { useBoxFrames } from './useBoxFrames'
 import { useFrameDragHandlers } from './useFrameDragHandlers'
+import { useQueenCellFiles } from './useQueenCellFiles'
 
 export default function Box({
 	box,
@@ -56,6 +57,7 @@ export default function Box({
 	})
 
 	const safeFrames = Array.isArray(frames) ? frames : []
+	const queenCellFiles = useQueenCellFiles(safeFrames, editable)
 	const positionedFrames = getPositionedFrames(safeFrames)
 	const slotRenderStartIndex = getSlotRenderStartIndex(
 		box.type,
@@ -116,6 +118,7 @@ export default function Box({
 			onNativeDragOver,
 			onNativeDragStart,
 			onNativeDropAtIndex,
+			queenCellFiles,
 			selectedFrameIds,
 			setDragHoverIndex,
 			slotRenderStartIndex,

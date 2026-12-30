@@ -82,6 +82,7 @@ function Section({ frameId }: { frameId?: string }) {
 		onNativeDragOver: () => {},
 		onNativeDragStart: () => {},
 		onNativeDropAtIndex: () => {},
+		queenCellFiles: {},
 		selectedFrameIds: selection.selectedFrames.map((frame) => +frame.id),
 		setDragHoverIndex: () => {},
 		slotRenderStartIndex: 0,

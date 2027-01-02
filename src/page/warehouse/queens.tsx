@@ -849,7 +849,7 @@ export default function WarehouseQueensPage() {
 						<ViewSwitch
 							className={styles.viewModeToggle}
 							value={viewMode}
-							onChange={setViewMode}
+							onChange={(mode) => setViewMode(mode as ViewMode)}
 							options={[
 								{
 									value: 'LIST',

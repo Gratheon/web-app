@@ -2,7 +2,7 @@
 // allows you to do things like:
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
-import { expect } from 'vitest';
+import { afterAll, expect } from 'vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';
 
 // Extend Vitest's expect with jest-dom matchers
@@ -55,5 +55,15 @@ if (typeof window !== 'undefined' && !hasUsableStorage(window.localStorage)) {
 		value: storage,
 	})
 }
+
+// Preact runs effects on a 35 ms fallback timer, which fails once jsdom is torn down.
+const PREACT_EFFECT_TIMEOUT_MS = 50
+const realSetTimeout = globalThis.setTimeout
+afterAll(
+	() =>
+		new Promise<void>((resolve) => {
+			realSetTimeout(resolve, PREACT_EFFECT_TIMEOUT_MS)
+		})
+)
 
 // You can add other global setup here if needed

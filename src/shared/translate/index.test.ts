@@ -182,6 +182,25 @@ describe('useTranslation', () => {
 		expect(mocks.fetchTranslationWithRemoteMock).not.toHaveBeenCalled()
 	})
 
+	it('shows a fetched translation on the first view and requests it once per language', async () => {
+		mocks.currentUser = { lang: 'ru' }
+		vi.mocked(getTranslation).mockResolvedValue(null)
+		mocks.fetchTranslationWithRemoteMock.mockResolvedValue('Матки')
+		const Probe = () => h('div', null, useTranslation('Uncached queens', 'x'))
+
+		await act(async () => {
+			render(h(Probe, null), container)
+		})
+		await flushPostLoadQueries()
+
+		expect(container.textContent).toBe('Матки')
+		expect(
+			mocks.fetchTranslationWithRemoteMock.mock.calls.filter(
+				([, lang]) => lang === 'ru'
+			)
+		).toHaveLength(1)
+	})
+
 	it('uses query string language and fetches uncached public-page translations without auth delay', async () => {
 		window.history.replaceState({}, '', '/account/authenticate/?lang=et')
 		vi.mocked(getTranslation).mockResolvedValue(null)

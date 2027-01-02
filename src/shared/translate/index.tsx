@@ -510,21 +510,16 @@ export default function T({ children, ctx, ns }: TProps) {
 
 export function useTranslation(key: string, ctx?: string, ns?: string) {
 	const [translatedText, setTranslatedText] = useState(key)
-	const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false)
-	const [cacheResolved, setCacheResolved] = useState(false)
 	const lang = useStableUserLanguage()
 	const cacheKey = getCacheKey(key, lang, ctx, ns)
 
 	const [cachedTranslation, setCachedTranslation] = useState<{
-		translationId: number
+		cacheKey: string
 		value: string | null
 	} | null>(null)
 
 	useEffect(() => {
 		let cancelled = false
-
-		setCachedTranslation(null)
-		setCacheResolved(false)
 
 		const cleanup = scheduleAfterInitialRender(() => {
 			void import('@/models/translations')
@@ -533,19 +528,17 @@ export function useTranslation(key: string, ctx?: string, ns?: string) {
 					if (!translation) return null
 
 					const value = await getTranslationValue(translation.id, lang)
-					return { translationId: translation.id, value }
+					return value
 				})
-				.then((translation) => {
+				.then((value) => {
 					if (!cancelled) {
-						setCachedTranslation(translation)
-						setCacheResolved(true)
+						setCachedTranslation({ cacheKey, value })
 					}
 				})
 				.catch((error) => {
 					if (!cancelled) {
 						console.warn('[translate] Failed to read cached translation', error)
-						setCachedTranslation(null)
-						setCacheResolved(true)
+						setCachedTranslation({ cacheKey, value: null })
 					}
 				})
 		})
@@ -554,18 +547,19 @@ export function useTranslation(key: string, ctx?: string, ns?: string) {
 			cancelled = true
 			cleanup()
 		}
-	}, [key, lang, ns, ctx])
+	}, [key, lang, ns, ctx, cacheKey])
 
 	useEffect(() => {
 		const runtimeValue = runtimeTranslationCache.get(cacheKey)
 		if (runtimeValue) {
 			setTranslatedText(runtimeValue)
 		}
-		setHasAttemptedFetch(false)
 	}, [key, lang, ns, ctx, cacheKey])
 
 	useEffect(() => {
-		if (cachedTranslation?.value) {
+		if (cachedTranslation?.cacheKey !== cacheKey) return
+
+		if (cachedTranslation.value) {
 			runtimeTranslationCache.set(cacheKey, cachedTranslation.value)
 			debugTranslation('cache hit', {
 				key,
@@ -578,65 +572,47 @@ export function useTranslation(key: string, ctx?: string, ns?: string) {
 			return
 		}
 
-		if (
-			cacheResolved &&
-			(cachedTranslation === null || cachedTranslation?.value === null) &&
-			!hasAttemptedFetch
-		) {
-			debugTranslation('cache miss, fetching remote', {
-				key,
-				context: ctx,
-				namespace: ns,
-				lang,
+		debugTranslation('cache miss, fetching remote', {
+			key,
+			context: ctx,
+			namespace: ns,
+			lang,
+		})
+		let cancelled = false
+
+		import('@/models/translationService')
+			.then(({ fetchTranslationWithRemote }) =>
+				fetchTranslationWithRemote(key, lang, ctx, ns)
+			)
+			.then((text) => {
+				if (!cancelled) {
+					runtimeTranslationCache.set(cacheKey, text)
+					debugTranslation('remote resolved', {
+						key,
+						context: ctx,
+						namespace: ns,
+						lang,
+						text,
+					})
+					setTranslatedText(text)
+				}
 			})
-			setHasAttemptedFetch(true)
+			.catch((error) => {
+				if (!cancelled) {
+					console.error('Translation fetch error:', error)
+				}
+			})
 
-			let cancelled = false
-
-			import('@/models/translationService')
-				.then(({ fetchTranslationWithRemote }) =>
-					fetchTranslationWithRemote(key, lang, ctx, ns)
-				)
-				.then((text) => {
-					if (!cancelled) {
-						runtimeTranslationCache.set(cacheKey, text)
-						debugTranslation('remote resolved', {
-							key,
-							context: ctx,
-							namespace: ns,
-							lang,
-							text,
-						})
-						setTranslatedText(text)
-					}
-				})
-				.catch((error) => {
-					if (!cancelled) {
-						console.error('Translation fetch error:', error)
-					}
-				})
-
-			return () => {
-				cancelled = true
-			}
+		return () => {
+			cancelled = true
 		}
-	}, [
-		cacheResolved,
-		cachedTranslation,
-		key,
-		lang,
-		ctx,
-		ns,
-		hasAttemptedFetch,
-		cacheKey,
-	])
+	}, [cachedTranslation, key, lang, ctx, ns, cacheKey])
 
 	return translatedText
 }
 
 export function usePlural(count: number, key: string, ns?: string) {
 	const [translatedText, setTranslatedText] = useState(key)
-	const [hasAttemptedFetch, setHasAttemptedFetch] = useState(false)
 	const [pluralCacheResolved, setPluralCacheResolved] = useState(false)
 	const lang = useStableUserLanguage()
 	const pluralForm = getPluralForm(count, lang)
@@ -683,10 +659,6 @@ export function usePlural(count: number, key: string, ns?: string) {
 	}, [key, lang, ns])
 
 	useEffect(() => {
-		setHasAttemptedFetch(false)
-	}, [key, lang, ns])
-
-	useEffect(() => {
 		if (cachedPlural?.pluralData?.[pluralForm]) {
 			setTranslatedText(cachedPlural.pluralData[pluralForm])
 			return
@@ -694,11 +666,8 @@ export function usePlural(count: number, key: string, ns?: string) {
 
 		if (
 			pluralCacheResolved &&
-			(cachedPlural === null || cachedPlural?.pluralData === null) &&
-			!hasAttemptedFetch
+			(cachedPlural === null || cachedPlural?.pluralData === null)
 		) {
-			setHasAttemptedFetch(true)
-
 			let cancelled = false
 
 			import('@/models/translationService')
@@ -720,15 +689,7 @@ export function usePlural(count: number, key: string, ns?: string) {
 				cancelled = true
 			}
 		}
-	}, [
-		pluralCacheResolved,
-		cachedPlural,
-		key,
-		lang,
-		pluralForm,
-		ns,
-		hasAttemptedFetch,
-	])
+	}, [pluralCacheResolved, cachedPlural, key, lang, pluralForm, ns])
 
 	return translatedText
 }

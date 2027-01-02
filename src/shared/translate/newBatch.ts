@@ -69,6 +69,22 @@ interface TranslationRequest {
 	reject: (error: any) => void
 }
 
+// The API returns only plural forms for countable words, even when a plain label is requested.
+function withValuesFromPlurals(key: string, translation: any) {
+	if (translation.values || !translation.plurals) return translation
+
+	const pluralForms = ['other', 'few', 'many']
+	const order = key.toLowerCase().endsWith('s')
+		? [...pluralForms, 'one', 'zero', 'two']
+		: ['one', ...pluralForms, 'zero', 'two']
+	const values: Record<string, string> = {}
+	for (const [lang, forms] of Object.entries<any>(translation.plurals)) {
+		const form = order.find((name) => forms?.[name])
+		if (form) values[lang] = forms[form]
+	}
+	return { ...translation, values }
+}
+
 class NewTranslationBatcher {
 	private queue: TranslationRequest[] = []
 	private timer: ReturnType<typeof setTimeout> | null = null
@@ -249,14 +265,15 @@ class NewTranslationBatcher {
 		const persistedRecords = new Set<string>()
 
 		for (const req of batch) {
-			const translation = translations.find((trans: any) =>
+			const match = translations.find((trans: any) =>
 				this.isTranslationMatch(req, trans)
 			)
 
-			if (!translation) {
+			if (!match) {
 				req.reject(new Error('Translation not found'))
 				continue
 			}
+			const translation = withValuesFromPlurals(req.key, match)
 
 			await this.persistTranslationForRequest(
 				req,
@@ -342,28 +359,6 @@ class NewTranslationBatcher {
 					translationId: persistedTranslationId,
 					lang,
 					value: value as string,
-				})
-			}
-		} else if (trans.plurals && !trans.values) {
-			for (const [lang, pluralData] of Object.entries(trans.plurals)) {
-				if (req.lang && lang !== req.lang) {
-					continue
-				}
-				const pd = pluralData as any
-				const rawValue =
-					pd?.other ||
-					pd?.few ||
-					pd?.many ||
-					pd?.one ||
-					pd?.zero ||
-					pd?.two ||
-					req.key
-				const capitalizedValue = rawValue.charAt(0) + rawValue.slice(1)
-
-				await upsertTranslationValue({
-					translationId: persistedTranslationId,
-					lang,
-					value: capitalizedValue as string,
 				})
 			}
 		}

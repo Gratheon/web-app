@@ -71,6 +71,40 @@ describe('newTranslationBatcher', () => {
 		)
 	})
 
+	it('resolves and caches plain labels when only plural forms are returned', async () => {
+		const forms = { one: 'Матка', few: 'Матки', many: 'Маток' }
+		mocks.toPromiseMock.mockResolvedValue({
+			data: {
+				getTranslations: ['Queens', 'Queen'].map((key, index) => ({
+					id: String(index + 1),
+					key,
+					context: null,
+					namespace: null,
+					values: null,
+					plurals: { ru: forms },
+				})),
+			},
+		})
+
+		const [plural, singular] = await Promise.all([
+			newTranslationBatcher.request(
+				'Queens',
+				false,
+				undefined,
+				undefined,
+				'ru'
+			),
+			newTranslationBatcher.request('Queen', false, undefined, undefined, 'ru'),
+		])
+
+		expect(plural.values.ru).toBe('Матки')
+		expect(singular.values.ru).toBe('Матка')
+		expect(
+			mocks.upsertTranslationValueMock.mock.calls.map(([entry]) => entry.value)
+		).toEqual(['Матки', 'Матка'])
+		expect(mocks.upsertPluralFormMock).toHaveBeenCalledTimes(2)
+	})
+
 	it('does not deduplicate requests that differ by context', async () => {
 		mocks.toPromiseMock.mockResolvedValue({
 			data: {

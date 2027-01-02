@@ -8,6 +8,8 @@ import LeftChevron from '@/icons/leftChevron'
 import RightChevron from '@/icons/rightChevron'
 import PlusIcon from '@/icons/plusIcon'
 import DayEventsModal from './DayEventsModal'
+import CalendarItemText from './CalendarItemText'
+import { listQueens } from './queenStages'
 import type { CalendarItem } from './types'
 
 const CALENDAR_QUERY = gql`
@@ -78,7 +80,15 @@ const HIVES_QUERY = gql`
 			hives {
 				id
 				hiveNumber
+				families {
+					id
+					name
+				}
 			}
+		}
+		warehouseQueens {
+			id
+			name
 		}
 	}
 `
@@ -119,8 +129,8 @@ function timelineClass(item: CalendarItem) {
 }
 
 function timelineDate(item: CalendarItem) {
-	// Custom events are whole-day: a local time would show a meaningless hour or the previous day.
-	return item.kind === 'USER_EVENT'
+	// Custom events and queen stages are whole-day: a local time would show a meaningless hour or the previous day.
+	return item.kind === 'USER_EVENT' || item.sourceType === 'QUEEN_MILESTONE'
 		? formatDateTimeByLocale(item.date, {
 				dateStyle: 'medium',
 				timeZone: 'UTC',
@@ -138,12 +148,15 @@ export default function CalendarPage() {
 		'QUEEN_MILESTONE',
 		'CUSTOM_EVENT',
 	])
+	const [queenId, setQueenId] = React.useState<string | null>(null)
 	const [selectedDay, setSelectedDay] = React.useState<string | null>(null)
 	const addEventLabel = t('Add event')
 	// Hooks must not be called inside the item loop: the number of items changes between renders.
 	const generatedReminderLabel = t('Generated reminder')
 	const historicalRecordLabel = t('Historical record')
 	const userEventLabel = t('My event')
+	const allQueensLabel = t('All queens')
+	const unnamedQueenLabel = t('Unnamed Queen')
 	const previousMonthLabel = t('Previous Month')
 	const nextMonthLabel = t('Next Month')
 	const [activeTab, setActiveTab] = React.useState<'calendar' | 'chronology'>(
@@ -152,6 +165,10 @@ export default function CalendarPage() {
 
 	const { data: hivesData } = useQuery(HIVES_QUERY)
 	const apiaries = hivesData?.apiaries || []
+	const queens = React.useMemo(
+		() => listQueens(hivesData, apiaryId, hiveId),
+		[hivesData, apiaryId, hiveId]
+	)
 
 	const input = React.useMemo(() => {
 		const fromDate = calendarStartDate(baseDate)
@@ -175,8 +192,20 @@ export default function CalendarPage() {
 	})
 	const payload = data?.calendar
 	// The API treats an empty source-type list as "all", so preserve an empty UI selection here.
-	const items: CalendarItem[] =
-		sourceTypes.length > 0 ? payload?.items || [] : []
+	const items: CalendarItem[] = React.useMemo(() => {
+		const all: CalendarItem[] =
+			sourceTypes.length > 0 ? [...(payload?.items || [])] : []
+		all.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+		if (!queenId) return all
+		return all.filter(
+			(item) =>
+				item.sourceType !== 'QUEEN_MILESTONE' ||
+				String(item.source.familyId) === queenId
+		)
+	}, [payload, sourceTypes, queenId])
+	const hasQueenStages = items.some(
+		(item) => item.sourceType === 'QUEEN_MILESTONE'
+	)
 
 	const grouped = React.useMemo(() => {
 		const map = new Map<string, CalendarItem[]>()
@@ -231,13 +260,13 @@ export default function CalendarPage() {
 
 	const reload = () => reexecuteQuery({ requestPolicy: 'network-only' })
 
-	const handleEventAdded = () => {
+	const handleSaved = (sourceType: string) => {
 		setSelectedDay(null)
-		if (sourceTypes.includes('CUSTOM_EVENT')) {
+		if (sourceTypes.includes(sourceType)) {
 			reload()
 		} else {
 			// Changing the filter refetches the query and makes the new event visible.
-			toggleSourceType('CUSTOM_EVENT')
+			toggleSourceType(sourceType)
 		}
 	}
 
@@ -268,6 +297,7 @@ export default function CalendarPage() {
 						onChange={(e) => {
 							setApiaryId((e.target as HTMLSelectElement).value || null)
 							setHiveId(null)
+							setQueenId(null)
 						}}
 						className={styles.select}
 					>
@@ -283,9 +313,10 @@ export default function CalendarPage() {
 
 					<select
 						value={hiveId || ''}
-						onChange={(e) =>
+						onChange={(e) => {
 							setHiveId((e.target as HTMLSelectElement).value || null)
-						}
+							setQueenId(null)
+						}}
 						disabled={!apiaryId}
 						className={styles.select}
 					>
@@ -298,6 +329,25 @@ export default function CalendarPage() {
 							</option>
 						))}
 					</select>
+
+					{queens.length > 0 && (
+						<select
+							value={queenId || ''}
+							aria-label={allQueensLabel}
+							onChange={(e) =>
+								setQueenId((e.target as HTMLSelectElement).value || null)
+							}
+							disabled={!sourceTypes.includes('QUEEN_MILESTONE')}
+							className={styles.select}
+						>
+							<option value="">{allQueensLabel}</option>
+							{queens.map((queen) => (
+								<option key={queen.id} value={queen.id}>
+									{queen.name || unnamedQueenLabel}
+								</option>
+							))}
+						</select>
+					)}
 
 					<div className={styles.checkboxGroup}>
 						<label>
@@ -384,6 +434,17 @@ export default function CalendarPage() {
 					<T>Calendar could not be loaded.</T> {error.message}
 				</p>
 			)}
+			{data &&
+				queens.length > 0 &&
+				sourceTypes.includes('QUEEN_MILESTONE') &&
+				!hasQueenStages && (
+					<p className={styles.hint}>
+						<T>
+							No queen stages in this period. Click a day and record a stage to
+							see the forecast of the queen cycle.
+						</T>
+					</p>
+				)}
 			<div className={styles.tabs} role="tablist" aria-label="Calendar views">
 				<button
 					type="button"
@@ -462,7 +523,7 @@ export default function CalendarPage() {
 											className={dotClass(item)}
 											title={item.label.fallback}
 										>
-											{item.label.fallback}
+											<CalendarItemText item={item} />
 										</span>
 									))}
 								</div>
@@ -507,7 +568,9 @@ export default function CalendarPage() {
 						return (
 							<article key={item.id} className={timelineClass(item)}>
 								<time>{timelineDate(item)}</time>
-								<h3 className={styles.eventText}>{item.label.fallback}</h3>
+								<h3 className={styles.eventText}>
+									<CalendarItemText item={item} />
+								</h3>
 								<p>
 									{item.details?.fallback ||
 										(item.kind === 'GENERATED_REMINDER'
@@ -531,7 +594,13 @@ export default function CalendarPage() {
 					day={selectedDay}
 					items={grouped.get(selectedDay) || []}
 					onClose={() => setSelectedDay(null)}
-					onAdded={handleEventAdded}
+					queens={queens}
+					selectedQueenId={queenId}
+					onAdded={() => handleSaved('CUSTOM_EVENT')}
+					onQueenStageSaved={(familyId) => {
+						if (queenId) setQueenId(familyId)
+						handleSaved('QUEEN_MILESTONE')
+					}}
 					onDeleted={reload}
 				/>
 			)}

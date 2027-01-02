@@ -4,11 +4,12 @@ import Dexie from 'dexie'
 import { addCustomIndexes } from './addCustomIndexes.ts'
 
 const DB_NAME = 'gratheon'
-export const DB_VERSION = 108
+export const DB_VERSION = 109
 const SCHEMA_SYNC_HMR_FLAG = `__gratheon_schema_synced_v${DB_VERSION}`
 const DB_EVENT_HOOKS_FLAG = '__gratheon_db_event_hooks_installed'
 const FRAME_SIDE_CELL_TABLE = 'files_frame_side_cells'
 const FRAME_SIDE_FILE_TABLE = 'frame_side_file'
+const TRANSLATION_TABLES = ['translation', 'translationvalue', 'pluralform']
 let databaseResetPromise: Promise<void> | null = null
 
 function shouldLogIndexedDbDebug() {
@@ -171,7 +172,14 @@ export function syncGraphqlSchemaToIndexDB(schemaObject) {
 				userSchema: dbSchema.user,
 			})
 		}
-		db.version(DB_VERSION).stores(dbSchema)
+		// Cached translations never expire, so corrected ones reach the user only after an upgrade.
+		db.version(DB_VERSION)
+			.stores(dbSchema)
+			.upgrade((tx) =>
+				Promise.all(
+					TRANSLATION_TABLES.map((tableName) => tx.table(tableName).clear())
+				)
+			)
 		if (shouldLogIndexedDbDebug()) {
 			console.debug('[IndexedDB] stores() registered', {
 				dbVersion: DB_VERSION,

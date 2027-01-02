@@ -8,6 +8,10 @@ import inputStyles from '@/shared/input/styles.module.less'
 import MessageError from '@/shared/messageError'
 import Modal from '@/shared/modal'
 import T, { useTranslation as t } from '@/shared/translate'
+import CalendarItemText from './CalendarItemText'
+import QueenStageForm from './QueenStageForm'
+import { localDay, type Queen } from './queenStages'
+import { DELETE_QUEEN_STAGE } from './queenStages.queries'
 import styles from './styles.module.less'
 import type { CalendarItem } from './types'
 
@@ -30,22 +34,29 @@ const DELETE_CALENDAR_EVENT = gql`
 type Props = {
 	day: string
 	items: CalendarItem[]
+	queens: Queen[]
+	selectedQueenId: string | null
 	onClose: () => void
 	onAdded: () => void
+	onQueenStageSaved: (familyId: string) => void
 	onDeleted: () => void
 }
 
 export default function DayEventsModal({
 	day,
 	items,
+	queens,
+	selectedQueenId,
 	onClose,
 	onAdded,
+	onQueenStageSaved,
 	onDeleted,
 }: Props) {
 	const [text, setText] = React.useState('')
 	const [error, setError] = React.useState<any>(null)
 	const [addState, addCalendarEvent] = useMutation(ADD_CALENDAR_EVENT)
 	const [deleteState, deleteCalendarEvent] = useMutation(DELETE_CALENDAR_EVENT)
+	const [deleteStageState, deleteQueenStage] = useMutation(DELETE_QUEEN_STAGE)
 	const textareaRef = React.useRef<HTMLTextAreaElement>(null)
 	const deleteLabel = t('Delete event')
 
@@ -69,9 +80,17 @@ export default function DayEventsModal({
 		onAdded()
 	}
 
-	const handleDelete = async (id: string) => {
+	const isDeletable = (item: CalendarItem) =>
+		Boolean(item.source.sourceId) &&
+		['CUSTOM_EVENT', 'QUEEN_MILESTONE'].includes(item.sourceType)
+
+	const handleDelete = async (item: CalendarItem) => {
 		setError(null)
-		const result = await deleteCalendarEvent({ id })
+		const remove =
+			item.sourceType === 'QUEEN_MILESTONE'
+				? deleteQueenStage
+				: deleteCalendarEvent
+		const result = await remove({ id: item.source.sourceId })
 		if (result.error) {
 			setError(result.error)
 			return
@@ -93,15 +112,17 @@ export default function DayEventsModal({
 					<ul className={styles.dayItems}>
 						{items.map((item) => (
 							<li key={item.id}>
-								<span className={styles.eventText}>{item.label.fallback}</span>
-								{item.sourceType === 'CUSTOM_EVENT' && item.source.sourceId && (
+								<span className={styles.eventText}>
+									<CalendarItemText item={item} />
+								</span>
+								{isDeletable(item) && (
 									<Button
 										size="small"
 										iconOnly
 										title={deleteLabel}
 										aria-label={deleteLabel}
-										disabled={deleteState.fetching}
-										onClick={() => handleDelete(item.source.sourceId!)}
+										disabled={deleteState.fetching || deleteStageState.fetching}
+										onClick={() => handleDelete(item)}
 									>
 										<TrashIcon />
 									</Button>
@@ -134,6 +155,14 @@ export default function DayEventsModal({
 						</Button>
 					</div>
 				</form>
+				{queens.length > 0 && day <= localDay() && (
+					<QueenStageForm
+						day={day}
+						queens={queens}
+						initialQueenId={selectedQueenId}
+						onSaved={onQueenStageSaved}
+					/>
+				)}
 			</div>
 		</Modal>
 	)

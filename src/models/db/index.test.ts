@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => {
 	const mockDbDelete = vi.fn()
 	const mockDbOpen = vi.fn()
 	const mockDbClose = vi.fn()
+	const mockDbUpgrade = vi.fn()
 	const mockDbStores = vi.fn()
 	const mockDbVersion = vi.fn().mockReturnValue({ stores: mockDbStores })
 	const mockDbGet = vi.fn()
@@ -32,6 +33,7 @@ const mocks = vi.hoisted(() => {
 		mockDbDelete,
 		mockDbClose,
 		mockDbOpen,
+		mockDbUpgrade,
 		mockDbStores,
 		mockDbVersion,
 		mockDbGet,
@@ -81,7 +83,10 @@ describe('Database Index Functions (./index.ts)', () => {
 		mocks.mockDbVersion
 			.mockReset()
 			.mockReturnValue({ stores: mocks.mockDbStores }) // Re-apply return value
-		mocks.mockDbStores.mockReset()
+		mocks.mockDbUpgrade.mockReset()
+		mocks.mockDbStores
+			.mockReset()
+			.mockReturnValue({ upgrade: mocks.mockDbUpgrade })
 		mocks.mockDbGet.mockReset()
 		mocks.mockDbPut.mockReset()
 		mocks.mockAddCustomIndexes.mockReset() // Use hoisted mock
@@ -143,7 +148,7 @@ describe('Database Index Functions (./index.ts)', () => {
 			}),
 		})
 
-		it('should generate schema, call addCustomIndexes, and db.version().stores()', () => {
+		it('should generate schema, call addCustomIndexes, and db.version().stores()', async () => {
 			// ARRANGE
 			const mockSchema = createMockSchema({
 				Apiary: {
@@ -181,6 +186,16 @@ describe('Database Index Functions (./index.ts)', () => {
 			expect(mocks.mockDbVersion).toHaveBeenCalledWith(DB_VERSION)
 			expect(mocks.mockDbStores).toHaveBeenCalledTimes(1)
 			expect(mocks.mockDbStores).toHaveBeenCalledWith(expectedDbSchema)
+
+			const clear = vi.fn().mockResolvedValue(undefined)
+			const table = vi.fn(() => ({ clear }))
+			await mocks.mockDbUpgrade.mock.calls[0][0]({ table })
+			expect(table.mock.calls.flat()).toEqual([
+				'translation',
+				'translationvalue',
+				'pluralform',
+			])
+			expect(clear).toHaveBeenCalledTimes(3)
 		})
 		it('should skip Query, Mutation, Error types and non-ObjectTypeDefinitions', () => {
 			// ARRANGE

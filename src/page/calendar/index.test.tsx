@@ -39,6 +39,8 @@ const mockUseQuery = vi.fn((_query?: any, _options?: any) => ({
 const mockReexecute = vi.fn()
 const mockAddEvent = vi.fn()
 const mockDeleteEvent = vi.fn()
+const mockSetStage = vi.fn()
+const mockDeleteStage = vi.fn()
 
 vi.mock('react-router-dom', () => ({
 	NavLink: ({
@@ -60,7 +62,13 @@ vi.mock('react-router-dom', () => ({
 vi.mock('urql', () => ({
 	useMutation: (query: any) => [
 		{ fetching: false },
-		query.includes('addCalendarEvent') ? mockAddEvent : mockDeleteEvent,
+		query.includes('addCalendarEvent')
+			? mockAddEvent
+			: query.includes('setQueenStage')
+				? mockSetStage
+				: query.includes('deleteQueenStage')
+					? mockDeleteStage
+					: mockDeleteEvent,
 	],
 }))
 
@@ -349,6 +357,160 @@ describe('CalendarPage', () => {
 
 			expect(mockDeleteEvent).toHaveBeenCalledWith({ id: '7' })
 			expect(mockReexecute).toHaveBeenCalledTimes(1)
+		})
+	})
+
+	describe('queen stages', () => {
+		const stageItem = (
+			familyId: string,
+			name: string,
+			stage: string,
+			sourceId?: string
+		) => ({
+			id: `${familyId}-${stage}`,
+			kind: sourceId ? 'HISTORICAL_RECORD' : 'GENERATED_REMINDER',
+			sourceType: 'QUEEN_MILESTONE',
+			date: '2026-06-10',
+			templateKey: stage,
+			label: {
+				fallback: stage,
+				args: JSON.stringify({ queenName: name, stage }),
+			},
+			source: { sourceType: 'QUEEN_MILESTONE', sourceId, familyId },
+		})
+
+		const mockData = (items: any[]) => {
+			const calendar = { ...calendarResponse, items }
+			mockUseQuery.mockReturnValue({
+				data: {
+					calendar,
+					apiaries: [
+						{
+							id: 'a1',
+							hives: [
+								{
+									id: 'h1',
+									hiveNumber: 1,
+									families: [{ id: '5', name: 'Eva' }],
+								},
+							],
+						},
+					],
+					warehouseQueens: [{ id: '6', name: 'Ada' }],
+				},
+				loading: false,
+				error: null,
+				reexecuteQuery: mockReexecute,
+			} as any)
+		}
+
+		const change = async (selector: string, value: string) => {
+			const select = container.querySelector<HTMLSelectElement>(selector)!
+			await act(async () => {
+				select.value = value
+				select.dispatchEvent(new Event('change', { bubbles: true }))
+			})
+		}
+
+		const openDay = (day: string) =>
+			act(() => {
+				container
+					.querySelector<HTMLButtonElement>(
+						`button[aria-label="Add event: ${day}"]`
+					)!
+					.click()
+			})
+
+		const gridText = () =>
+			container.querySelector(`.${styles.grid}`)?.textContent
+
+		beforeEach(() => {
+			mockReexecute.mockReset()
+			mockSetStage.mockReset().mockResolvedValue({ data: {} })
+			mockDeleteStage.mockReset().mockResolvedValue({ data: {} })
+		})
+
+		it('shows observed and predicted stages and filters them by queen', async () => {
+			mockData([
+				stageItem('5', 'Eva', 'CUP', '1'),
+				stageItem('6', 'Ada', 'MATING'),
+			])
+			renderPreact(<CalendarPage />, container)
+			expect(gridText()).toContain('Eva: Egg in queen cup')
+			expect(gridText()).toContain('Ada: Mating flight (forecast)')
+
+			await change('select[aria-label="All queens"]', '5')
+			expect(gridText()).toContain('Eva')
+			expect(gridText()).not.toContain('Ada')
+		})
+
+		it('records a stage for the clicked day', async () => {
+			mockData([])
+			renderPreact(<CalendarPage />, container)
+			await change('select[aria-label="All queens"]', '5')
+			expect(container.textContent).toContain('No queen stages in this period')
+			openDay('2026-06-12')
+			await change('select[aria-label="Select Queen"]', '6')
+			await change('select[aria-label="Queen stage"]', 'VIRGIN')
+			await act(async () => {
+				container
+					.querySelector(`.${styles.queenStageForm}`)!
+					.dispatchEvent(
+						new Event('submit', { bubbles: true, cancelable: true })
+					)
+			})
+			expect(mockSetStage).toHaveBeenCalledWith({
+				familyId: '6',
+				stage: 'VIRGIN',
+				date: '2026-06-12',
+			})
+			expect(mockReexecute).toHaveBeenCalledTimes(1)
+			expect(
+				container.querySelector<HTMLSelectElement>(
+					'select[aria-label="All queens"]'
+				)?.value
+			).toBe('6')
+		})
+
+		it('lists chronology by date regardless of the source order', () => {
+			mockData([
+				{ ...stageItem('5', 'Eva', 'LAYING'), date: '2026-07-01' },
+				...calendarResponse.items,
+			])
+			renderPreact(<CalendarPage />, container)
+			act(() =>
+				container.querySelector<HTMLButtonElement>('#chronology-tab')!.click()
+			)
+			const titles = Array.from(container.querySelectorAll('article h3')).map(
+				(title) => title.textContent
+			)
+			expect(titles).toEqual([
+				'Inspection',
+				'Eva: Started laying eggs (forecast)',
+			])
+		})
+
+		it('does not offer to record a stage on a future day', () => {
+			mockData([])
+			renderPreact(<CalendarPage />, container)
+			openDay('2026-06-25')
+			expect(container.querySelector('textarea')).not.toBeNull()
+			expect(container.querySelector(`.${styles.queenStageForm}`)).toBeNull()
+		})
+
+		it('deletes only observed stages', async () => {
+			mockData([
+				stageItem('5', 'Eva', 'CUP', '1'),
+				stageItem('6', 'Ada', 'MATING'),
+			])
+			renderPreact(<CalendarPage />, container)
+			openDay('2026-06-10')
+			const buttons = container.querySelectorAll<HTMLButtonElement>(
+				'button[aria-label="Delete event"]'
+			)
+			expect(buttons).toHaveLength(1)
+			await act(async () => buttons[0].click())
+			expect(mockDeleteStage).toHaveBeenCalledWith({ id: '1' })
 		})
 	})
 

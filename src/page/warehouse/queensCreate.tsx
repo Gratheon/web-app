@@ -9,8 +9,11 @@ import { getUser } from '@/models/user'
 import Button from '@/shared/button'
 import ErrorMsg from '@/shared/messageError'
 import PagePaddedCentered from '@/shared/pagePaddedCentered'
-import T from '@/shared/translate'
+import T, { useTranslation as t } from '@/shared/translate'
 import VisualForm from '@/shared/visualForm'
+import QueenStageOptions from '@/page/calendar/QueenStageOptions'
+import { localDay, yearAgoDay } from '@/page/calendar/queenStages'
+import { SET_QUEEN_STAGE } from '@/page/calendar/queenStages.queries'
 import QueenColorPicker from '@/shared/queenColorPicker'
 import inputStyles from '@/shared/input/styles.module.less'
 import styles from './style.module.less'
@@ -38,6 +41,9 @@ export default function WarehouseQueensCreatePage() {
 	const [race, setRace] = useState('')
 	const [year, setYear] = useState(new Date().getFullYear().toString())
 	const [color, setColor] = useState('')
+	const [stage, setStage] = useState('')
+	const [stageDate, setStageDate] = useState(localDay)
+	const [createdId, setCreatedId] = useState<string | null>(null)
 	const [submitting, setSubmitting] = useState(false)
 	const [formError, setFormError] = useState<string | null>(null)
 
@@ -46,6 +52,10 @@ export default function WarehouseQueensCreatePage() {
 		loading: randomNameLoading,
 		reexecuteQuery: reexecuteRandomNameQuery,
 	} = useQuery(RANDOM_QUEEN_NAME_QUERY, { variables: { language: lang } })
+	const [setQueenStage, { error: stageError }] = useMutation(SET_QUEEN_STAGE)
+	const stageLabel = t('Queen stage')
+	const stageDateLabel = t('Stage date')
+	const unknownStageLabel = t('Unknown stage')
 	const [addWarehouseQueen, { error: createError }] = useMutation(
 		ADD_WAREHOUSE_QUEEN_MUTATION
 	)
@@ -85,21 +95,31 @@ export default function WarehouseQueensCreatePage() {
 
 		setSubmitting(true)
 		try {
-			const result = await addWarehouseQueen({
-				queen: {
-					name: name.trim() || null,
-					race: race.trim() || null,
-					added,
-					color: color || null,
-				},
-			})
+			let familyId = createdId
+			if (!familyId) {
+				const result = await addWarehouseQueen({
+					queen: {
+						name: name.trim() || null,
+						race: race.trim() || null,
+						added,
+						color: color || null,
+					},
+				})
+				familyId = result?.data?.addWarehouseQueen?.id || null
+				setCreatedId(familyId)
+			}
 
-			if (result?.data?.addWarehouseQueen?.id) {
-				navigate('/warehouse/queens', { replace: true })
+			if (!familyId) {
+				setFormError('Failed to add queen to warehouse.')
 				return
 			}
 
-			setFormError('Failed to add queen to warehouse.')
+			if (stage) {
+				const result = await setQueenStage({ familyId, stage, date: stageDate })
+				if (result?.error) return
+			}
+
+			navigate('/warehouse/queens', { replace: true })
 		} finally {
 			setSubmitting(false)
 		}
@@ -110,7 +130,7 @@ export default function WarehouseQueensCreatePage() {
 			<h1>
 				<T>Add Queen</T>
 			</h1>
-			<ErrorMsg error={formError || createError} />
+			<ErrorMsg error={formError || createError || stageError} />
 			<div className={styles.formContainer}>
 				<VisualForm
 					onSubmit={onSubmit}
@@ -128,85 +148,117 @@ export default function WarehouseQueensCreatePage() {
 						</div>
 					}
 				>
-					<div className={styles.formField}>
-						<label className={styles.formLabel}>
-							<T>Queen Name</T>
-						</label>
-						<div className={styles.fieldControl}>
-							<div
-								style={{
-									display: 'flex',
-									alignItems: 'flex-start',
-									gap: '8px',
-								}}
-							>
-								<input
-									className={`${inputStyles.input} ${styles.flexInput}`}
-									type="text"
-									value={name}
-									onChange={(event: any) => setName(event.target.value)}
-									placeholder="Enter queen name"
-									autoFocus
-								/>
-								<Button
-									type="button"
-									onClick={onRefreshName}
-									disabled={randomNameLoading}
-									style={{
-										height: '40px',
-										minWidth: '40px',
-										padding: '0 12px',
-										margin: 0,
-									}}
-									title="Get new name suggestion"
-								>
-									<RefreshIcon />
-								</Button>
+					{!createdId && (
+						<>
+							<div className={styles.formField}>
+								<label className={styles.formLabel}>
+									<T>Queen Name</T>
+								</label>
+								<div className={styles.fieldControl}>
+									<div
+										style={{
+											display: 'flex',
+											alignItems: 'flex-start',
+											gap: '8px',
+										}}
+									>
+										<input
+											className={`${inputStyles.input} ${styles.flexInput}`}
+											type="text"
+											value={name}
+											onChange={(event: any) => setName(event.target.value)}
+											placeholder="Enter queen name"
+											autoFocus
+										/>
+										<Button
+											type="button"
+											onClick={onRefreshName}
+											disabled={randomNameLoading}
+											style={{
+												height: '40px',
+												minWidth: '40px',
+												padding: '0 12px',
+												margin: 0,
+											}}
+											title="Get new name suggestion"
+										>
+											<RefreshIcon />
+										</Button>
+									</div>
+								</div>
 							</div>
-						</div>
-					</div>
 
+							<div className={styles.formField}>
+								<label className={styles.formLabel}>
+									<T>Race</T>
+								</label>
+								<div className={styles.fieldControl}>
+									<input
+										className={`${inputStyles.input} ${styles.flexInput}`}
+										type="text"
+										value={race}
+										onChange={(event: any) => setRace(event.target.value)}
+										placeholder="e.g. Carniolan, Italian, etc."
+									/>
+								</div>
+							</div>
+
+							<div className={styles.formField}>
+								<label className={styles.formLabel}>
+									<T>Year</T>
+								</label>
+								<div className={styles.fieldControl}>
+									<input
+										className={`${inputStyles.input} ${styles.flexInput}`}
+										type="text"
+										maxLength={4}
+										value={year}
+										onChange={(event: any) => setYear(event.target.value)}
+										placeholder="YYYY"
+									/>
+								</div>
+							</div>
+
+							<div className={styles.formField}>
+								<label className={styles.formLabel}>
+									<T>Color (optional)</T>
+								</label>
+								<div className={styles.fieldControl}>
+									<QueenColorPicker
+										year={year}
+										color={color || null}
+										onColorChange={(value: string) => setColor(value)}
+									/>
+								</div>
+							</div>
+						</>
+					)}
 					<div className={styles.formField}>
-						<label className={styles.formLabel}>
-							<T>Race</T>
+						<label className={styles.formLabel} htmlFor="queen-stage">
+							{stageLabel}
 						</label>
 						<div className={styles.fieldControl}>
-							<input
-								className={`${inputStyles.input} ${styles.flexInput}`}
-								type="text"
-								value={race}
-								onChange={(event: any) => setRace(event.target.value)}
-								placeholder="e.g. Carniolan, Italian, etc."
-							/>
-						</div>
-					</div>
-
-					<div className={styles.formField}>
-						<label className={styles.formLabel}>
-							<T>Year</T>
-						</label>
-						<div className={styles.fieldControl}>
-							<input
-								className={`${inputStyles.input} ${styles.flexInput}`}
-								type="text"
-								maxLength={4}
-								value={year}
-								onChange={(event: any) => setYear(event.target.value)}
-								placeholder="YYYY"
-							/>
-						</div>
-					</div>
-
-					<div className={styles.formField}>
-						<label className={styles.formLabel}>
-							<T>Color (optional)</T>
-						</label>
-						<div className={styles.fieldControl}>
-							<QueenColorPicker
-								year={year}
-								color={color || null}
-								onColorChange={(value: string) => setColor(value)}
-							/>
+							<select
+								id="queen-stage"
+								className={inputStyles.input}
+								value={stage}
+								onChange={(event: any) => setStage(event.target.value)}
+							>
+								<option value="">{unknownStageLabel}</option>
+								<QueenStageOptions />
+							</select>
+							{stage && (
+								<input
+									className={inputStyles.input}
+									type="date"
+									aria-label={stageDateLabel}
+									required
+									min={yearAgoDay()}
+									max={localDay()}
+									value={stageDate}
+									onChange={(event: any) => setStageDate(event.target.value)}
+								/>
+							)}
 						</div>
 					</div>
 				</VisualForm>

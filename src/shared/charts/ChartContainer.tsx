@@ -4,7 +4,7 @@ import ChartIcon from '@/icons/chartIcon.tsx'
 import TableIcon from '@/icons/tableIcon.tsx'
 import ChartHeading from '@/shared/chartHeading'
 import Button from '@/shared/button'
-import Toggle from '@/shared/toggle'
+import ViewSwitch from '@/shared/viewSwitch'
 import T from '@/shared/translate'
 import { useTheme } from '@/theme'
 import AlertRulesPanel from './AlertRulesPanel'
@@ -264,23 +264,29 @@ export default function ChartContainer({
 						)}
 						{showTable && tableData.length > 0 && (
 							<>
-								<Toggle
+								<ViewSwitch
 									className={styles.viewModeToggle}
 									size="compact"
-									checked={showTableView}
-									onChange={(isTable) => {
+									value={showTableView ? 'table' : 'chart'}
+									onChange={(view) => {
+										const isTable = view === 'table'
 										setShowTableView(isTable)
 										if (isTable) {
 											setShowAlertView(false)
 										}
 									}}
-									offIcon={<ChartIcon size={14} />}
-									onIcon={<TableIcon size={14} />}
-									title={
-										showTableView
-											? 'Switch to chart view'
-											: 'Switch to table view'
-									}
+									options={[
+										{
+											value: 'chart',
+											label: 'Chart view',
+											icon: <ChartIcon size={16} />,
+										},
+										{
+											value: 'table',
+											label: 'Table view',
+											icon: <TableIcon size={16} />,
+										},
+									]}
 									aria-label="Switch between chart and table view"
 								/>
 								<Button size="small" onClick={exportToCSV}>

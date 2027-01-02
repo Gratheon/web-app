@@ -1,5 +1,5 @@
 import Button from '../../../shared/button'
-import Toggle from '../../../shared/toggle'
+import ViewSwitch from '../../../shared/viewSwitch'
 import T from '../../../shared/translate'
 import HiveIcon from '../../../icons/hive.tsx'
 import Link from '../../../shared/link'
@@ -34,17 +34,22 @@ export default function ApiaryListRowHeader({
 
 			<div className={styles.buttons}>
 				{!isMobileLayout && apiaryHives.length > 0 && (
-					<Toggle
+					<ViewSwitch
 						className={styles.viewModeToggle}
-						checked={effectiveListType === 'table'}
-						onChange={(isTable) => onListTypeChange(isTable ? 'table' : 'list')}
-						offIcon={<ListIcon size={14} />}
-						onIcon={<TableIcon size={14} />}
-						title={
-							effectiveListType === 'table'
-								? 'Switch to list view'
-								: 'Switch to table view'
-						}
+						value={effectiveListType}
+						onChange={onListTypeChange}
+						options={[
+							{
+								value: 'list',
+								label: 'List view',
+								icon: <ListIcon size={16} />,
+							},
+							{
+								value: 'table',
+								label: 'Table view',
+								icon: <TableIcon size={16} />,
+							},
+						]}
 						aria-label="Switch between list and table view"
 					/>
 				)}

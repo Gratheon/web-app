@@ -1,0 +1,70 @@
+@import '../../colors.module.less';
+
+.viewSwitch {
+	display: inline-flex;
+	box-sizing: border-box;
+	height: 32px;
+	overflow: hidden;
+	border: 1px solid #c8c8c8;
+	border-radius: 5px;
+	background: #f1f1f1;
+	vertical-align: middle;
+}
+
+.option {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #5f5f5f;
+	cursor: pointer;
+	transition:
+		background 0.15s ease,
+		color 0.15s ease;
+
+	& + & {
+		border-left: 1px solid #c8c8c8;
+	}
+
+	svg {
+		width: 16px;
+		height: 16px;
+		margin: 0;
+		fill: currentColor;
+	}
+
+	&:hover {
+		background: #e0e0e0;
+	}
+
+	&:focus-visible {
+		outline: 2px solid #78aef8;
+		outline-offset: -2px;
+	}
+}
+
+.selected,
+.selected:hover {
+	background: @color-green;
+	color: white;
+	cursor: default;
+}
+
+.compact {
+	height: 28px;
+
+	.option {
+		width: 28px;
+	}
+
+	svg {
+		width: 14px;
+		height: 14px;
+	}
+}

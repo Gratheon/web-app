@@ -48,7 +48,7 @@ describe('ChartContainer view toggle', () => {
 		vi.unstubAllGlobals()
 	})
 
-	it('uses the shared compact switch to toggle chart and table views', () => {
+	it('uses the shared compact view switch to toggle chart and table views', () => {
 		renderPreact(
 			<ChartContainer
 				title="Weight"
@@ -63,30 +63,31 @@ describe('ChartContainer view toggle', () => {
 			container
 		)
 
-		const getToggle = () =>
-			container.querySelector('[role="switch"]') as HTMLButtonElement | null
-		expect(getToggle()).not.toBeNull()
-		expect(getToggle()?.className).toContain('compact')
-		expect(getToggle()?.getAttribute('aria-label')).toBe(
+		const getSwitch = () => container.querySelector('[role="group"]')
+		const getOption = (view: string) =>
+			container.querySelector(`[data-view="${view}"]`) as HTMLButtonElement
+		expect(getSwitch()).not.toBeNull()
+		expect(getSwitch()?.className).toContain('compact')
+		expect(getSwitch()?.getAttribute('aria-label')).toBe(
 			'Switch between chart and table view'
 		)
-		expect(getToggle()?.getAttribute('aria-checked')).toBe('false')
+		expect(getOption('table').getAttribute('aria-pressed')).toBe('false')
 		expect(container.querySelector('[data-testid="chart"]')).not.toBeNull()
 		expect(container.querySelector('table')).toBeNull()
 
 		act(() => {
-			getToggle()?.click()
+			getOption('table').click()
 		})
 
-		expect(getToggle()?.getAttribute('aria-checked')).toBe('true')
+		expect(getOption('table').getAttribute('aria-pressed')).toBe('true')
 		expect(container.querySelector('table')).not.toBeNull()
 		expect(container.querySelector('[data-testid="chart"]')).toBeNull()
 
 		act(() => {
-			getToggle()?.click()
+			getOption('chart').click()
 		})
 
-		expect(getToggle()?.getAttribute('aria-checked')).toBe('false')
+		expect(getOption('table').getAttribute('aria-pressed')).toBe('false')
 		expect(container.querySelector('[data-testid="chart"]')).not.toBeNull()
 		expect(container.querySelector('table')).toBeNull()
 	})

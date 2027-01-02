@@ -281,7 +281,7 @@ describe('WarehouseQueensPage', () => {
 		document.body.appendChild(container)
 		renderPreact(<WarehouseQueensPage />, container)
 
-		expect(container.querySelector('[role="switch"]')).toBeNull()
+		expect(container.querySelector('[role="group"]')).toBeNull()
 		expect(container.textContent).not.toContain('list-icon')
 		expect(container.textContent).not.toContain('table-icon')
 		expect(container.querySelector('table')).toBeNull()
@@ -291,7 +291,7 @@ describe('WarehouseQueensPage', () => {
 		container.remove()
 	})
 
-	it('uses the shared toggle to switch between list and table views', () => {
+	it('uses the shared view switch to switch between list and table views', () => {
 		mocks.useQuery.mockReturnValue({
 			data: {
 				warehouseQueens: [
@@ -314,29 +314,30 @@ describe('WarehouseQueensPage', () => {
 		document.body.appendChild(container)
 		renderPreact(<WarehouseQueensPage />, container)
 
-		const getToggle = () =>
-			container.querySelector('[role="switch"]') as HTMLButtonElement | null
-		expect(getToggle()).not.toBeNull()
-		expect(getToggle()?.getAttribute('aria-label')).toBe(
+		const getSwitch = () => container.querySelector('[role="group"]')
+		const getOption = (view: string) =>
+			container.querySelector(`[data-view="${view}"]`) as HTMLButtonElement
+		expect(getSwitch()).not.toBeNull()
+		expect(getSwitch()?.getAttribute('aria-label')).toBe(
 			'Switch between list and table view'
 		)
-		expect(getToggle()?.getAttribute('aria-checked')).toBe('false')
+		expect(getOption('TABLE').getAttribute('aria-pressed')).toBe('false')
 		expect(container.querySelector('table')).toBeNull()
 		expect(container.querySelector(`.${styles.card}`)).not.toBeNull()
 
 		act(() => {
-			getToggle()?.click()
+			getOption('TABLE').click()
 		})
 
-		expect(getToggle()?.getAttribute('aria-checked')).toBe('true')
+		expect(getOption('TABLE').getAttribute('aria-pressed')).toBe('true')
 		expect(container.querySelector('table')).not.toBeNull()
 		expect(container.querySelector(`.${styles.card}`)).toBeNull()
 
 		act(() => {
-			getToggle()?.click()
+			getOption('LIST').click()
 		})
 
-		expect(getToggle()?.getAttribute('aria-checked')).toBe('false')
+		expect(getOption('TABLE').getAttribute('aria-pressed')).toBe('false')
 		expect(container.querySelector('table')).toBeNull()
 		expect(container.querySelector(`.${styles.card}`)).not.toBeNull()
 

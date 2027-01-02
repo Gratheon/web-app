@@ -7,8 +7,8 @@ import Button from '@/shared/button'
 import ErrorMsg from '@/shared/messageError'
 import Loader from '@/shared/loader'
 import Modal from '@/shared/modal'
-import Toggle from '@/shared/toggle'
 import T from '@/shared/translate'
+import ViewSwitch from '@/shared/viewSwitch'
 import ListIcon from '@/icons/listIcon'
 import TableIcon from '@/icons/tableIcon'
 import queenImageURL from '@/assets/queen.webp'
@@ -846,17 +846,22 @@ export default function WarehouseQueensPage() {
 				</h2>
 				<div className={styles.headerActions}>
 					{!isMobileLayout ? (
-						<Toggle
+						<ViewSwitch
 							className={styles.viewModeToggle}
-							checked={viewMode === 'TABLE'}
-							onChange={(isTable) => setViewMode(isTable ? 'TABLE' : 'LIST')}
-							offIcon={<ListIcon size={14} />}
-							onIcon={<TableIcon size={14} />}
-							title={
-								viewMode === 'TABLE'
-									? 'Switch to list view'
-									: 'Switch to table view'
-							}
+							value={viewMode}
+							onChange={setViewMode}
+							options={[
+								{
+									value: 'LIST',
+									label: 'List view',
+									icon: <ListIcon size={16} />,
+								},
+								{
+									value: 'TABLE',
+									label: 'Table view',
+									icon: <TableIcon size={16} />,
+								},
+							]}
 							aria-label="Switch between list and table view"
 						/>
 					) : null}

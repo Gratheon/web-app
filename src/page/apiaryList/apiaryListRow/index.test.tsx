@@ -210,20 +210,16 @@ describe('ApiaryListRow', () => {
 			container
 		)
 
-		const toggle = container.querySelector(
-			'[role="switch"]'
-		) as HTMLButtonElement
-		expect(toggle).not.toBeNull()
-		expect(toggle.getAttribute('aria-checked')).toBe('true')
+		const getOption = (view: string) =>
+			container.querySelector(`[data-view="${view}"]`) as HTMLButtonElement
+		expect(getOption('table').getAttribute('aria-pressed')).toBe('true')
 		expect(container.querySelector('table')).not.toBeNull()
 
 		act(() => {
-			toggle.click()
+			getOption('list').click()
 		})
 
 		expect(container.querySelector('table')).toBeNull()
-		expect(
-			container.querySelector('[role="switch"]')?.getAttribute('aria-checked')
-		).toBe('false')
+		expect(getOption('list').getAttribute('aria-pressed')).toBe('true')
 	})
 })
